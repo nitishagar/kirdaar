@@ -86,12 +86,13 @@ const LIVE_VOICES: Record<LanguageCode, string[]> = {
     "ritu_hi_customer_warm", "ratan_hi_documentary", "aarti_hi_customer",
     "roopa_hi_narration", "shreya_hi_conversational", "mani_hi_conversational",
   ],
-  "bn-IN": ["arnab_bn_conversation", "roopa_bn_conversational", "bimal_bn_suspense"],
+  "bn-IN": ["arnab_bn_conversation", "roopa_bn_conversational", "bimal_bn_suspense", "priya", "neha", "pooja", "rohan", "aditya"],
   "ta-IN": [
     "aravind_ta_ads", "arun_ta_customer", "meenakshi_ta_narration", "aravind_ta_suspense",
     "gokul_ta_narration", "vijay_ta_narration", "thenmozhi_ta_customer", "nila_ta_customer",
   ],
 };
+const LIVE_V3_VOICES = new Set(["priya", "neha", "pooja", "rohan", "aditya", "ashutosh", "rahul"]);
 
 export function assignVoices(speakers: string[], language: LanguageCode): Record<string, string> {
   const pool = LIVE_VOICES[language];
@@ -334,14 +335,17 @@ export async function castJob(
   const { row, payload } = await loadJob(env, jobId, profileId, nowMs);
   if (row.status !== "completed" || !payload.text) throw fail(ERR.INVALID_INPUT, "Read the page before casting it.", 400);
   if (!payload.cast) {
-    if (!(await reservePaidCallForIp(env, ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
-    const callChat = async (messages: { role: "system" | "user" | "assistant"; content: string }[]) =>
-      withReservation(env, { op: "cast", estimatePaise: upperBoundPaise("cast"), visitorId: profileId, nowMs }, async () =>
-        client.chat({ messages, maxTokens: 1400, responseFormat: "json" }),
-      );
-    const result = await castPage(client, payload.text, payload.language, callChat);
-    const voices = assignVoices(result.speakers, payload.language);
-    payload.cast = { segments: result.segments, speakers: result.speakers, voices, readerRole: result.readerRole, mode: result.mode, castNote: result.castNote, attempts: result.attempts };
+    const castResult = await cached(env, { key: `live:cast:${jobId}`, kind: "cast", ttlSeconds: PAGE_TTL_SECONDS, nowMs, waitMs: 10000 }, async () => {
+      if (!(await reservePaidCallForIp(env, ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
+      const callChat = async (messages: { role: "system" | "user" | "assistant"; content: string }[]) =>
+        withReservation(env, { op: "cast", estimatePaise: upperBoundPaise("cast"), visitorId: profileId, nowMs }, async () =>
+          client.chat({ messages, maxTokens: 1400, responseFormat: "json" }),
+        );
+      const result = await castPage(client, payload.text!, payload.language, callChat);
+      const voices = assignVoices(result.speakers, payload.language);
+      return { segments: result.segments, speakers: result.speakers, voices, readerRole: result.readerRole, mode: result.mode, castNote: result.castNote, attempts: result.attempts };
+    });
+    payload.cast = castResult;
     await saveJob(env, jobId, "completed", payload, nowMs);
   }
   const cast = payload.cast;
@@ -439,7 +443,7 @@ export async function lineForSegment(
   if (!(await reservePaidCallForIp(env, ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
   const language = payload.language;
   const voice = cast.voices[speaker] ?? cast.voices.narrator ?? LIVE_VOICES[language][0];
-  const model = "bulbul:v4-flash";
+  const model = LIVE_V3_VOICES.has(voice) ? "bulbul:v3" : "bulbul:v4-flash";
   const text = segment.text;
   const textHash = await digestHex(text);
   const lineKey = await digestHex(`${payload.imageHash}:${language}:${index}:${speaker}:${voice}:${model}:${textHash}`);

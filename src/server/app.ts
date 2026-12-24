@@ -219,7 +219,8 @@ export async function handleRequest(
         return finish(attachCookie(respondJson({ ...payload, quota: used }), profile));
       } catch (err) {
         if (hold) await refundQuota(env, hold);
-        const rejection = err instanceof SarvamFailure && err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
+        const rejection = (err instanceof SarvamFailure && err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429)
+          || (typeof err === "object" && err !== null && (err as { code?: string }).code === ERR.QUOTA_REACHED);
         if (rejection) await releaseReservation(env, lease, now());
         throw err;
       }

@@ -123,6 +123,34 @@ describe("own-page parse validation, quota and Vision steps", () => {
     expect(client.calls.length).toBe(4);
   });
 
+  it("a same-day quota refusal does not increase spent budget and a concurrent cast makes one call", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    const { jobId } = await completedJob(client, cookie);
+    void jobId;
+    const spentBefore = (await env.db.prepare("SELECT SUM(spent_paise) AS s FROM budget").first<{ s: number }>())?.s ?? 0;
+    const refused = await upload(cookie, new Uint8Array([137, 80, 78, 71, 7, 7, 7]), "image/png", "hi-IN", client);
+    expect(refused.status).toBe(429);
+    const spentAfter = (await env.db.prepare("SELECT SUM(spent_paise) AS s FROM budget").first<{ s: number }>())?.s ?? 0;
+    expect(spentAfter).toBe(spentBefore);
+    class SlowChat extends FakeSarvamClient {
+      override async chat(input: { messages: { role: string; content: string }[]; maxTokens?: number; responseFormat?: "json" }): Promise<string> {
+        await new Promise((r) => setTimeout(r, 80));
+        return super.chat(input);
+      }
+    }
+    const env2 = makeEnv();
+    const cookie2 = await cookieFor(env2);
+    const slow = new SlowChat();
+    slow.pageText = "दुकानदार ने कहा—“क्या है?” हामिद ने कहा—“तीन पैसे।”";
+    const { jobId: job2 } = await completedJob(slow, cookie2, env2);
+    const beforeChat = slow.calls.filter((c) => c.api === "chat").length;
+    const castCall = () => call("/api/page/cast", { method: "POST", headers: { cookie: cookie2, "content-type": "application/json" }, body: JSON.stringify({ jobId: job2 }) }, slow, env2);
+    const results = await Promise.all([castCall(), castCall()]);
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    expect(slow.calls.filter((c) => c.api === "chat").length - beforeChat).toBe(1);
+  });
+
   it("refunds the quota hold on provider 402 and on cap refusal with no provider call", async () => {
     const cookie = await cookieFor();
     const client = new FakeSarvamClient();

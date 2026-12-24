@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient } from "../../src/shared/sarvam";
-import { alignTimedWords, chunkForTranslate } from "../../src/server/page";
+import { alignTimedWords, assignVoices, chunkForTranslate } from "../../src/server/page";
 import { validateWordTimings } from "../../src/shared/timings";
 
 let env: ReturnType<typeof makeEnv>;
@@ -122,6 +122,14 @@ describe("per-line voice, meaning and timings", () => {
     expect(badSpeaker.status).toBe(400);
     const badIndex = await call("/api/page/line", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ jobId, index: 99 }) }, client);
     expect(badIndex.status).toBe(400);
+  });
+
+  it("assignVoices gives distinct personas for narrator and six characters in every language", () => {
+    for (const lang of ["hi-IN", "bn-IN", "ta-IN"] as const) {
+      const speakers = ["narrator", "A", "B", "C", "D", "E", "F"];
+      const voices = assignVoices(speakers, lang);
+      expect(new Set(Object.values(voices)).size).toBe(speakers.length);
+    }
   });
 
   it("alignTimedWords returns null below coverage and last word ends at audio end", () => {

@@ -25,7 +25,7 @@ test.describe("copy discipline", () => {
   });
 
   test("reading-flow screens contain no banned builder talk or product names; How it works lists all five", async ({ page }) => {
-    for (const path of ["/", "/read/fixture", "/upload", "/readon/idgah"]) {
+    for (const path of ["/", "/read/fixture", "/upload", "/readon/idgah", "/privacy", "/credits"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const text = await bodyText(page);
@@ -39,6 +39,16 @@ test.describe("copy discipline", () => {
     }
     await page.goto("/");
     await expect(page.getByTestId("landing")).toContainText("Voices, listening and reading by Sarvam AI");
+    await page.goto("/read/idgah");
+    await tap(page, "menu-button");
+    await tap(page, "menu-recall");
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    const recallText = await bodyText(page);
+    for (const banned of BANNED) {
+      const re = /^credit$/i.test(banned) ? /\bcredit\b/i : new RegExp(escapeRe(banned), "i");
+      expect(re.test(recallText), `recall contains ${banned}`).toBe(false);
+    }
+    for (const product of PRODUCTS) expect(new RegExp(`\\b${escapeRe(product)}\\b`, "i").test(recallText), `recall contains ${product}`).toBe(false);
     await page.goto("/how-it-works");
     for (const product of PRODUCTS) {
       await expect(page.getByTestId(`product-${product}`)).toBeVisible();

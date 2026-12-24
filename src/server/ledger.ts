@@ -220,7 +220,8 @@ export async function withReservation<T>(
     await settleReservation(env, lease, req.estimatePaise, value, req.nowMs ?? Date.now());
     return value;
   } catch (err) {
-    if (definiteProviderRejection(err) || err instanceof LocalValidationError) {
+    const quotaRefusal = typeof err === "object" && err !== null && (err as { code?: string }).code === ERR.QUOTA_REACHED;
+    if (definiteProviderRejection(err) || err instanceof LocalValidationError || quotaRefusal) {
       await releaseReservation(env, lease, req.nowMs ?? Date.now());
     }
     throw err;

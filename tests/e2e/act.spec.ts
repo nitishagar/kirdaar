@@ -47,8 +47,20 @@ test.describe("the reader's turn", () => {
     await tap(page, "read-aloud");
     await expect(page.getByTestId("heard-words")).toBeVisible();
     await expect(page.locator(".heard-word.matched").first()).toBeVisible();
+    const words = line.trim().split(/\s+/).length;
+    await expect(page.locator(".heard-word.matched")).toHaveCount(words);
     await expect(page.getByRole("button", { name: /continue/i })).toHaveCount(0);
-    await expect(page.locator(".line.current")).not.toHaveAttribute("data-line", String(readerIndex), { timeout: 2500 });
+    const nextLine = await page.evaluate(async (from: number) => {
+      const started = Date.now();
+      while (Date.now() - started < 4000) {
+        const current = document.querySelector(".line.current");
+        const value = Number(current?.getAttribute("data-line"));
+        if (Number.isFinite(value) && value !== from) return value;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      return -1;
+    }, readerIndex);
+    expect(nextLine).toBe(readerIndex + 1);
   });
 
   test("a bad read holds with help and keeps the reader on the same line", async ({ page }) => {

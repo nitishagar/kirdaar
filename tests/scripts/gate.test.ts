@@ -43,6 +43,14 @@ describe("gate script", () => {
     expect(r.stdout).toContain("gate passed");
     fs.rmSync(dir, { recursive: true, force: true });
   });
+  it("passes --final through to check:commits", () => {
+    const dir = fixtureRepo();
+    const env: Record<string, string> = { ...process.env as Record<string, string> };
+    const r = spawnSync(NODE, [path.join(dir, "scripts/gate.mjs"), "--final"], { cwd: dir, encoding: "utf8", env });
+    expect(r.status, r.stdout).toBe(0);
+    expect(r.stdout).toContain("check:commits: npm run check:commits -- --final");
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
   it("fails at each named step", { timeout: 180000 }, () => {
     const dir = fixtureRepo();
     for (const step of ["check_gate", "typecheck", "lint", "unit", "e2e", "test_axe", "check_secrets", "check_commits", "check_history", "check_claims", "check_sources", "check_pages"]) {

@@ -58,11 +58,15 @@ export async function tap(page: Page, testId: string): Promise<void> {
   const loc = page.locator(`[data-testid="${testId}"]`);
   await loc.waitFor({ state: "attached", timeout: 15000 });
   try {
-    await loc.click({ force: true, timeout: 4000 });
+    await loc.click({ timeout: 2500 });
   } catch {
-    await page.evaluate((id) => {
-      const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
-      el?.click();
-    }, testId);
+    try {
+      await loc.click({ force: true, timeout: 3000 });
+    } catch {
+      await page.evaluate((id) => {
+        const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+        el?.click();
+      }, testId);
+    }
   }
 }
