@@ -409,7 +409,6 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             data-testid="player-audio"
             onPlay={() => { setPlaying(true); setStarted(true); setStalled(false); }}
             onPause={() => setPlaying(false)}
-            onCanPlay={() => { if (playIntent && audioRef.current && audioRef.current.paused) requestPlay(); }}
             onEnded={onEnded}
             onTimeUpdate={(e) => {
               if (!segment) return;

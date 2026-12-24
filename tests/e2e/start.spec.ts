@@ -26,27 +26,32 @@ test.describe("audio start watchdog", () => {
 
   test("if play stays blocked the overlay offers Tap to play, and tapping it starts", async ({ page }) => {
     await page.addInitScript(() => {
-      const proto = HTMLMediaElement.prototype as HTMLMediaElement & { __origPlay?: () => Promise<void>; __calls?: number };
-      const original = proto.play;
-      proto.__origPlay = original;
-      proto.__calls = 0;
+      const w = window as unknown as { __blockPlay?: boolean; __playCalls?: number };
+      w.__blockPlay = true;
+      w.__playCalls = 0;
+      const proto = HTMLMediaElement.prototype as HTMLMediaElement & { __origPlay?: () => Promise<void> };
+      proto.__origPlay = proto.play;
       Object.defineProperty(proto, "play", {
         configurable: true,
         writable: true,
         value(this: HTMLMediaElement) {
-          const p = this as HTMLMediaElement & { __calls?: number; __origPlay?: () => Promise<void> };
-          p.__calls = (p.__calls ?? 0) + 1;
-          // First attempt and watchdog retry do nothing; the user tap works.
-          if (p.__calls <= 2) return Promise.resolve();
+          const win = window as unknown as { __blockPlay?: boolean; __playCalls?: number };
+          const p = this as HTMLMediaElement & { __origPlay?: () => Promise<void> };
+          win.__playCalls = (win.__playCalls ?? 0) + 1;
+          if (win.__blockPlay) return Promise.resolve();
           return p.__origPlay!.call(this);
         },
       });
     });
     await page.goto("/read/fixture");
     const start = page.getByTestId("start-play");
-    await expect(start).toBeVisible({ timeout: 6000 });
+    // The first attempt hides the overlay briefly, then the stalled watchdog brings it back.
+    await expect(start).toBeHidden({ timeout: 3000 });
+    await expect(start).toBeVisible({ timeout: 7000 });
     await expect(start).toContainText(/Tap to play/i);
-    await page.evaluate(() => (document.querySelector('[data-testid="start-play"]') as HTMLElement).click());
+    expect(await page.evaluate(() => (window as unknown as { __playCalls?: number }).__playCalls ?? 0)).toBeGreaterThanOrEqual(2);
+    await page.evaluate(() => { (window as unknown as { __blockPlay?: boolean }).__blockPlay = false; });
+    await page.evaluate(() => (document.querySelector('[data-testid="start-play"]') as HTMLElement | null)?.click());
     await expect(page.getByTestId("reader")).toHaveAttribute("data-playing", "true", { timeout: 4000 });
   });
 });

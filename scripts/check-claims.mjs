@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "..");
+const rArg = process.argv.indexOf("--root");
+const root = path.resolve(rArg >= 0 ? process.argv[rArg + 1] : path.resolve(import.meta.dirname, ".."));
 const readmePath = path.join(root, "README.md");
 const findings = [];
 if (!fs.existsSync(readmePath)) {

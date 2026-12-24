@@ -69,4 +69,6 @@ Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run 
 | Lines without Saaras timings show text once and light the whole line | `tests/player/lines.test.ts::lines without Saaras timings shows the text once and lights the whole line` |
 | A stalled play() is retried by the watchdog, then offers Tap to play | `tests/e2e/start.spec.ts::audio start watchdog a play() call that never starts is retried by the watchdog` |
 | Real-time performance replay advances, plays the recorded blob, reaches the last line, then applause (all three stories) | `tests/e2e/replay-real.spec.ts::idgah: real-time scene -> read one line -> replay advances, plays recorded blob, reaches last line, then applause` |
+| Claims check fails on a missing or failing test | `tests/scripts/claims.test.ts::claims check fails when the named test is absent` |
+| Local submission check passes on the repo | `tests/scripts/submission.test.ts::submission check passes local check on the repo` |
 | Health exposes only ok/version/public and /api/budget is gone | `tests/server/hygiene.test.ts::surface hygiene health exposes only ok/version/public; /api/budget is gone` |

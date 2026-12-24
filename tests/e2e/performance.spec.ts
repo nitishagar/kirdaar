@@ -32,6 +32,6 @@ test.describe("Watch your performance", () => {
     expect(storage).not.toMatch(/fake-voice-bytes|recording|audio\/webm/i);
     await page.getByTestId("perf-replay").click();
     await expect(page.getByTestId("performance")).toHaveAttribute("data-ended", "false");
-    await expect(page.getByTestId("performance")).toHaveAttribute("data-current-index", "0");
+    await expect(page.getByTestId("performance")).toHaveAttribute("data-playing", "true", { timeout: 4000 });
   });
 });
