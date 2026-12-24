@@ -25,7 +25,7 @@ const MEDIA_CLOCK = () => {
   Object.defineProperty(proto, "currentTime", {
     configurable: true,
     get(this: object) { return entry(this).t; },
-    set(this: object, value: number) { entry(this).t = Math.max(0, Number(value) || 0); this.dispatchEvent(new Event("timeupdate")); },
+    set(this: object, value: number) { entry(this).t = Math.max(0, Number(value) || 0); (this as unknown as EventTarget).dispatchEvent(new Event("timeupdate")); },
   });
   Object.defineProperty(proto, "paused", { configurable: true, get(this: object) { return !entry(this).playing; } });
   Object.defineProperty(proto, "play", {

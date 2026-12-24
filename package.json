@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "gate": "node scripts/gate.mjs",
     "test": "npm run test:unit",
-    "test:unit": "vitest run --reporter=json --outputFile=.reports/unit.json",
+    "test:unit": "vitest run --reporter=default --reporter=json --outputFile.json=.reports/unit.json",
     "test:e2e": "node scripts/e2e-setup.mjs && playwright test",
     "test:live": "node scripts/live-smoke.mjs",
     "db:migrate": "node scripts/db-migrate.mjs --local",
