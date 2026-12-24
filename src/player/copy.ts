@@ -1,0 +1,55 @@
+// Product copy lives here. Reading-flow screens import only from this module.
+export const PRIVACY_SENTENCE =
+  "When you read aloud, that line is sent to Sarvam to check the words. We don't keep it. The recording for your performance stays in this tab.";
+
+export const PROVIDER_LINE = "Voices, listening and reading by Sarvam AI";
+
+export const PRODUCT_NAMES = ["Bulbul", "Saaras", "Vision", "105B", "Mayura"] as const;
+
+
+
+export const BANNED_READING_COPY = [
+  "credit",
+  "Step two",
+  "writes nothing",
+  "1 → 3 → 7",
+  "Numbers are real",
+  "3 controls",
+  "hi-IN",
+  "402",
+] as const;
+
+export const CAST_NOTE = "Casting may be wrong — tap a line to change who says it.";
+
+export const COPY = {
+  providerLabel: "Voices, listening and reading by Sarvam AI",
+  providerLine: "Voices, listening and reading by Sarvam AI",
+  productSummary: "Bulbul speaks each character with a distinct voice, Saaras listens to your read-aloud line and anchors the word timings, Vision reads a photographed page, 105B casts the speakers, and Mayura writes line-by-line English meanings.",
+  appTitle: "Kirdaar",
+  tagline: "You're in the book.",
+  enterPlay: "Enter the play",
+  morePlays: "More plays",
+  ownPageTitle: "Your own page",
+  ownPageBlurb: "Photograph a story page and hear it as a play.",
+  ownPageButton: "Photograph a page",
+  ownPagePrivacy: "Your photo is read once and not kept.",
+  howItWorks: "How it works",
+  credits: "Credits",
+  privacy: "Privacy",
+  shelf: "Shelf",
+  yourTurn: "Your turn",
+  readAloud: "Read aloud",
+  hearing: "Listening…",
+  checking: "Checking…",
+  hearFirst: "Hear it first",
+  tapContinue: "Tap to continue",
+  cheerAdvance: "You read it — the play moves on.",
+  holdHelp: "Try the line once more, or tap to continue.",
+  performanceTitle: "Your performance",
+  readAgain: "Read it again",
+  readOn: "Read on",
+  applause: "Applause!",
+  backToPlays: "Back to the plays",
+  uploadTitle: "Your page, cast and voiced",
+  uploadDayNote: "One page a day · Hindi, Bengali or Tamil · camera or file.",
+};

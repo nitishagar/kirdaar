@@ -1,0 +1,121 @@
+// Word-aware reading comparison over Unicode grapheme clusters; deterministic and dependency-free.
+export type WordPair = { expectedIndex: number; heardIndex: number; weight: number; word: string };
+export type Comparison = {
+  coverage: number;
+  longestRunRatio: number;
+  matchedAksharas: number;
+  totalAksharas: number;
+  pairs: WordPair[];
+  matchedIndices: number[];
+  heardWords: string[];
+  expectedWords: string[];
+};
+
+const WORD_PATTERN = /[\p{L}\p{M}\p{N}]+/gu;
+const segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+
+export function splitGraphemes(text: string): string[] {
+  const normalized = text.normalize("NFC");
+  if (segmenter) return Array.from(segmenter.segment(normalized), (s) => s.segment);
+  return Array.from(normalized);
+}
+
+export function stripMarks(text: string): string {
+  return splitGraphemes(text).filter((g) => /[\p{L}\p{M}\p{N}]/u.test(g)).join("");
+}
+
+export function wordsOf(text: string): string[] {
+  return (text.match(WORD_PATTERN) ?? []).map((word) => word.normalize("NFC"));
+}
+
+export function aksharaWeight(word: string): number {
+  return splitGraphemes(stripMarks(word)).length;
+}
+
+function lcsTable(a: string[], b: string[]): number {
+  const row = new Array<number>(b.length + 1).fill(0);
+  for (const x of a) {
+    let diagonal = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const previous = row[j];
+      row[j] = x === b[j - 1] ? diagonal + 1 : Math.max(row[j], row[j - 1]);
+      diagonal = previous;
+    }
+  }
+  return row[b.length];
+}
+
+/** 1 exact, 0.5 for a near-miss (small edit, high overlap), 0 unrelated. */
+export function resemblance(expected: string, heard: string): number {
+  const a = splitGraphemes(stripMarks(expected));
+  const b = splitGraphemes(stripMarks(heard));
+  if (!a.length || !b.length) return 0;
+  const left = a.join("");
+  const right = b.join("");
+  if (left === right) return 1;
+  const shared = lcsTable(a, b);
+  const dice = (2 * shared) / (a.length + b.length);
+  return dice >= 0.7 && Math.abs(a.length - b.length) <= 2 ? 0.5 : 0;
+}
+
+export function compareText(expected: string, heard: string): Comparison {
+  const expectedWords = wordsOf(expected);
+  const heardWords = wordsOf(heard);
+  const totalAksharas = expectedWords.reduce((sum, word) => sum + aksharaWeight(word), 0);
+  if (!expectedWords.length || !heardWords.length) {
+    return { coverage: 0, longestRunRatio: 0, matchedAksharas: 0, totalAksharas, pairs: [], matchedIndices: [], heardWords, expectedWords };
+  }
+  const rows = expectedWords.length;
+  const cols = heardWords.length;
+  const weight = expectedWords.map((word) => heardWords.map((other) => resemblance(word, other)));
+  // Weighted LCS over word pairs.
+  const best = Array.from({ length: rows + 1 }, () => new Array<number>(cols + 1).fill(0));
+  for (let i = rows - 1; i >= 0; i--) {
+    for (let j = cols - 1; j >= 0; j--) {
+      best[i][j] = Math.max(best[i + 1][j], best[i][j + 1], weight[i][j] > 0 ? best[i + 1][j + 1] + weight[i][j] : 0);
+    }
+  }
+  const pairs: WordPair[] = [];
+  for (let i = 0, j = 0; i < rows && j < cols; ) {
+    if (weight[i][j] > 0 && Math.abs(best[i][j] - (best[i + 1][j + 1] + weight[i][j])) < 1e-9) {
+      pairs.push({ expectedIndex: i, heardIndex: j, weight: weight[i][j], word: expectedWords[i] });
+      i++; j++;
+    } else if (best[i + 1][j] >= best[i][j + 1]) i++;
+    else j++;
+  }
+  let matchedAksharas = 0;
+  for (const p of pairs) matchedAksharas += p.weight * aksharaWeight(p.word);
+  let run = 0;
+  let longest = 0;
+  let previous = -2;
+  for (const p of pairs) {
+    run = p.expectedIndex === previous + 1 ? run + p.weight * aksharaWeight(p.word) : p.weight * aksharaWeight(p.word);
+    longest = Math.max(longest, run);
+    previous = p.expectedIndex;
+  }
+  return {
+    coverage: matchedAksharas / totalAksharas,
+    longestRunRatio: longest / totalAksharas,
+    matchedAksharas,
+    totalAksharas,
+    pairs,
+    matchedIndices: pairs.map((p) => p.expectedIndex),
+    heardWords,
+    expectedWords,
+  };
+}
+
+export function phraseCoverage(phrase: string, answer: string): number {
+  const total = wordsOf(phrase).reduce((n, w) => n + aksharaWeight(w), 0);
+  return total ? compareText(phrase, answer).matchedAksharas / total : 0;
+}
+
+export function weakestWord(result: Comparison): string | null {
+  let worst: { word: string; score: number } | null = null;
+  for (const word of result.expectedWords) {
+    let best = 0;
+    for (const heard of result.heardWords) best = Math.max(best, resemblance(word, heard));
+    if (best < 1 && (!worst || best < worst.score)) worst = { word, score: best };
+  }
+  return worst?.word ?? null;
+}

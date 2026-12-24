@@ -1,0 +1,219 @@
+import {
+  ERR,
+  LIMITS,
+  isLanguageCode,
+  respondError,
+  respondJson,
+  type PageArtifact,
+} from "../shared/contracts";
+import { SarvamFailure, type SarvamClient } from "../shared/sarvam";
+import type { Env, ExecutionContext } from "./types";
+import { applyGateHeaders, checkGate, robotsTxt } from "./gate";
+import { sarvamFor } from "./sarvam/factory";
+import {
+  attachCookie,
+  incrementPagesRead,
+  loadOrCreateProfile,
+  readProgress,
+  saveProgress,
+  type ProfileSession,
+} from "./profile";
+import { answerQuestion, dueQuestions, promptForStory } from "./recall";
+import {
+  QuotaExceeded,
+  commitQuota,
+  quotaUsed,
+  refundQuota,
+  reservePaidCallForIp,
+  reserveQuota,
+  hashClientIp,
+} from "./quota";
+import { SpendError, reserveBudget, releaseReservation, settleReservation, markProviderCalled } from "./ledger";
+import { upperBoundPaise } from "./pricing";
+import { parseAudioDurationMs } from "../reading/follow";
+import { loadBundledArtifacts } from "./pages-data";
+
+export type HandlerOptions = { sarvam?: SarvamClient; now?: () => number };
+
+function mapError(err: unknown): Response {
+  if (err instanceof SpendError) return respondError(err.code, err.message, err.status);
+  if (err instanceof QuotaExceeded) return respondError(ERR.QUOTA_REACHED, err.message, 429);
+  if (err instanceof SarvamFailure) {
+    const status = err.code === ERR.CREDIT_EMPTY ? 402 : err.code === ERR.RATE_LIMITED ? 429 : err.code === ERR.INVALID_INPUT ? 400 : 502;
+    const message = err.code === ERR.CREDIT_EMPTY ? "Live voices need Sarvam credit right now; the bundled plays still work." : err.message;
+    return respondError(err.code, message, status);
+  }
+  const typed = err as { code?: string; status?: number; message?: string };
+  if (typed && typeof typed.status === "number" && typeof typed.code === "string") return respondError(typed.code, typed.message ?? "Request failed.", typed.status);
+  return respondError(ERR.PROVIDER_ERROR, "Something went wrong.", 500);
+}
+
+function asInt(v: unknown, min: number, max: number, fallback = 0): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.floor(n))) : fallback;
+}
+
+function clientIp(request: Request): string {
+  return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+}
+
+export async function handleRequest(
+  request: Request,
+  env: Env,
+  _ctx?: ExecutionContext,
+  options: HandlerOptions = {},
+): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const now = options.now ?? Date.now;
+  const blocked = checkGate(request, env);
+  if (blocked) return blocked;
+  const finish = (res: Response) => applyGateHeaders(res, env);
+
+  if (path === "/robots.txt") {
+    const headers: Record<string, string> = { "content-type": "text/plain; charset=utf-8" };
+    if (env.PUBLIC_ACCESS !== "on") { headers["cache-control"] = "no-store"; headers["x-robots-tag"] = "noindex, nofollow"; }
+    return finish(new Response(env.PUBLIC_ACCESS === "on" ? robotsTxt(env) : robotsTxt(env), { status: 200, headers }));
+  }
+
+  if (path === "/api/health" && request.method === "GET") {
+    return finish(respondJson({ ok: true, version: env.BUILD_VERSION || "dev", public: env.PUBLIC_ACCESS === "on" }));
+  }
+
+  const provideClient = options.sarvam ?? sarvamFor(env);
+
+  try {
+    if (path === "/api/profile" && request.method === "GET") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondJson({ profile: null }));
+      const progress = await readProgress(env, profile.profileId);
+      const res = respondJson({ id: profile.profileId, resumeToken: profile.resumeToken, resumeUrl: `/?resume=${encodeURIComponent(profile.resumeToken)}`, progress });
+      return finish(attachCookie(res, profile));
+    }
+
+    if (path === "/api/progress" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
+      const storyId = typeof body.storyId === "string" ? body.storyId.slice(0, 80) : "";
+      if (!storyId) return finish(respondError(ERR.INVALID_INPUT, "storyId is required.", 400));
+      const before = (await readProgress(env, profile.profileId)).find((p) => p.storyId === storyId);
+      await saveProgress(env, profile.profileId, {
+        storyId,
+        level: asInt(body.level, 0, 2),
+        linesRead: asInt(body.linesRead, 0, 100000),
+        wordsRead: asInt(body.wordsRead, 0, 1000000),
+        pagesRead: asInt(body.pagesRead ?? before?.pagesRead ?? 0, 0, 1000),
+        completed: !!body.completed,
+      }, now());
+      return finish(attachCookie(respondJson({ ok: true }), profile));
+    }
+
+    if (path === "/api/readon/open" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
+      const storyId = typeof body.storyId === "string" ? body.storyId : "";
+      if (!storyId) return finish(respondError(ERR.INVALID_INPUT, "storyId is required.", 400));
+      const pagesRead = await incrementPagesRead(env, profile.profileId, storyId, now());
+      return finish(attachCookie(respondJson({ pagesRead }), profile));
+    }
+
+    if (path === "/api/due" && request.method === "GET") {
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      if (!profile) return finish(respondJson({ items: [] }));
+      const items = await dueQuestions(env, profile.profileId, now(), loadBundledArtifacts());
+      return finish(respondJson({ items }));
+    }
+
+    if (path === "/api/recall/prompt" && request.method === "GET") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      const storyId = url.searchParams.get("storyId") || "";
+      const artifact = loadBundledArtifacts().find((a) => a.storyId === storyId);
+      if (!artifact) return finish(respondError(ERR.NOT_FOUND, "Unknown story.", 404));
+      const items = await promptForStory(env, profile.profileId, artifact);
+      return finish(attachCookie(respondJson({ items }), profile));
+    }
+
+    if (path === "/api/recall/answer" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
+      const storyId = typeof body.storyId === "string" ? body.storyId : "";
+      const itemId = typeof body.itemId === "string" ? body.itemId : "";
+      const artifact = loadBundledArtifacts().find((a) => a.storyId === storyId);
+      if (!storyId || !itemId || !artifact) return finish(respondError(ERR.INVALID_INPUT, "storyId and itemId are required.", 400));
+      const result = await answerQuestion(env, profile.profileId, artifact, {
+        storyId,
+        itemId,
+        optionIndex: body.optionIndex === undefined ? undefined : Number(body.optionIndex),
+        answer: typeof body.answer === "string" ? body.answer.slice(0, 2000) : undefined,
+        preview: !!body.preview,
+        expectedUpdatedAt: body.expectedUpdatedAt === undefined ? null : (body.expectedUpdatedAt as number | null),
+      }, now());
+      return finish(attachCookie(respondJson(result), profile));
+    }
+
+    if (path === "/api/stt" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      const mime = (request.headers.get("content-type") || "audio/webm").split(";")[0].trim();
+      const bytes = new Uint8Array(await request.arrayBuffer());
+      const language = url.searchParams.get("language") || request.headers.get("x-language") || "";
+      if (!isLanguageCode(language)) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "That story language is not supported.", 400), profile));
+      if (bytes.length < 16) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The recording is empty.", 400), profile));
+      if (bytes.length > LIMITS.utteranceBytes) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The recording is too large.", 400), profile));
+      const declared = Number(request.headers.get("x-duration-ms") || url.searchParams.get("duration_ms") || "");
+      const measured = parseAudioDurationMs(bytes, mime);
+      const durationMs = measured ?? (Number.isFinite(declared) && declared > 0 ? declared : null);
+      const estimated = durationMs ?? Math.round((bytes.length / 8000) * 1000);
+      if (estimated > LIMITS.utteranceMs || (measured !== null && measured > LIMITS.utteranceMs)) {
+        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Keep each recording to 30 seconds or less.", 400), profile));
+      }
+      const saltedIp = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
+      if (!(await reservePaidCallForIp(env, saltedIp, now()))) {
+        return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
+      }
+      const estimate = upperBoundPaise("stt", { seconds: Math.max(0.5, estimated / 1000) });
+      const lease = await reserveBudget(env, { op: "stt", estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
+      if (lease.replay && lease.cached) return finish(attachCookie(respondJson(lease.cached), profile));
+      await markProviderCalled(env, lease, now());
+      let hold: string | null = null;
+      try {
+        hold = await reserveQuota(env, profile.profileId, "readaloud", now());
+        const result = await provideClient.stt({ audio: bytes, mime, languageCode: language });
+        await commitQuota(env, hold);
+        hold = null;
+        const payload = { transcript: result.transcript ?? "" };
+        await settleReservation(env, lease, estimate, payload, now());
+        const used = await quotaUsed(env, profile.profileId, "readaloud", now());
+        return finish(attachCookie(respondJson({ ...payload, quota: used }), profile));
+      } catch (err) {
+        if (hold) await refundQuota(env, hold);
+        const rejection = err instanceof SarvamFailure && err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
+        if (rejection) await releaseReservation(env, lease, now());
+        else if (!(err instanceof SarvamFailure)) await releaseReservation(env, lease, now());
+        throw err;
+      }
+    }
+
+    if (path === "/api/audio" || path.startsWith("/api/audio/")) {
+      return finish(respondError(ERR.NOT_FOUND, "Not found.", 404));
+    }
+
+    if (path.startsWith("/api/")) return finish(respondError(ERR.NOT_FOUND, "Not found.", 404));
+
+    if (request.method !== "GET" && request.method !== "HEAD") return finish(respondError(ERR.NOT_FOUND, "Not found.", 404));
+    const asset = await env.ASSETS.fetch(request);
+    return finish(asset);
+  } catch (err) {
+    return finish(mapError(err));
+  }
+}
+
+export { loadBundledArtifacts };
+export type { PageArtifact, ProfileSession };

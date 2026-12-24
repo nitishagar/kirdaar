@@ -1,0 +1,32 @@
+[
+  {
+    "id": "idgah",
+    "title": "ईदगाह",
+    "titleEn": "Idgah",
+    "language": "Hindi",
+    "langCode": "hi-IN",
+    "author": "प्रेमचंद (Premchand)",
+    "blurb": "A fixture story for tests.",
+    "titleUrl": "/read/idgah"
+  },
+  {
+    "id": "kabuliwala",
+    "title": "কাবুলিওয়ালা",
+    "titleEn": "Kabuliwala",
+    "language": "Bengali",
+    "langCode": "bn-IN",
+    "author": "রবীন্দ্রনাথ ঠাকুর (Rabindranath Tagore)",
+    "blurb": "A fixture story for tests.",
+    "titleUrl": "/read/kabuliwala"
+  },
+  {
+    "id": "kalki",
+    "title": "பொன்னியின் செல்வன் — கொலை வாள், அத்தியாயம் 22",
+    "titleEn": "Ponniyin Selvan — The Killer Sword, Chapter 22",
+    "language": "Tamil",
+    "langCode": "ta-IN",
+    "author": "கல்கி (Kalki)",
+    "blurb": "A fixture story for tests.",
+    "titleUrl": "/read/kalki"
+  }
+]

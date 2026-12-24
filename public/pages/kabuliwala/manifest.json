@@ -1,0 +1,4425 @@
+{
+  "version": 1,
+  "timingVersion": 2,
+  "storyId": "kabuliwala",
+  "title": "কাবুলিওয়ালা",
+  "titleEn": "Kabuliwala",
+  "language": "Bengali",
+  "langCode": "bn-IN",
+  "tone": "gold",
+  "blurb": "A fixture story for tests.",
+  "readerRole": "মিনি",
+  "mode": "play",
+  "fixture": true,
+  "placeholderAudio": true,
+  "provider": "test",
+  "model": "fixture",
+  "voices": {
+    "narrator": "fixture-narrator",
+    "মা": "fixture-মা",
+    "মিনি": "fixture-মিনি",
+    "কাবুলিওয়ালা": "fixture-কাবুলিওয়ালা"
+  },
+  "sourceText": "মিনির মা একটা শ্বেত চক্‌চকে গোলকার পদার্থ লইয়া ভর্ৎসনার স্বরে মিনিকে জিজ্ঞাসা করিতেছেন,\n“তুই এ আধুলি কোথায় পেলি।”\nমিনি বলিতেছে,\n“কাবুলিওয়ালা দিয়েছে।”\nতাহার মা বলিতেছেন,\n“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।”\nমিনি ক্রন্দনের উপক্রম করিয়া কহিল,\n“আমি চাই নি, সে আপনি দিলে।”\nদেখিলাম, এই দুটি বন্ধুর মধ্যে গুটিকতক বাঁধা, কথা এবং ঠাট্টা প্রচলিত আছে— যথা, রহমতকে দেখিবামাত্র আমার কন্যা হাসিতে হাসিতে জিজ্ঞাসা করিত,\n“কাবুলিওয়ালা, ও কাবুলিওয়ালা, তোমার ও ঝুলির ভিতর কী।”\n​ রহমত একটা অনাবশ্যক চন্দ্রবিন্দু যোগ করিয়া হাসিতে হাসিতে উত্তর করিত,\n“হাঁতি।”\nঅর্থাৎ তাহার ঝুলির ভিতরে যে একটা হস্তী আছে এইটেই, তাহার পরিহাসের সূক্ষ্ম মর্ম।\nরহমত মিনিকে বলিত\n“খোখী, তোমি সসুরবাড়ি কখুনু যাবে না!”\nবাঙালির ঘরের মেয়ে আজন্মকাল ‘শ্বশুরবাড়ি’ শব্দটার সহিত পরিচিত, কিন্তু আমরা কিছু একেলে ধরনের লোক হওয়াতে শিশু মেয়েকে শ্বশুরবাড়ি সম্বন্ধে সজ্ঞান করিয়া তোলা হয় নাই।\nএইজন্য রহমতের অনুরোধটা সে পরিষ্কার বুঝিতে পারিত না, অথচ কথাটার একটা-কোনো জবাব না দিয়া চুপ করিয়া থাকা নিতান্ত তাহার স্বভাববিরুদ্ধ—সে উল্‌টিয়া জিজ্ঞাসা করিত,\n“তুমি শ্বশুরবাড়ি যাবে?”\nরহমত কাল্পনিক শ্বশুরের প্রতি প্রকাণ্ড মোটা মুষ্টি আস্ফালন করিয়া বলিত,\n“হামি সসুরকে মারবে।”\nশুনিয়া মিনি শ্বশুর-নামক কোনো-এক অপরিচিত জীবের দুরবস্থা কল্পনা করিয়া অত্যন্ত হাসিত।",
+  "credits": {
+    "author": "রবীন্দ্রনাথ ঠাকুর (Rabindranath Tagore)",
+    "authorDeathYear": 1941,
+    "work": "কাবুলিওয়ালা (Kabuliwala)",
+    "sourceUrl": "https://bn.wikisource.org/wiki/গল্পগুচ্ছ_(প্রথম_খণ্ড)/কাবুলিওয়ালা",
+    "licence": "Public domain in India; Wikisource CC BY-SA."
+  },
+  "segments": [
+    {
+      "id": 0,
+      "speaker": "narrator",
+      "text": "মিনির মা একটা শ্বেত চক্‌চকে গোলকার পদার্থ লইয়া ভর্ৎসনার স্বরে মিনিকে জিজ্ঞাসা করিতেছেন,",
+      "audio": "/pages/kabuliwala/audio/line-00.wav",
+      "durationMs": 4840,
+      "meaning": "Mini’s mother, holding a round, shiny white object, asked Mini in a scolding voice,",
+      "charStart": 0,
+      "charEnd": 88,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "মিনির",
+          "startMs": 0,
+          "endMs": 372,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "মা",
+          "startMs": 372,
+          "endMs": 745,
+          "charStart": 6,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "একটা",
+          "startMs": 745,
+          "endMs": 1117,
+          "charStart": 9,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "শ্বেত",
+          "startMs": 1117,
+          "endMs": 1489,
+          "charStart": 14,
+          "charEnd": 19,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "চক্‌চকে",
+          "startMs": 1489,
+          "endMs": 1862,
+          "charStart": 20,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "গোলকার",
+          "startMs": 1862,
+          "endMs": 2234,
+          "charStart": 28,
+          "charEnd": 34,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "পদার্থ",
+          "startMs": 2234,
+          "endMs": 2606,
+          "charStart": 35,
+          "charEnd": 41,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "লইয়া",
+          "startMs": 2606,
+          "endMs": 2978,
+          "charStart": 42,
+          "charEnd": 47,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "ভর্ৎসনার",
+          "startMs": 2978,
+          "endMs": 3351,
+          "charStart": 48,
+          "charEnd": 56,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "স্বরে",
+          "startMs": 3351,
+          "endMs": 3723,
+          "charStart": 57,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "মিনিকে",
+          "startMs": 3723,
+          "endMs": 4095,
+          "charStart": 63,
+          "charEnd": 69,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "জিজ্ঞাসা",
+          "startMs": 4095,
+          "endMs": 4468,
+          "charStart": 70,
+          "charEnd": 78,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "করিতেছেন,",
+          "startMs": 4468,
+          "endMs": 4840,
+          "charStart": 79,
+          "charEnd": 88,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "মিনির",
+          "startMs": 0,
+          "endMs": 372,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "মা",
+          "startMs": 372,
+          "endMs": 745,
+          "charStart": 6,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "একটা",
+          "startMs": 745,
+          "endMs": 1117,
+          "charStart": 9,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "শ্বেত",
+          "startMs": 1117,
+          "endMs": 1489,
+          "charStart": 14,
+          "charEnd": 19,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "চক্‌চকে",
+          "startMs": 1489,
+          "endMs": 1862,
+          "charStart": 20,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "গোলকার",
+          "startMs": 1862,
+          "endMs": 2234,
+          "charStart": 28,
+          "charEnd": 34,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "পদার্থ",
+          "startMs": 2234,
+          "endMs": 2606,
+          "charStart": 35,
+          "charEnd": 41,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "লইয়া",
+          "startMs": 2606,
+          "endMs": 2978,
+          "charStart": 42,
+          "charEnd": 47,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "ভর্ৎসনার",
+          "startMs": 2978,
+          "endMs": 3351,
+          "charStart": 48,
+          "charEnd": 56,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "স্বরে",
+          "startMs": 3351,
+          "endMs": 3723,
+          "charStart": 57,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "মিনিকে",
+          "startMs": 3723,
+          "endMs": 4095,
+          "charStart": 63,
+          "charEnd": 69,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "জিজ্ঞাসা",
+          "startMs": 4095,
+          "endMs": 4468,
+          "charStart": 70,
+          "charEnd": 78,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 0,
+          "speaker": "narrator",
+          "text": "করিতেছেন,",
+          "startMs": 4468,
+          "endMs": 4840,
+          "charStart": 79,
+          "charEnd": 88,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "speaker": "মা",
+      "text": "“তুই এ আধুলি কোথায় পেলি।”",
+      "audio": "/pages/kabuliwala/audio/line-01.wav",
+      "durationMs": 1430,
+      "meaning": "“Where did you get this half-rupee (eight-anna) coin?”",
+      "charStart": 89,
+      "charEnd": 115,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "“তুই",
+          "startMs": 0,
+          "endMs": 286,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "এ",
+          "startMs": 286,
+          "endMs": 572,
+          "charStart": 5,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "আধুলি",
+          "startMs": 572,
+          "endMs": 858,
+          "charStart": 7,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "কোথায়",
+          "startMs": 858,
+          "endMs": 1144,
+          "charStart": 13,
+          "charEnd": 19,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "পেলি।”",
+          "startMs": 1144,
+          "endMs": 1430,
+          "charStart": 20,
+          "charEnd": 26,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "“তুই",
+          "startMs": 0,
+          "endMs": 286,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "এ",
+          "startMs": 286,
+          "endMs": 572,
+          "charStart": 5,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "আধুলি",
+          "startMs": 572,
+          "endMs": 858,
+          "charStart": 7,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "কোথায়",
+          "startMs": 858,
+          "endMs": 1144,
+          "charStart": 13,
+          "charEnd": 19,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 1,
+          "speaker": "মা",
+          "text": "পেলি।”",
+          "startMs": 1144,
+          "endMs": 1430,
+          "charStart": 20,
+          "charEnd": 26,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "speaker": "narrator",
+      "text": "মিনি বলিতেছে,",
+      "audio": "/pages/kabuliwala/audio/line-02.wav",
+      "durationMs": 715,
+      "meaning": "Mini said,",
+      "charStart": 116,
+      "charEnd": 129,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 2,
+          "speaker": "narrator",
+          "text": "মিনি",
+          "startMs": 0,
+          "endMs": 358,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 2,
+          "speaker": "narrator",
+          "text": "বলিতেছে,",
+          "startMs": 358,
+          "endMs": 715,
+          "charStart": 5,
+          "charEnd": 13,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 2,
+          "speaker": "narrator",
+          "text": "মিনি",
+          "startMs": 0,
+          "endMs": 358,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 2,
+          "speaker": "narrator",
+          "text": "বলিতেছে,",
+          "startMs": 358,
+          "endMs": 715,
+          "charStart": 5,
+          "charEnd": 13,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "speaker": "মিনি",
+      "text": "“কাবুলিওয়ালা দিয়েছে।”",
+      "audio": "/pages/kabuliwala/audio/line-03.wav",
+      "durationMs": 1265,
+      "meaning": "“The Kabuliwala gave it.”",
+      "charStart": 130,
+      "charEnd": 153,
+      "isReader": true,
+      "words": [
+        {
+          "i": 0,
+          "segment": 3,
+          "speaker": "মিনি",
+          "text": "“কাবুলিওয়ালা",
+          "startMs": 0,
+          "endMs": 633,
+          "charStart": 0,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 3,
+          "speaker": "মিনি",
+          "text": "দিয়েছে।”",
+          "startMs": 633,
+          "endMs": 1265,
+          "charStart": 14,
+          "charEnd": 23,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 3,
+          "speaker": "মিনি",
+          "text": "“কাবুলিওয়ালা",
+          "startMs": 0,
+          "endMs": 633,
+          "charStart": 0,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 3,
+          "speaker": "মিনি",
+          "text": "দিয়েছে।”",
+          "startMs": 633,
+          "endMs": 1265,
+          "charStart": 14,
+          "charEnd": 23,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "speaker": "narrator",
+      "text": "তাহার মা বলিতেছেন,",
+      "audio": "/pages/kabuliwala/audio/line-04.wav",
+      "durationMs": 990,
+      "meaning": "Her mother said,",
+      "charStart": 154,
+      "charEnd": 172,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 4,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 0,
+          "endMs": 330,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 4,
+          "speaker": "narrator",
+          "text": "মা",
+          "startMs": 330,
+          "endMs": 660,
+          "charStart": 6,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 4,
+          "speaker": "narrator",
+          "text": "বলিতেছেন,",
+          "startMs": 660,
+          "endMs": 990,
+          "charStart": 9,
+          "charEnd": 18,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 4,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 0,
+          "endMs": 330,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 4,
+          "speaker": "narrator",
+          "text": "মা",
+          "startMs": 330,
+          "endMs": 660,
+          "charStart": 6,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 4,
+          "speaker": "narrator",
+          "text": "বলিতেছেন,",
+          "startMs": 660,
+          "endMs": 990,
+          "charStart": 9,
+          "charEnd": 18,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "speaker": "মা",
+      "text": "“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।”",
+      "audio": "/pages/kabuliwala/audio/line-05.wav",
+      "durationMs": 2695,
+      "meaning": "“Why did you go to take a half-rupee (eight-anna) coin from the Kabuliwala?”",
+      "charStart": 173,
+      "charEnd": 222,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "“কাবুলিওয়ালার",
+          "startMs": 0,
+          "endMs": 337,
+          "charStart": 0,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "কাছ",
+          "startMs": 337,
+          "endMs": 674,
+          "charStart": 15,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "হইতে",
+          "startMs": 674,
+          "endMs": 1011,
+          "charStart": 19,
+          "charEnd": 23,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "আধুলি",
+          "startMs": 1011,
+          "endMs": 1348,
+          "charStart": 24,
+          "charEnd": 29,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "তুই",
+          "startMs": 1348,
+          "endMs": 1684,
+          "charStart": 30,
+          "charEnd": 33,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "কেন",
+          "startMs": 1684,
+          "endMs": 2021,
+          "charStart": 34,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "নিতে",
+          "startMs": 2021,
+          "endMs": 2358,
+          "charStart": 38,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "গেলি।”",
+          "startMs": 2358,
+          "endMs": 2695,
+          "charStart": 43,
+          "charEnd": 49,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "“কাবুলিওয়ালার",
+          "startMs": 0,
+          "endMs": 337,
+          "charStart": 0,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "কাছ",
+          "startMs": 337,
+          "endMs": 674,
+          "charStart": 15,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "হইতে",
+          "startMs": 674,
+          "endMs": 1011,
+          "charStart": 19,
+          "charEnd": 23,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "আধুলি",
+          "startMs": 1011,
+          "endMs": 1348,
+          "charStart": 24,
+          "charEnd": 29,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "তুই",
+          "startMs": 1348,
+          "endMs": 1684,
+          "charStart": 30,
+          "charEnd": 33,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "কেন",
+          "startMs": 1684,
+          "endMs": 2021,
+          "charStart": 34,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "নিতে",
+          "startMs": 2021,
+          "endMs": 2358,
+          "charStart": 38,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 5,
+          "speaker": "মা",
+          "text": "গেলি।”",
+          "startMs": 2358,
+          "endMs": 2695,
+          "charStart": 43,
+          "charEnd": 49,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "speaker": "narrator",
+      "text": "মিনি ক্রন্দনের উপক্রম করিয়া কহিল,",
+      "audio": "/pages/kabuliwala/audio/line-06.wav",
+      "durationMs": 1870,
+      "meaning": "Mini, on the verge of tears, said,",
+      "charStart": 223,
+      "charEnd": 257,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "মিনি",
+          "startMs": 0,
+          "endMs": 374,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "ক্রন্দনের",
+          "startMs": 374,
+          "endMs": 748,
+          "charStart": 5,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "উপক্রম",
+          "startMs": 748,
+          "endMs": 1122,
+          "charStart": 15,
+          "charEnd": 21,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 1122,
+          "endMs": 1496,
+          "charStart": 22,
+          "charEnd": 28,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "কহিল,",
+          "startMs": 1496,
+          "endMs": 1870,
+          "charStart": 29,
+          "charEnd": 34,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "মিনি",
+          "startMs": 0,
+          "endMs": 374,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "ক্রন্দনের",
+          "startMs": 374,
+          "endMs": 748,
+          "charStart": 5,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "উপক্রম",
+          "startMs": 748,
+          "endMs": 1122,
+          "charStart": 15,
+          "charEnd": 21,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 1122,
+          "endMs": 1496,
+          "charStart": 22,
+          "charEnd": 28,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 6,
+          "speaker": "narrator",
+          "text": "কহিল,",
+          "startMs": 1496,
+          "endMs": 1870,
+          "charStart": 29,
+          "charEnd": 34,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "speaker": "মিনি",
+      "text": "“আমি চাই নি, সে আপনি দিলে।”",
+      "audio": "/pages/kabuliwala/audio/line-07.wav",
+      "durationMs": 1485,
+      "meaning": "“I didn’t ask for it; he gave it to me himself.”",
+      "charStart": 258,
+      "charEnd": 285,
+      "isReader": true,
+      "words": [
+        {
+          "i": 0,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "“আমি",
+          "startMs": 0,
+          "endMs": 248,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "চাই",
+          "startMs": 248,
+          "endMs": 495,
+          "charStart": 5,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "নি,",
+          "startMs": 495,
+          "endMs": 743,
+          "charStart": 9,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "সে",
+          "startMs": 743,
+          "endMs": 990,
+          "charStart": 13,
+          "charEnd": 15,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "আপনি",
+          "startMs": 990,
+          "endMs": 1238,
+          "charStart": 16,
+          "charEnd": 20,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "দিলে।”",
+          "startMs": 1238,
+          "endMs": 1485,
+          "charStart": 21,
+          "charEnd": 27,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "“আমি",
+          "startMs": 0,
+          "endMs": 248,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "চাই",
+          "startMs": 248,
+          "endMs": 495,
+          "charStart": 5,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "নি,",
+          "startMs": 495,
+          "endMs": 743,
+          "charStart": 9,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "সে",
+          "startMs": 743,
+          "endMs": 990,
+          "charStart": 13,
+          "charEnd": 15,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "আপনি",
+          "startMs": 990,
+          "endMs": 1238,
+          "charStart": 16,
+          "charEnd": 20,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 7,
+          "speaker": "মিনি",
+          "text": "দিলে।”",
+          "startMs": 1238,
+          "endMs": 1485,
+          "charStart": 21,
+          "charEnd": 27,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "speaker": "narrator",
+      "text": "দেখিলাম, এই দুটি বন্ধুর মধ্যে গুটিকতক বাঁধা, কথা এবং ঠাট্টা প্রচলিত আছে— যথা, রহমতকে দেখিবামাত্র আমার কন্যা হাসিতে হাসিতে জিজ্ঞাসা করিত,",
+      "audio": "/pages/kabuliwala/audio/line-08.wav",
+      "durationMs": 7480,
+      "meaning": "I saw that between these two friends certain fixed words, remarks and banter were current—for instance, at the mere sight of Rahmat my daughter would ask, laughing,",
+      "charStart": 286,
+      "charEnd": 422,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "দেখিলাম,",
+          "startMs": 0,
+          "endMs": 356,
+          "charStart": 0,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "এই",
+          "startMs": 356,
+          "endMs": 712,
+          "charStart": 9,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "দুটি",
+          "startMs": 712,
+          "endMs": 1069,
+          "charStart": 12,
+          "charEnd": 16,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "বন্ধুর",
+          "startMs": 1069,
+          "endMs": 1425,
+          "charStart": 17,
+          "charEnd": 23,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "মধ্যে",
+          "startMs": 1425,
+          "endMs": 1781,
+          "charStart": 24,
+          "charEnd": 29,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "গুটিকতক",
+          "startMs": 1781,
+          "endMs": 2137,
+          "charStart": 30,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "বাঁধা,",
+          "startMs": 2137,
+          "endMs": 2493,
+          "charStart": 38,
+          "charEnd": 44,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "কথা",
+          "startMs": 2493,
+          "endMs": 2850,
+          "charStart": 45,
+          "charEnd": 48,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "এবং",
+          "startMs": 2850,
+          "endMs": 3206,
+          "charStart": 49,
+          "charEnd": 52,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "ঠাট্টা",
+          "startMs": 3206,
+          "endMs": 3562,
+          "charStart": 53,
+          "charEnd": 59,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "প্রচলিত",
+          "startMs": 3562,
+          "endMs": 3918,
+          "charStart": 60,
+          "charEnd": 67,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "আছে—",
+          "startMs": 3918,
+          "endMs": 4274,
+          "charStart": 68,
+          "charEnd": 72,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "যথা,",
+          "startMs": 4274,
+          "endMs": 4630,
+          "charStart": 73,
+          "charEnd": 77,
+          "anchor": "saaras"
+        },
+        {
+          "i": 13,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "রহমতকে",
+          "startMs": 4630,
+          "endMs": 4987,
+          "charStart": 78,
+          "charEnd": 84,
+          "anchor": "saaras"
+        },
+        {
+          "i": 14,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "দেখিবামাত্র",
+          "startMs": 4987,
+          "endMs": 5343,
+          "charStart": 85,
+          "charEnd": 96,
+          "anchor": "saaras"
+        },
+        {
+          "i": 15,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "আমার",
+          "startMs": 5343,
+          "endMs": 5699,
+          "charStart": 97,
+          "charEnd": 101,
+          "anchor": "saaras"
+        },
+        {
+          "i": 16,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "কন্যা",
+          "startMs": 5699,
+          "endMs": 6055,
+          "charStart": 102,
+          "charEnd": 107,
+          "anchor": "saaras"
+        },
+        {
+          "i": 17,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 6055,
+          "endMs": 6411,
+          "charStart": 108,
+          "charEnd": 114,
+          "anchor": "saaras"
+        },
+        {
+          "i": 18,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 6411,
+          "endMs": 6768,
+          "charStart": 115,
+          "charEnd": 121,
+          "anchor": "saaras"
+        },
+        {
+          "i": 19,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "জিজ্ঞাসা",
+          "startMs": 6768,
+          "endMs": 7124,
+          "charStart": 122,
+          "charEnd": 130,
+          "anchor": "saaras"
+        },
+        {
+          "i": 20,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "করিত,",
+          "startMs": 7124,
+          "endMs": 7480,
+          "charStart": 131,
+          "charEnd": 136,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "দেখিলাম,",
+          "startMs": 0,
+          "endMs": 356,
+          "charStart": 0,
+          "charEnd": 8,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "এই",
+          "startMs": 356,
+          "endMs": 712,
+          "charStart": 9,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "দুটি",
+          "startMs": 712,
+          "endMs": 1069,
+          "charStart": 12,
+          "charEnd": 16,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "বন্ধুর",
+          "startMs": 1069,
+          "endMs": 1425,
+          "charStart": 17,
+          "charEnd": 23,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "মধ্যে",
+          "startMs": 1425,
+          "endMs": 1781,
+          "charStart": 24,
+          "charEnd": 29,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "গুটিকতক",
+          "startMs": 1781,
+          "endMs": 2137,
+          "charStart": 30,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "বাঁধা,",
+          "startMs": 2137,
+          "endMs": 2493,
+          "charStart": 38,
+          "charEnd": 44,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "কথা",
+          "startMs": 2493,
+          "endMs": 2850,
+          "charStart": 45,
+          "charEnd": 48,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "এবং",
+          "startMs": 2850,
+          "endMs": 3206,
+          "charStart": 49,
+          "charEnd": 52,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "ঠাট্টা",
+          "startMs": 3206,
+          "endMs": 3562,
+          "charStart": 53,
+          "charEnd": 59,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "প্রচলিত",
+          "startMs": 3562,
+          "endMs": 3918,
+          "charStart": 60,
+          "charEnd": 67,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "আছে—",
+          "startMs": 3918,
+          "endMs": 4274,
+          "charStart": 68,
+          "charEnd": 72,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "যথা,",
+          "startMs": 4274,
+          "endMs": 4630,
+          "charStart": 73,
+          "charEnd": 77,
+          "anchor": "saaras"
+        },
+        {
+          "i": 13,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "রহমতকে",
+          "startMs": 4630,
+          "endMs": 4987,
+          "charStart": 78,
+          "charEnd": 84,
+          "anchor": "saaras"
+        },
+        {
+          "i": 14,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "দেখিবামাত্র",
+          "startMs": 4987,
+          "endMs": 5343,
+          "charStart": 85,
+          "charEnd": 96,
+          "anchor": "saaras"
+        },
+        {
+          "i": 15,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "আমার",
+          "startMs": 5343,
+          "endMs": 5699,
+          "charStart": 97,
+          "charEnd": 101,
+          "anchor": "saaras"
+        },
+        {
+          "i": 16,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "কন্যা",
+          "startMs": 5699,
+          "endMs": 6055,
+          "charStart": 102,
+          "charEnd": 107,
+          "anchor": "saaras"
+        },
+        {
+          "i": 17,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 6055,
+          "endMs": 6411,
+          "charStart": 108,
+          "charEnd": 114,
+          "anchor": "saaras"
+        },
+        {
+          "i": 18,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 6411,
+          "endMs": 6768,
+          "charStart": 115,
+          "charEnd": 121,
+          "anchor": "saaras"
+        },
+        {
+          "i": 19,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "জিজ্ঞাসা",
+          "startMs": 6768,
+          "endMs": 7124,
+          "charStart": 122,
+          "charEnd": 130,
+          "anchor": "saaras"
+        },
+        {
+          "i": 20,
+          "segment": 8,
+          "speaker": "narrator",
+          "text": "করিত,",
+          "startMs": 7124,
+          "endMs": 7480,
+          "charStart": 131,
+          "charEnd": 136,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "speaker": "মিনি",
+      "text": "“কাবুলিওয়ালা, ও কাবুলিওয়ালা, তোমার ও ঝুলির ভিতর কী।”",
+      "audio": "/pages/kabuliwala/audio/line-09.wav",
+      "durationMs": 2970,
+      "meaning": "“Kabuliwala, oh Kabuliwala, what is inside your bag?”",
+      "charStart": 423,
+      "charEnd": 477,
+      "isReader": true,
+      "words": [
+        {
+          "i": 0,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "“কাবুলিওয়ালা,",
+          "startMs": 0,
+          "endMs": 371,
+          "charStart": 0,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ও",
+          "startMs": 371,
+          "endMs": 743,
+          "charStart": 15,
+          "charEnd": 16,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "কাবুলিওয়ালা,",
+          "startMs": 743,
+          "endMs": 1114,
+          "charStart": 17,
+          "charEnd": 30,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "তোমার",
+          "startMs": 1114,
+          "endMs": 1485,
+          "charStart": 31,
+          "charEnd": 36,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ও",
+          "startMs": 1485,
+          "endMs": 1856,
+          "charStart": 37,
+          "charEnd": 38,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ঝুলির",
+          "startMs": 1856,
+          "endMs": 2228,
+          "charStart": 39,
+          "charEnd": 44,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ভিতর",
+          "startMs": 2228,
+          "endMs": 2599,
+          "charStart": 45,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "কী।”",
+          "startMs": 2599,
+          "endMs": 2970,
+          "charStart": 50,
+          "charEnd": 54,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "“কাবুলিওয়ালা,",
+          "startMs": 0,
+          "endMs": 371,
+          "charStart": 0,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ও",
+          "startMs": 371,
+          "endMs": 743,
+          "charStart": 15,
+          "charEnd": 16,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "কাবুলিওয়ালা,",
+          "startMs": 743,
+          "endMs": 1114,
+          "charStart": 17,
+          "charEnd": 30,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "তোমার",
+          "startMs": 1114,
+          "endMs": 1485,
+          "charStart": 31,
+          "charEnd": 36,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ও",
+          "startMs": 1485,
+          "endMs": 1856,
+          "charStart": 37,
+          "charEnd": 38,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ঝুলির",
+          "startMs": 1856,
+          "endMs": 2228,
+          "charStart": 39,
+          "charEnd": 44,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "ভিতর",
+          "startMs": 2228,
+          "endMs": 2599,
+          "charStart": 45,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 9,
+          "speaker": "মিনি",
+          "text": "কী।”",
+          "startMs": 2599,
+          "endMs": 2970,
+          "charStart": 50,
+          "charEnd": 54,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "speaker": "narrator",
+      "text": "​ রহমত একটা অনাবশ্যক চন্দ্রবিন্দু যোগ করিয়া হাসিতে হাসিতে উত্তর করিত,",
+      "audio": "/pages/kabuliwala/audio/line-10.wav",
+      "durationMs": 3850,
+      "meaning": "Rahmat would add an unnecessary nasal twang and laughingly reply,",
+      "charStart": 478,
+      "charEnd": 548,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "​",
+          "startMs": 0,
+          "endMs": 350,
+          "charStart": 0,
+          "charEnd": 1,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "রহমত",
+          "startMs": 350,
+          "endMs": 700,
+          "charStart": 2,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "একটা",
+          "startMs": 700,
+          "endMs": 1050,
+          "charStart": 7,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "অনাবশ্যক",
+          "startMs": 1050,
+          "endMs": 1400,
+          "charStart": 12,
+          "charEnd": 20,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "চন্দ্রবিন্দু",
+          "startMs": 1400,
+          "endMs": 1750,
+          "charStart": 21,
+          "charEnd": 33,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "যোগ",
+          "startMs": 1750,
+          "endMs": 2100,
+          "charStart": 34,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 2100,
+          "endMs": 2450,
+          "charStart": 38,
+          "charEnd": 44,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 2450,
+          "endMs": 2800,
+          "charStart": 45,
+          "charEnd": 51,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 2800,
+          "endMs": 3150,
+          "charStart": 52,
+          "charEnd": 58,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "উত্তর",
+          "startMs": 3150,
+          "endMs": 3500,
+          "charStart": 59,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "করিত,",
+          "startMs": 3500,
+          "endMs": 3850,
+          "charStart": 65,
+          "charEnd": 70,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "​",
+          "startMs": 0,
+          "endMs": 350,
+          "charStart": 0,
+          "charEnd": 1,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "রহমত",
+          "startMs": 350,
+          "endMs": 700,
+          "charStart": 2,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "একটা",
+          "startMs": 700,
+          "endMs": 1050,
+          "charStart": 7,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "অনাবশ্যক",
+          "startMs": 1050,
+          "endMs": 1400,
+          "charStart": 12,
+          "charEnd": 20,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "চন্দ্রবিন্দু",
+          "startMs": 1400,
+          "endMs": 1750,
+          "charStart": 21,
+          "charEnd": 33,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "যোগ",
+          "startMs": 1750,
+          "endMs": 2100,
+          "charStart": 34,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 2100,
+          "endMs": 2450,
+          "charStart": 38,
+          "charEnd": 44,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 2450,
+          "endMs": 2800,
+          "charStart": 45,
+          "charEnd": 51,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "হাসিতে",
+          "startMs": 2800,
+          "endMs": 3150,
+          "charStart": 52,
+          "charEnd": 58,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "উত্তর",
+          "startMs": 3150,
+          "endMs": 3500,
+          "charStart": 59,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 10,
+          "speaker": "narrator",
+          "text": "করিত,",
+          "startMs": 3500,
+          "endMs": 3850,
+          "charStart": 65,
+          "charEnd": 70,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "speaker": "কাবুলিওয়ালা",
+      "text": "“হাঁতি।”",
+      "audio": "/pages/kabuliwala/audio/line-11.wav",
+      "durationMs": 600,
+      "meaning": "“An elephant.”",
+      "charStart": 549,
+      "charEnd": 557,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 11,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "“হাঁতি।”",
+          "startMs": 0,
+          "endMs": 600,
+          "charStart": 0,
+          "charEnd": 8,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 11,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "“হাঁতি।”",
+          "startMs": 0,
+          "endMs": 600,
+          "charStart": 0,
+          "charEnd": 8,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "speaker": "narrator",
+      "text": "অর্থাৎ তাহার ঝুলির ভিতরে যে একটা হস্তী আছে এইটেই, তাহার পরিহাসের সূক্ষ্ম মর্ম।",
+      "audio": "/pages/kabuliwala/audio/line-12.wav",
+      "durationMs": 4290,
+      "meaning": "That is, the subtle point of his joke was that there was an elephant inside his bag.",
+      "charStart": 558,
+      "charEnd": 636,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "অর্থাৎ",
+          "startMs": 0,
+          "endMs": 330,
+          "charStart": 0,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 330,
+          "endMs": 660,
+          "charStart": 7,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "ঝুলির",
+          "startMs": 660,
+          "endMs": 990,
+          "charStart": 13,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "ভিতরে",
+          "startMs": 990,
+          "endMs": 1320,
+          "charStart": 19,
+          "charEnd": 24,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "যে",
+          "startMs": 1320,
+          "endMs": 1650,
+          "charStart": 25,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "একটা",
+          "startMs": 1650,
+          "endMs": 1980,
+          "charStart": 28,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "হস্তী",
+          "startMs": 1980,
+          "endMs": 2310,
+          "charStart": 33,
+          "charEnd": 38,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "আছে",
+          "startMs": 2310,
+          "endMs": 2640,
+          "charStart": 39,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "এইটেই,",
+          "startMs": 2640,
+          "endMs": 2970,
+          "charStart": 43,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 2970,
+          "endMs": 3300,
+          "charStart": 50,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "পরিহাসের",
+          "startMs": 3300,
+          "endMs": 3630,
+          "charStart": 56,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "সূক্ষ্ম",
+          "startMs": 3630,
+          "endMs": 3960,
+          "charStart": 65,
+          "charEnd": 72,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "মর্ম।",
+          "startMs": 3960,
+          "endMs": 4290,
+          "charStart": 73,
+          "charEnd": 78,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "অর্থাৎ",
+          "startMs": 0,
+          "endMs": 330,
+          "charStart": 0,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 330,
+          "endMs": 660,
+          "charStart": 7,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "ঝুলির",
+          "startMs": 660,
+          "endMs": 990,
+          "charStart": 13,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "ভিতরে",
+          "startMs": 990,
+          "endMs": 1320,
+          "charStart": 19,
+          "charEnd": 24,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "যে",
+          "startMs": 1320,
+          "endMs": 1650,
+          "charStart": 25,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "একটা",
+          "startMs": 1650,
+          "endMs": 1980,
+          "charStart": 28,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "হস্তী",
+          "startMs": 1980,
+          "endMs": 2310,
+          "charStart": 33,
+          "charEnd": 38,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "আছে",
+          "startMs": 2310,
+          "endMs": 2640,
+          "charStart": 39,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "এইটেই,",
+          "startMs": 2640,
+          "endMs": 2970,
+          "charStart": 43,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 2970,
+          "endMs": 3300,
+          "charStart": 50,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "পরিহাসের",
+          "startMs": 3300,
+          "endMs": 3630,
+          "charStart": 56,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "সূক্ষ্ম",
+          "startMs": 3630,
+          "endMs": 3960,
+          "charStart": 65,
+          "charEnd": 72,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 12,
+          "speaker": "narrator",
+          "text": "মর্ম।",
+          "startMs": 3960,
+          "endMs": 4290,
+          "charStart": 73,
+          "charEnd": 78,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "speaker": "narrator",
+      "text": "রহমত মিনিকে বলিত",
+      "audio": "/pages/kabuliwala/audio/line-13.wav",
+      "durationMs": 880,
+      "meaning": "Rahmat would say to Mini,",
+      "charStart": 637,
+      "charEnd": 653,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "রহমত",
+          "startMs": 0,
+          "endMs": 293,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "মিনিকে",
+          "startMs": 293,
+          "endMs": 587,
+          "charStart": 5,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "বলিত",
+          "startMs": 587,
+          "endMs": 880,
+          "charStart": 12,
+          "charEnd": 16,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "রহমত",
+          "startMs": 0,
+          "endMs": 293,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "মিনিকে",
+          "startMs": 293,
+          "endMs": 587,
+          "charStart": 5,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "বলিত",
+          "startMs": 587,
+          "endMs": 880,
+          "charStart": 12,
+          "charEnd": 16,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "speaker": "কাবুলিওয়ালা",
+      "text": "“খোখী, তোমি সসুরবাড়ি কখুনু যাবে না!”",
+      "audio": "/pages/kabuliwala/audio/line-14.wav",
+      "durationMs": 2035,
+      "meaning": "“Khokhi, you will never go to your in-laws’ house!”",
+      "charStart": 654,
+      "charEnd": 691,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "“খোখী,",
+          "startMs": 0,
+          "endMs": 339,
+          "charStart": 0,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "তোমি",
+          "startMs": 339,
+          "endMs": 678,
+          "charStart": 7,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "সসুরবাড়ি",
+          "startMs": 678,
+          "endMs": 1018,
+          "charStart": 12,
+          "charEnd": 21,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "কখুনু",
+          "startMs": 1018,
+          "endMs": 1357,
+          "charStart": 22,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "যাবে",
+          "startMs": 1357,
+          "endMs": 1696,
+          "charStart": 28,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "না!”",
+          "startMs": 1696,
+          "endMs": 2035,
+          "charStart": 33,
+          "charEnd": 37,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "“খোখী,",
+          "startMs": 0,
+          "endMs": 339,
+          "charStart": 0,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "তোমি",
+          "startMs": 339,
+          "endMs": 678,
+          "charStart": 7,
+          "charEnd": 11,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "সসুরবাড়ি",
+          "startMs": 678,
+          "endMs": 1018,
+          "charStart": 12,
+          "charEnd": 21,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "কখুনু",
+          "startMs": 1018,
+          "endMs": 1357,
+          "charStart": 22,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "যাবে",
+          "startMs": 1357,
+          "endMs": 1696,
+          "charStart": 28,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 14,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "না!”",
+          "startMs": 1696,
+          "endMs": 2035,
+          "charStart": 33,
+          "charEnd": 37,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "speaker": "narrator",
+      "text": "বাঙালির ঘরের মেয়ে আজন্মকাল ‘শ্বশুরবাড়ি’ শব্দটার সহিত পরিচিত, কিন্তু আমরা কিছু একেলে ধরনের লোক হওয়াতে শিশু মেয়েকে শ্বশুরবাড়ি সম্বন্ধে সজ্ঞান করিয়া তোলা হয় নাই।",
+      "audio": "/pages/kabuliwala/audio/line-15.wav",
+      "durationMs": 9075,
+      "meaning": "Bengali girls grow up familiar with the word “in-laws’ house”, but we were somewhat modern-minded people and had not made our little girl understand what it meant.",
+      "charStart": 692,
+      "charEnd": 857,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "বাঙালির",
+          "startMs": 0,
+          "endMs": 378,
+          "charStart": 0,
+          "charEnd": 7,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "ঘরের",
+          "startMs": 378,
+          "endMs": 756,
+          "charStart": 8,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "মেয়ে",
+          "startMs": 756,
+          "endMs": 1134,
+          "charStart": 13,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "আজন্মকাল",
+          "startMs": 1134,
+          "endMs": 1513,
+          "charStart": 19,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "‘শ্বশুরবাড়ি’",
+          "startMs": 1513,
+          "endMs": 1891,
+          "charStart": 28,
+          "charEnd": 41,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "শব্দটার",
+          "startMs": 1891,
+          "endMs": 2269,
+          "charStart": 42,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "সহিত",
+          "startMs": 2269,
+          "endMs": 2647,
+          "charStart": 50,
+          "charEnd": 54,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "পরিচিত,",
+          "startMs": 2647,
+          "endMs": 3025,
+          "charStart": 55,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "কিন্তু",
+          "startMs": 3025,
+          "endMs": 3403,
+          "charStart": 63,
+          "charEnd": 69,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "আমরা",
+          "startMs": 3403,
+          "endMs": 3781,
+          "charStart": 70,
+          "charEnd": 74,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "কিছু",
+          "startMs": 3781,
+          "endMs": 4159,
+          "charStart": 75,
+          "charEnd": 79,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "একেলে",
+          "startMs": 4159,
+          "endMs": 4538,
+          "charStart": 80,
+          "charEnd": 85,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "ধরনের",
+          "startMs": 4538,
+          "endMs": 4916,
+          "charStart": 86,
+          "charEnd": 91,
+          "anchor": "saaras"
+        },
+        {
+          "i": 13,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "লোক",
+          "startMs": 4916,
+          "endMs": 5294,
+          "charStart": 92,
+          "charEnd": 95,
+          "anchor": "saaras"
+        },
+        {
+          "i": 14,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "হওয়াতে",
+          "startMs": 5294,
+          "endMs": 5672,
+          "charStart": 96,
+          "charEnd": 103,
+          "anchor": "saaras"
+        },
+        {
+          "i": 15,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "শিশু",
+          "startMs": 5672,
+          "endMs": 6050,
+          "charStart": 104,
+          "charEnd": 108,
+          "anchor": "saaras"
+        },
+        {
+          "i": 16,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "মেয়েকে",
+          "startMs": 6050,
+          "endMs": 6428,
+          "charStart": 109,
+          "charEnd": 116,
+          "anchor": "saaras"
+        },
+        {
+          "i": 17,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "শ্বশুরবাড়ি",
+          "startMs": 6428,
+          "endMs": 6806,
+          "charStart": 117,
+          "charEnd": 128,
+          "anchor": "saaras"
+        },
+        {
+          "i": 18,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "সম্বন্ধে",
+          "startMs": 6806,
+          "endMs": 7184,
+          "charStart": 129,
+          "charEnd": 137,
+          "anchor": "saaras"
+        },
+        {
+          "i": 19,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "সজ্ঞান",
+          "startMs": 7184,
+          "endMs": 7563,
+          "charStart": 138,
+          "charEnd": 144,
+          "anchor": "saaras"
+        },
+        {
+          "i": 20,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 7563,
+          "endMs": 7941,
+          "charStart": 145,
+          "charEnd": 151,
+          "anchor": "saaras"
+        },
+        {
+          "i": 21,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "তোলা",
+          "startMs": 7941,
+          "endMs": 8319,
+          "charStart": 152,
+          "charEnd": 156,
+          "anchor": "saaras"
+        },
+        {
+          "i": 22,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "হয়",
+          "startMs": 8319,
+          "endMs": 8697,
+          "charStart": 157,
+          "charEnd": 160,
+          "anchor": "saaras"
+        },
+        {
+          "i": 23,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "নাই।",
+          "startMs": 8697,
+          "endMs": 9075,
+          "charStart": 161,
+          "charEnd": 165,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "বাঙালির",
+          "startMs": 0,
+          "endMs": 378,
+          "charStart": 0,
+          "charEnd": 7,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "ঘরের",
+          "startMs": 378,
+          "endMs": 756,
+          "charStart": 8,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "মেয়ে",
+          "startMs": 756,
+          "endMs": 1134,
+          "charStart": 13,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "আজন্মকাল",
+          "startMs": 1134,
+          "endMs": 1513,
+          "charStart": 19,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "‘শ্বশুরবাড়ি’",
+          "startMs": 1513,
+          "endMs": 1891,
+          "charStart": 28,
+          "charEnd": 41,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "শব্দটার",
+          "startMs": 1891,
+          "endMs": 2269,
+          "charStart": 42,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "সহিত",
+          "startMs": 2269,
+          "endMs": 2647,
+          "charStart": 50,
+          "charEnd": 54,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "পরিচিত,",
+          "startMs": 2647,
+          "endMs": 3025,
+          "charStart": 55,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "কিন্তু",
+          "startMs": 3025,
+          "endMs": 3403,
+          "charStart": 63,
+          "charEnd": 69,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "আমরা",
+          "startMs": 3403,
+          "endMs": 3781,
+          "charStart": 70,
+          "charEnd": 74,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "কিছু",
+          "startMs": 3781,
+          "endMs": 4159,
+          "charStart": 75,
+          "charEnd": 79,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "একেলে",
+          "startMs": 4159,
+          "endMs": 4538,
+          "charStart": 80,
+          "charEnd": 85,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "ধরনের",
+          "startMs": 4538,
+          "endMs": 4916,
+          "charStart": 86,
+          "charEnd": 91,
+          "anchor": "saaras"
+        },
+        {
+          "i": 13,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "লোক",
+          "startMs": 4916,
+          "endMs": 5294,
+          "charStart": 92,
+          "charEnd": 95,
+          "anchor": "saaras"
+        },
+        {
+          "i": 14,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "হওয়াতে",
+          "startMs": 5294,
+          "endMs": 5672,
+          "charStart": 96,
+          "charEnd": 103,
+          "anchor": "saaras"
+        },
+        {
+          "i": 15,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "শিশু",
+          "startMs": 5672,
+          "endMs": 6050,
+          "charStart": 104,
+          "charEnd": 108,
+          "anchor": "saaras"
+        },
+        {
+          "i": 16,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "মেয়েকে",
+          "startMs": 6050,
+          "endMs": 6428,
+          "charStart": 109,
+          "charEnd": 116,
+          "anchor": "saaras"
+        },
+        {
+          "i": 17,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "শ্বশুরবাড়ি",
+          "startMs": 6428,
+          "endMs": 6806,
+          "charStart": 117,
+          "charEnd": 128,
+          "anchor": "saaras"
+        },
+        {
+          "i": 18,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "সম্বন্ধে",
+          "startMs": 6806,
+          "endMs": 7184,
+          "charStart": 129,
+          "charEnd": 137,
+          "anchor": "saaras"
+        },
+        {
+          "i": 19,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "সজ্ঞান",
+          "startMs": 7184,
+          "endMs": 7563,
+          "charStart": 138,
+          "charEnd": 144,
+          "anchor": "saaras"
+        },
+        {
+          "i": 20,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 7563,
+          "endMs": 7941,
+          "charStart": 145,
+          "charEnd": 151,
+          "anchor": "saaras"
+        },
+        {
+          "i": 21,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "তোলা",
+          "startMs": 7941,
+          "endMs": 8319,
+          "charStart": 152,
+          "charEnd": 156,
+          "anchor": "saaras"
+        },
+        {
+          "i": 22,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "হয়",
+          "startMs": 8319,
+          "endMs": 8697,
+          "charStart": 157,
+          "charEnd": 160,
+          "anchor": "saaras"
+        },
+        {
+          "i": 23,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "নাই।",
+          "startMs": 8697,
+          "endMs": 9075,
+          "charStart": 161,
+          "charEnd": 165,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "speaker": "narrator",
+      "text": "এইজন্য রহমতের অনুরোধটা সে পরিষ্কার বুঝিতে পারিত না, অথচ কথাটার একটা-কোনো জবাব না দিয়া চুপ করিয়া থাকা নিতান্ত তাহার স্বভাববিরুদ্ধ—সে উল্‌টিয়া জিজ্ঞাসা করিত,",
+      "audio": "/pages/kabuliwala/audio/line-16.wav",
+      "durationMs": 8690,
+      "meaning": "Therefore she did not clearly understand Rahmat’s request, and since it was quite against her nature to stay silent without any reply, she would turn the question back:",
+      "charStart": 858,
+      "charEnd": 1016,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "এইজন্য",
+          "startMs": 0,
+          "endMs": 378,
+          "charStart": 0,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "রহমতের",
+          "startMs": 378,
+          "endMs": 756,
+          "charStart": 7,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "অনুরোধটা",
+          "startMs": 756,
+          "endMs": 1133,
+          "charStart": 14,
+          "charEnd": 22,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "সে",
+          "startMs": 1133,
+          "endMs": 1511,
+          "charStart": 23,
+          "charEnd": 25,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "পরিষ্কার",
+          "startMs": 1511,
+          "endMs": 1889,
+          "charStart": 26,
+          "charEnd": 34,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "বুঝিতে",
+          "startMs": 1889,
+          "endMs": 2267,
+          "charStart": 35,
+          "charEnd": 41,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "পারিত",
+          "startMs": 2267,
+          "endMs": 2645,
+          "charStart": 42,
+          "charEnd": 47,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "না,",
+          "startMs": 2645,
+          "endMs": 3023,
+          "charStart": 48,
+          "charEnd": 51,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "অথচ",
+          "startMs": 3023,
+          "endMs": 3400,
+          "charStart": 52,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "কথাটার",
+          "startMs": 3400,
+          "endMs": 3778,
+          "charStart": 56,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "একটা-কোনো",
+          "startMs": 3778,
+          "endMs": 4156,
+          "charStart": 63,
+          "charEnd": 72,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "জবাব",
+          "startMs": 4156,
+          "endMs": 4534,
+          "charStart": 73,
+          "charEnd": 77,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "না",
+          "startMs": 4534,
+          "endMs": 4912,
+          "charStart": 78,
+          "charEnd": 80,
+          "anchor": "saaras"
+        },
+        {
+          "i": 13,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "দিয়া",
+          "startMs": 4912,
+          "endMs": 5290,
+          "charStart": 81,
+          "charEnd": 86,
+          "anchor": "saaras"
+        },
+        {
+          "i": 14,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "চুপ",
+          "startMs": 5290,
+          "endMs": 5667,
+          "charStart": 87,
+          "charEnd": 90,
+          "anchor": "saaras"
+        },
+        {
+          "i": 15,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 5667,
+          "endMs": 6045,
+          "charStart": 91,
+          "charEnd": 97,
+          "anchor": "saaras"
+        },
+        {
+          "i": 16,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "থাকা",
+          "startMs": 6045,
+          "endMs": 6423,
+          "charStart": 98,
+          "charEnd": 102,
+          "anchor": "saaras"
+        },
+        {
+          "i": 17,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "নিতান্ত",
+          "startMs": 6423,
+          "endMs": 6801,
+          "charStart": 103,
+          "charEnd": 110,
+          "anchor": "saaras"
+        },
+        {
+          "i": 18,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 6801,
+          "endMs": 7179,
+          "charStart": 111,
+          "charEnd": 116,
+          "anchor": "saaras"
+        },
+        {
+          "i": 19,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "স্বভাববিরুদ্ধ—সে",
+          "startMs": 7179,
+          "endMs": 7557,
+          "charStart": 117,
+          "charEnd": 133,
+          "anchor": "saaras"
+        },
+        {
+          "i": 20,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "উল্‌টিয়া",
+          "startMs": 7557,
+          "endMs": 7934,
+          "charStart": 134,
+          "charEnd": 143,
+          "anchor": "saaras"
+        },
+        {
+          "i": 21,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "জিজ্ঞাসা",
+          "startMs": 7934,
+          "endMs": 8312,
+          "charStart": 144,
+          "charEnd": 152,
+          "anchor": "saaras"
+        },
+        {
+          "i": 22,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "করিত,",
+          "startMs": 8312,
+          "endMs": 8690,
+          "charStart": 153,
+          "charEnd": 158,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "এইজন্য",
+          "startMs": 0,
+          "endMs": 378,
+          "charStart": 0,
+          "charEnd": 6,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "রহমতের",
+          "startMs": 378,
+          "endMs": 756,
+          "charStart": 7,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "অনুরোধটা",
+          "startMs": 756,
+          "endMs": 1133,
+          "charStart": 14,
+          "charEnd": 22,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "সে",
+          "startMs": 1133,
+          "endMs": 1511,
+          "charStart": 23,
+          "charEnd": 25,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "পরিষ্কার",
+          "startMs": 1511,
+          "endMs": 1889,
+          "charStart": 26,
+          "charEnd": 34,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "বুঝিতে",
+          "startMs": 1889,
+          "endMs": 2267,
+          "charStart": 35,
+          "charEnd": 41,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "পারিত",
+          "startMs": 2267,
+          "endMs": 2645,
+          "charStart": 42,
+          "charEnd": 47,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "না,",
+          "startMs": 2645,
+          "endMs": 3023,
+          "charStart": 48,
+          "charEnd": 51,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "অথচ",
+          "startMs": 3023,
+          "endMs": 3400,
+          "charStart": 52,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "কথাটার",
+          "startMs": 3400,
+          "endMs": 3778,
+          "charStart": 56,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "একটা-কোনো",
+          "startMs": 3778,
+          "endMs": 4156,
+          "charStart": 63,
+          "charEnd": 72,
+          "anchor": "saaras"
+        },
+        {
+          "i": 11,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "জবাব",
+          "startMs": 4156,
+          "endMs": 4534,
+          "charStart": 73,
+          "charEnd": 77,
+          "anchor": "saaras"
+        },
+        {
+          "i": 12,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "না",
+          "startMs": 4534,
+          "endMs": 4912,
+          "charStart": 78,
+          "charEnd": 80,
+          "anchor": "saaras"
+        },
+        {
+          "i": 13,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "দিয়া",
+          "startMs": 4912,
+          "endMs": 5290,
+          "charStart": 81,
+          "charEnd": 86,
+          "anchor": "saaras"
+        },
+        {
+          "i": 14,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "চুপ",
+          "startMs": 5290,
+          "endMs": 5667,
+          "charStart": 87,
+          "charEnd": 90,
+          "anchor": "saaras"
+        },
+        {
+          "i": 15,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 5667,
+          "endMs": 6045,
+          "charStart": 91,
+          "charEnd": 97,
+          "anchor": "saaras"
+        },
+        {
+          "i": 16,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "থাকা",
+          "startMs": 6045,
+          "endMs": 6423,
+          "charStart": 98,
+          "charEnd": 102,
+          "anchor": "saaras"
+        },
+        {
+          "i": 17,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "নিতান্ত",
+          "startMs": 6423,
+          "endMs": 6801,
+          "charStart": 103,
+          "charEnd": 110,
+          "anchor": "saaras"
+        },
+        {
+          "i": 18,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "তাহার",
+          "startMs": 6801,
+          "endMs": 7179,
+          "charStart": 111,
+          "charEnd": 116,
+          "anchor": "saaras"
+        },
+        {
+          "i": 19,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "স্বভাববিরুদ্ধ—সে",
+          "startMs": 7179,
+          "endMs": 7557,
+          "charStart": 117,
+          "charEnd": 133,
+          "anchor": "saaras"
+        },
+        {
+          "i": 20,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "উল্‌টিয়া",
+          "startMs": 7557,
+          "endMs": 7934,
+          "charStart": 134,
+          "charEnd": 143,
+          "anchor": "saaras"
+        },
+        {
+          "i": 21,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "জিজ্ঞাসা",
+          "startMs": 7934,
+          "endMs": 8312,
+          "charStart": 144,
+          "charEnd": 152,
+          "anchor": "saaras"
+        },
+        {
+          "i": 22,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "করিত,",
+          "startMs": 8312,
+          "endMs": 8690,
+          "charStart": 153,
+          "charEnd": 158,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "speaker": "মিনি",
+      "text": "“তুমি শ্বশুরবাড়ি যাবে?”",
+      "audio": "/pages/kabuliwala/audio/line-17.wav",
+      "durationMs": 1320,
+      "meaning": "“Will you go to your in-laws’ house?”",
+      "charStart": 1017,
+      "charEnd": 1041,
+      "isReader": true,
+      "words": [
+        {
+          "i": 0,
+          "segment": 17,
+          "speaker": "মিনি",
+          "text": "“তুমি",
+          "startMs": 0,
+          "endMs": 440,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 17,
+          "speaker": "মিনি",
+          "text": "শ্বশুরবাড়ি",
+          "startMs": 440,
+          "endMs": 880,
+          "charStart": 6,
+          "charEnd": 17,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 17,
+          "speaker": "মিনি",
+          "text": "যাবে?”",
+          "startMs": 880,
+          "endMs": 1320,
+          "charStart": 18,
+          "charEnd": 24,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 17,
+          "speaker": "মিনি",
+          "text": "“তুমি",
+          "startMs": 0,
+          "endMs": 440,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 17,
+          "speaker": "মিনি",
+          "text": "শ্বশুরবাড়ি",
+          "startMs": 440,
+          "endMs": 880,
+          "charStart": 6,
+          "charEnd": 17,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 17,
+          "speaker": "মিনি",
+          "text": "যাবে?”",
+          "startMs": 880,
+          "endMs": 1320,
+          "charStart": 18,
+          "charEnd": 24,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "speaker": "narrator",
+      "text": "রহমত কাল্পনিক শ্বশুরের প্রতি প্রকাণ্ড মোটা মুষ্টি আস্ফালন করিয়া বলিত,",
+      "audio": "/pages/kabuliwala/audio/line-18.wav",
+      "durationMs": 3850,
+      "meaning": "Rahmat would brandish a huge fat fist at this imaginary father-in-law and say,",
+      "charStart": 1042,
+      "charEnd": 1112,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "রহমত",
+          "startMs": 0,
+          "endMs": 385,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "কাল্পনিক",
+          "startMs": 385,
+          "endMs": 770,
+          "charStart": 5,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "শ্বশুরের",
+          "startMs": 770,
+          "endMs": 1155,
+          "charStart": 14,
+          "charEnd": 22,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "প্রতি",
+          "startMs": 1155,
+          "endMs": 1540,
+          "charStart": 23,
+          "charEnd": 28,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "প্রকাণ্ড",
+          "startMs": 1540,
+          "endMs": 1925,
+          "charStart": 29,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "মোটা",
+          "startMs": 1925,
+          "endMs": 2310,
+          "charStart": 38,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "মুষ্টি",
+          "startMs": 2310,
+          "endMs": 2695,
+          "charStart": 43,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "আস্ফালন",
+          "startMs": 2695,
+          "endMs": 3080,
+          "charStart": 50,
+          "charEnd": 57,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 3080,
+          "endMs": 3465,
+          "charStart": 58,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "বলিত,",
+          "startMs": 3465,
+          "endMs": 3850,
+          "charStart": 65,
+          "charEnd": 70,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "রহমত",
+          "startMs": 0,
+          "endMs": 385,
+          "charStart": 0,
+          "charEnd": 4,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "কাল্পনিক",
+          "startMs": 385,
+          "endMs": 770,
+          "charStart": 5,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "শ্বশুরের",
+          "startMs": 770,
+          "endMs": 1155,
+          "charStart": 14,
+          "charEnd": 22,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "প্রতি",
+          "startMs": 1155,
+          "endMs": 1540,
+          "charStart": 23,
+          "charEnd": 28,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "প্রকাণ্ড",
+          "startMs": 1540,
+          "endMs": 1925,
+          "charStart": 29,
+          "charEnd": 37,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "মোটা",
+          "startMs": 1925,
+          "endMs": 2310,
+          "charStart": 38,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "মুষ্টি",
+          "startMs": 2310,
+          "endMs": 2695,
+          "charStart": 43,
+          "charEnd": 49,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "আস্ফালন",
+          "startMs": 2695,
+          "endMs": 3080,
+          "charStart": 50,
+          "charEnd": 57,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 3080,
+          "endMs": 3465,
+          "charStart": 58,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 18,
+          "speaker": "narrator",
+          "text": "বলিত,",
+          "startMs": 3465,
+          "endMs": 3850,
+          "charStart": 65,
+          "charEnd": 70,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "speaker": "কাবুলিওয়ালা",
+      "text": "“হামি সসুরকে মারবে।”",
+      "audio": "/pages/kabuliwala/audio/line-19.wav",
+      "durationMs": 1100,
+      "meaning": "“I will beat the father-in-law.”",
+      "charStart": 1113,
+      "charEnd": 1133,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 19,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "“হামি",
+          "startMs": 0,
+          "endMs": 367,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 19,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "সসুরকে",
+          "startMs": 367,
+          "endMs": 733,
+          "charStart": 6,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 19,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "মারবে।”",
+          "startMs": 733,
+          "endMs": 1100,
+          "charStart": 13,
+          "charEnd": 20,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 19,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "“হামি",
+          "startMs": 0,
+          "endMs": 367,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 19,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "সসুরকে",
+          "startMs": 367,
+          "endMs": 733,
+          "charStart": 6,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 19,
+          "speaker": "কাবুলিওয়ালা",
+          "text": "মারবে।”",
+          "startMs": 733,
+          "endMs": 1100,
+          "charStart": 13,
+          "charEnd": 20,
+          "anchor": "saaras"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "speaker": "narrator",
+      "text": "শুনিয়া মিনি শ্বশুর-নামক কোনো-এক অপরিচিত জীবের দুরবস্থা কল্পনা করিয়া অত্যন্ত হাসিত।",
+      "audio": "/pages/kabuliwala/audio/line-20.wav",
+      "durationMs": 4620,
+      "meaning": "Hearing this, Mini would imagine the plight of some unknown creature called a father-in-law and laugh heartily.",
+      "charStart": 1134,
+      "charEnd": 1218,
+      "isReader": false,
+      "words": [
+        {
+          "i": 0,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "শুনিয়া",
+          "startMs": 0,
+          "endMs": 420,
+          "charStart": 0,
+          "charEnd": 7,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "মিনি",
+          "startMs": 420,
+          "endMs": 840,
+          "charStart": 8,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "শ্বশুর-নামক",
+          "startMs": 840,
+          "endMs": 1260,
+          "charStart": 13,
+          "charEnd": 24,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "কোনো-এক",
+          "startMs": 1260,
+          "endMs": 1680,
+          "charStart": 25,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "অপরিচিত",
+          "startMs": 1680,
+          "endMs": 2100,
+          "charStart": 33,
+          "charEnd": 40,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "জীবের",
+          "startMs": 2100,
+          "endMs": 2520,
+          "charStart": 41,
+          "charEnd": 46,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "দুরবস্থা",
+          "startMs": 2520,
+          "endMs": 2940,
+          "charStart": 47,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "কল্পনা",
+          "startMs": 2940,
+          "endMs": 3360,
+          "charStart": 56,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 3360,
+          "endMs": 3780,
+          "charStart": 63,
+          "charEnd": 69,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "অত্যন্ত",
+          "startMs": 3780,
+          "endMs": 4200,
+          "charStart": 70,
+          "charEnd": 77,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "হাসিত।",
+          "startMs": 4200,
+          "endMs": 4620,
+          "charStart": 78,
+          "charEnd": 84,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "শুনিয়া",
+          "startMs": 0,
+          "endMs": 420,
+          "charStart": 0,
+          "charEnd": 7,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "মিনি",
+          "startMs": 420,
+          "endMs": 840,
+          "charStart": 8,
+          "charEnd": 12,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "শ্বশুর-নামক",
+          "startMs": 840,
+          "endMs": 1260,
+          "charStart": 13,
+          "charEnd": 24,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "কোনো-এক",
+          "startMs": 1260,
+          "endMs": 1680,
+          "charStart": 25,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "অপরিচিত",
+          "startMs": 1680,
+          "endMs": 2100,
+          "charStart": 33,
+          "charEnd": 40,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "জীবের",
+          "startMs": 2100,
+          "endMs": 2520,
+          "charStart": 41,
+          "charEnd": 46,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "দুরবস্থা",
+          "startMs": 2520,
+          "endMs": 2940,
+          "charStart": 47,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "কল্পনা",
+          "startMs": 2940,
+          "endMs": 3360,
+          "charStart": 56,
+          "charEnd": 62,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "করিয়া",
+          "startMs": 3360,
+          "endMs": 3780,
+          "charStart": 63,
+          "charEnd": 69,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "অত্যন্ত",
+          "startMs": 3780,
+          "endMs": 4200,
+          "charStart": 70,
+          "charEnd": 77,
+          "anchor": "saaras"
+        },
+        {
+          "i": 10,
+          "segment": 20,
+          "speaker": "narrator",
+          "text": "হাসিত।",
+          "startMs": 4200,
+          "endMs": 4620,
+          "charStart": 78,
+          "charEnd": 84,
+          "anchor": "saaras"
+        }
+      ]
+    }
+  ],
+  "recall": [
+    {
+      "id": "kabuliwala-q1",
+      "askedBy": "মা",
+      "question": "মিনি কাঁদিতে চাহিয়াছিল কেন?",
+      "question_en": "Why was Mini on the verge of tears?",
+      "keyPoints": [
+        "মিনি",
+        "মা",
+        "আধুলি",
+        "দোষ",
+        "চাই নি"
+      ],
+      "options": [
+        {
+          "text": "মা আধুলি নেওয়ার জন্য তাকে দোষ দিতেছিলেন, অথচ সে নিজে চায় নি",
+          "grade": 3,
+          "text_en": "Her mother scolded her about taking the half-rupee coin, though she had not asked for it herself"
+        },
+        {
+          "text": "কাবুলিওয়ালা তাকে মারিয়াছিলেন",
+          "grade": 0,
+          "text_en": "The Kabuliwala had beaten her"
+        },
+        {
+          "text": "সে খেলনা না পাওয়ায় কাঁদিতেছিল",
+          "grade": 0,
+          "text_en": "She was crying because she had not got a toy"
+        }
+      ],
+      "promptAudio": "/pages/kabuliwala/audio/recall-0.wav",
+      "nextAskAudio": "/pages/kabuliwala/audio/next-0.wav"
+    },
+    {
+      "id": "kabuliwala-q2",
+      "askedBy": "মিনি",
+      "question": "রহমত বলিত সসুরবাড়ি গেলে সে কী করিবে?",
+      "question_en": "What did Rahmat say he would do about the father-in-law?",
+      "keyPoints": [
+        "রহমত",
+        "সসুর",
+        "মারবে"
+      ],
+      "options": [
+        {
+          "text": "সসুরকে মারিবে",
+          "grade": 3,
+          "text_en": "He would beat the father-in-law"
+        },
+        {
+          "text": "সসুরবাড়ি যাইবে না",
+          "grade": 0,
+          "text_en": "He would not go to the in-laws’ house"
+        },
+        {
+          "text": "মিনিকে সঙ্গে নিয়া যাইবে",
+          "grade": 0,
+          "text_en": "He would take Mini along"
+        }
+      ],
+      "promptAudio": "/pages/kabuliwala/audio/recall-1.wav",
+      "nextAskAudio": "/pages/kabuliwala/audio/next-1.wav"
+    },
+    {
+      "id": "kabuliwala-q3",
+      "askedBy": "কাবুলিওয়ালা",
+      "question": "মিনি জিজ্ঞাসা করিলে রহমত তাহার ঝুলির ভিতর কী আছে বলিয়া ঠাট্টা করিত?",
+      "question_en": "When Mini asked, what did Rahmat jokingly say was inside his bag?",
+      "keyPoints": [
+        "মিনি",
+        "ঝুলি",
+        "হাঁতি"
+      ],
+      "options": [
+        {
+          "text": "হাঁতি",
+          "grade": 3,
+          "text_en": "An elephant"
+        },
+        {
+          "text": "আঙুরের বাক্স",
+          "grade": 0,
+          "text_en": "Boxes of grapes"
+        },
+        {
+          "text": "পেস্তাবাদাম",
+          "grade": 0,
+          "text_en": "Pistachios"
+        }
+      ],
+      "promptAudio": "/pages/kabuliwala/audio/recall-2.wav",
+      "nextAskAudio": "/pages/kabuliwala/audio/next-2.wav"
+    }
+  ],
+  "readOn": null
+}

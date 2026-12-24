@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState } from "react";
+import type { RecallQuestion } from "../shared/contracts";
+import { recordUtterance, hasMicrophone, type LiveRecorder } from "../reading/mic";
+
+type ItemView = RecallQuestion & { dueAt: number | null; nextDueDate: string | null; intervalDays: number; ease: number; reps: number; updatedAt: number | null };
+type AnswerResult = { grade: number; nextDueDate: string; intervalDays: number; preview: boolean; written: boolean };
+
+export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: string; langCode: string; onClose: () => void; onSaved?: () => void }) {
+  const [items, setItems] = useState<ItemView[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<AnswerResult | null>(null);
+  const [recording, setRecording] = useState(false);
+  const recorderRef = useRef<LiveRecorder | null>(null);
+  const promptAudioRef = useRef<HTMLAudioElement | null>(null);
+  const nextAudioRef = useRef<HTMLAudioElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/recall/prompt?storyId=${encodeURIComponent(storyId)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Could not load the question."))))
+      .then((d: { items: ItemView[] }) => { if (!cancelled) setItems(d.items); })
+      .catch((e) => { if (!cancelled) setError((e as Error).message); });
+    return () => { cancelled = true; };
+  }, [storyId]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const item = items?.[index];
+
+  useEffect(() => {
+    if (item?.promptAudio && promptAudioRef.current) {
+      promptAudioRef.current.src = item.promptAudio;
+      promptAudioRef.current.play().catch(() => undefined);
+    }
+  }, [item?.id, item?.promptAudio]);
+
+  useEffect(() => {
+    if (result && item?.nextAskAudio && nextAudioRef.current) {
+      nextAudioRef.current.src = item.nextAskAudio;
+      nextAudioRef.current.play().catch(() => undefined);
+    }
+  }, [result, item?.nextAskAudio]);
+
+  async function submit() {
+    if (!item) return;
+    setBusy(true); setError("");
+    try {
+      const res = await fetch("/api/recall/answer", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ storyId, itemId: item.id, preview, ...(selected !== null ? { optionIndex: selected } : { answer }) }),
+      });
+      const data = (await res.json()) as AnswerResult & { message?: string };
+      if (!res.ok) { setError(data.message || "Could not check that answer."); return; }
+      setResult(data);
+      if (data.written) onSaved?.();
+    } catch {
+      setError("Could not reach the server.");
+    } finally { setBusy(false); }
+  }
+
+  async function answerByVoice() {
+    if (recording) {
+      const rec = recorderRef.current;
+      recorderRef.current = null;
+      setRecording(false);
+      if (!rec) return;
+      setBusy(true);
+      try {
+        const { audio, mime } = await rec.finish();
+        const res = await fetch(`/api/stt?language=${encodeURIComponent(langCode)}`, { method: "POST", headers: { "content-type": mime || "audio/webm" }, body: audio });
+        const data = (await res.json()) as { transcript?: string; message?: string };
+        if (!res.ok) setError(data.message || "Voice answer is unavailable; tap an answer instead.");
+        else if (data.transcript) { setAnswer(data.transcript); setSelected(null); }
+        else setError("I could not hear words. Try again or tap an answer.");
+      } catch { setError("Recording failed; tap an answer instead."); }
+      finally { setBusy(false); }
+      return;
+    }
+    try {
+      recorderRef.current = await recordUtterance(15000);
+      setRecording(true); setError("");
+    } catch { setError("Microphone unavailable here; tap an answer instead."); }
+  }
+
+  function nextQuestion() {
+    setResult(null); setSelected(null); setAnswer("");
+    setIndex((i) => Math.min((items?.length ?? 1) - 1, i + 1));
+  }
+
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+      <div className="modal-card recall-card" role="dialog" aria-modal="true" aria-label="Jump to tomorrow" data-testid="recall-modal" ref={dialogRef} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <div><p className="eyebrow">Jump to tomorrow</p><h2>A character asks what happened.</h2></div>
+          <button className="icon-btn" onClick={onClose} aria-label="Close recall">×</button>
+        </div>
+        {!items && !error && <p className="muted" role="status">Loading the question…</p>}
+        {error && <p className="form-error" role="alert" data-testid="recall-error">{error}</p>}
+        {item && (
+          <audio ref={promptAudioRef} data-testid="recall-prompt-audio" preload="auto" hidden />
+        )}
+        {item && result && <audio ref={nextAudioRef} data-testid="recall-next-audio" preload="auto" hidden />}
+        {items && item && !result && (
+          <div className="recall-body">
+            {item.askedBy && <p className="recall-asker" data-testid="recall-asker">{item.askedBy} asks</p>}
+            {item.nextDueDate && <p className="muted" data-testid="recall-scheduled">Next ask: <strong>{item.nextDueDate}</strong></p>}
+            <p className="recall-question" data-testid="recall-question">{item.question}</p>
+            {item.question_en && <p className="muted small">{item.question_en}</p>}
+            <div className="recall-options" role="group" aria-label="Answer choices">
+              {item.options.map((option, i) => (
+                <button key={i} className={`recall-option${selected === i ? " selected" : ""}`} data-testid={`recall-option-${i}`} aria-pressed={selected === i} onClick={() => { setSelected(i); setAnswer(""); }}>
+                  {option.text}
+                </button>
+              ))}
+            </div>
+            <label className="field-label" htmlFor="recall-answer">Or answer in your own words</label>
+            <textarea id="recall-answer" data-testid="recall-answer" rows={2} value={answer} onChange={(e) => { setAnswer(e.target.value); setSelected(null); }} placeholder="Type what you remember…" />
+            <div className="recall-controls">
+              <button className="btn ghost small" onClick={answerByVoice} disabled={!hasMicrophone() || busy}>{recording ? "Stop recording" : "Answer aloud"}</button>
+              <label className="check-label"><input type="checkbox" checked={preview} data-testid="recall-preview" onChange={(e) => setPreview(e.target.checked)} /> Preview only</label>
+              <button className="btn primary" data-testid="recall-submit" onClick={submit} disabled={busy || (selected === null && !answer.trim())}>{busy ? "Checking…" : "Check my answer"}</button>
+            </div>
+          </div>
+        )}
+        {result && item && (
+          <div className="recall-result" data-testid="recall-result">
+            <p className="grade-badge">Grade {result.grade} / 3</p>
+            <p>{result.grade === 3 ? "You remembered all of it." : result.grade >= 1 ? "You remembered part of it — that is enough to keep going." : "No match this time; the story will come back sooner."}</p>
+            <p data-testid="recall-next-date">Next recall: <strong>{result.nextDueDate}</strong> (in {result.intervalDays} day{result.intervalDays === 1 ? "" : "s"})</p>
+            <p className="muted">{result.preview ? "Preview only — your saved schedule was not changed." : "Saved to your reading schedule."}</p>
+            <div className="modal-actions">
+              {items && index + 1 < items.length && <button className="btn ghost" onClick={nextQuestion}>Next question</button>}
+              <button className="btn primary" onClick={onClose}>Back to the page</button>
+            </div>
+          </div>
+        )}
+        {items && items.length === 0 && <p className="muted">No questions for this story yet.</p>}
+      </div>
+    </div>
+  );
+}
