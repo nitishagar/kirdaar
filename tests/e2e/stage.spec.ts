@@ -5,7 +5,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     test.use({ viewport });
     test("puppets fill 45-55% of the stage, one lit figure, You badge, meaning default hides in one tap, three controls", async ({ page }) => {
       await page.goto("/read/fixture");
-      await page.getByTestId("line-1").click();
+      await page.getByTestId("line-1").locator(".line-text").click();
       await expect(page.locator(".puppet.speaking")).toHaveCount(1);
       await expect(page.locator(".puppet .you-badge")).toHaveCount(1);
       const ratios = await page.evaluate(() => {
@@ -30,7 +30,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     test("reduced motion removes puppet animation", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/read/fixture");
-      await page.getByTestId("line-1").click();
+      await page.getByTestId("line-1").locator(".line-text").click();
       const animation = await page.evaluate(() => {
         const head = document.querySelector('.puppet.speaking [id$="-head"]') as Element | null;
         return head ? getComputedStyle(head).animationName : "missing";
