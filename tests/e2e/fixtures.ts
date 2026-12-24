@@ -42,9 +42,10 @@ const MEDIA_CLOCK = () => {
         if (s.playing) return Promise.resolve();
         s.playing = true;
         this.dispatchEvent(new Event("play"));
+        this.dispatchEvent(new Event("timeupdate"));
         s.timer = window.setInterval(() => {
           if (!s.playing) return;
-          s.t = Math.min(2, s.t + 0.1);
+          s.t = Math.min(2, s.t + 0.75);
           this.dispatchEvent(new Event("timeupdate"));
           if (s.t >= 2) {
             s.playing = false;
@@ -52,7 +53,7 @@ const MEDIA_CLOCK = () => {
             s.timer = null;
             this.dispatchEvent(new Event("ended"));
           }
-        }, 50);
+        }, 150);
         return Promise.resolve();
       } catch {
         return originalPlay.call(this);
