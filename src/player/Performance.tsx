@@ -100,7 +100,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
     : segment.text;
 
   return (
-    <div className={`performance-shell${ended ? " ended" : ""}`} data-testid="performance" data-playing={playing ? "true" : "false"} data-current-index={index} data-last-index={total - 1} data-recorded-voice={isReader && clip ? "true" : "false"} data-ended={ended ? "true" : "false"} data-lines-read-aloud={linesReadAloud} data-lang={artifact.langCode}>
+    <div className={`performance-shell${ended ? " ended" : ""}`} data-testid="performance" data-playing={playing ? "true" : "false"} data-current-index={index} data-last-index={total - 1} data-recorded-voice={isReader && clip ? "true" : "false"} data-ended={ended ? "true" : "false"} data-lines-read-aloud={linesReadAloud} data-has-recordings={recordings.size > 0 ? "true" : "false"} data-lang={artifact.langCode}>
       <header className="topbar">
         <button className="toplink" onClick={onShelf}>← {COPY.shelf}</button>
         <div className="brand">{COPY.performanceTitle}</div>

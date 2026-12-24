@@ -49,7 +49,7 @@ const MEDIA_CLOCK = () => {
         this.dispatchEvent(new Event("timeupdate"));
         s.timer = window.setInterval(() => {
           if (!s.playing) return;
-          s.t = Math.min(2, s.t + 0.75);
+          s.t = Math.min(2, s.t + 0.5);
           this.dispatchEvent(new Event("timeupdate"));
           if (s.t >= 2) {
             s.playing = false;
@@ -57,7 +57,7 @@ const MEDIA_CLOCK = () => {
             s.timer = null;
             this.dispatchEvent(new Event("ended"));
           }
-        }, 150);
+        }, 200);
         return Promise.resolve();
       } catch {
         return originalPlay.call(this);

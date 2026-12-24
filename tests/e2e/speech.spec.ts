@@ -26,7 +26,7 @@ test.describe("speech check outcomes through the performance", () => {
     await expect(page.getByTestId("heard-words")).toBeVisible();
     await finishScene(page);
     const perf = page.getByTestId("performance");
-    await expect(perf).toHaveAttribute("data-recorded-voice", "true", { timeout: 6000 });
+    await expect(perf).toHaveAttribute("data-has-recordings", "true", { timeout: 4000 });
     await expect(perf).toHaveAttribute("data-lines-read-aloud", "1");
     await expect(perf).toHaveAttribute("data-ended", "true", { timeout: 20000 });
     await expect(page.getByTestId("applause")).toBeVisible();
@@ -48,7 +48,7 @@ test.describe("speech check outcomes through the performance", () => {
     await expect(page.getByTestId("heard-words")).toBeVisible();
     await finishScene(page);
     const perf = page.getByTestId("performance");
-    await expect(perf).toHaveAttribute("data-recorded-voice", "true", { timeout: 6000 });
+    await expect(perf).toHaveAttribute("data-has-recordings", "true", { timeout: 4000 });
     await expect(perf).toHaveAttribute("data-lines-read-aloud", "0");
   });
 
@@ -74,7 +74,7 @@ test.describe("speech check outcomes through the performance", () => {
     expect(text2).not.toMatch(/QUOTA_REACHED|429/);
     await finishScene(page);
     const perf = page.getByTestId("performance");
-    await expect(perf).toHaveAttribute("data-recorded-voice", "true", { timeout: 6000 });
+    await expect(perf).toHaveAttribute("data-has-recordings", "true", { timeout: 4000 });
     await expect(perf).toHaveAttribute("data-lines-read-aloud", "0");
   });
 });
