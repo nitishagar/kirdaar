@@ -51,20 +51,23 @@ function loadVitest(file) {
 function loadPlaywright(file) {
   if (!fs.existsSync(file)) return false;
   const json = JSON.parse(fs.readFileSync(file, "utf8"));
-  const visit = (suite, fileBase) => {
+  const visit = (suite, fileBase, prefix) => {
     const file = suite.file || fileBase;
+    const titlePart = suite.title && !/\.(spec|test)\.[cm]?[jt]sx?$/.test(suite.title) ? [suite.title] : [];
+    const titles = [...prefix, ...titlePart];
     for (const spec of suite.specs ?? []) {
       for (const test of spec.tests ?? []) {
         if (test.results?.some((r) => r.status === "passed")) {
           const rel = path.relative(root, path.join(json.config?.rootDir || root, suite.file || file || "")).replaceAll("\\", "/");
           passedIds.add(`${rel}::${spec.title}`);
+          if (titles.length) passedIds.add(`${rel}::${titles.join(" ")} ${spec.title}`);
           passedIds.add(`${rel}::${spec.title} [${test.projectName}]`);
         }
       }
     }
-    for (const child of suite.suites ?? []) visit(child, file);
+    for (const child of suite.suites ?? []) visit(child, file, titles);
   };
-  for (const suite of json.suites ?? []) visit(suite, "");
+  for (const suite of json.suites ?? []) visit(suite, "", []);
   return true;
 }
 const haveUnit = loadVitest(path.join(root, ".reports/unit.json"));
