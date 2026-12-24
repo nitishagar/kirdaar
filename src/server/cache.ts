@@ -20,6 +20,7 @@ export type CacheSpec = {
   lockTtlMs?: number;
   waitMs?: number;
   keepLockOnProviderFailure?: boolean;
+  metadataOnly?: boolean;
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +33,7 @@ async function readCached(env: Env, key: string, nowMs: number): Promise<string 
   const row = await env.DB.prepare("SELECT meta, expires_at FROM cache_meta WHERE key = ? AND expires_at > ?")
     .bind(key, nowMs)
     .first<{ meta: string | null; expires_at: number }>();
-  if (row?.meta) return row.meta;
+  if (row?.meta && row.meta !== "__kv_only__") return row.meta;
   return null;
 }
 
@@ -40,7 +41,7 @@ async function writeCached(env: Env, spec: CacheSpec, payload: string, nowMs: nu
   if (env.AUDIO_CACHE) await env.AUDIO_CACHE.put(spec.key, payload, { expirationTtl: Math.max(60, spec.ttlSeconds) });
   await env.DB.prepare(
     "INSERT OR REPLACE INTO cache_meta(key, kind, ref, meta, expires_at, created_at) VALUES(?,?,?,?,?,?)",
-  ).bind(spec.key, spec.kind, spec.ref ?? null, payload, nowMs + spec.ttlSeconds * 1000, nowMs).run();
+  ).bind(spec.key, spec.kind, spec.ref ?? null, spec.metadataOnly ? "__kv_only__" : payload, nowMs + spec.ttlSeconds * 1000, nowMs).run();
 }
 
 async function takeLock(env: Env, key: string, owner: string, nowMs: number, ttlMs: number): Promise<boolean> {

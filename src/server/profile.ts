@@ -1,6 +1,6 @@
 // Anonymous profile, resume token and progress. Only random ids and story state; no personal fields.
 import type { Env } from "./types";
-import { QuotaExceeded, reserveNewProfileForIp } from "./quota";
+import { QuotaExceeded, purgeOldQuotaData, reserveNewProfileForIp } from "./quota";
 
 export const PROFILE_COOKIE = "kirdaar_id";
 const PROFILE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -61,6 +61,7 @@ export async function loadOrCreateProfile(
   options: { create?: boolean; ipSalt?: string } = {},
 ): Promise<ProfileSession | null> {
   await purgeExpiredProfiles(env, nowMs);
+  await purgeOldQuotaData(env, nowMs);
   const secure = isHttps(request, url);
   const resume = url.searchParams.get("resume");
   if (resume) {
@@ -148,10 +149,10 @@ export async function saveProgress(
 
 export async function incrementPagesRead(env: Env, profileId: string, storyId: string, nowMs = Date.now()): Promise<number> {
   await env.DB.prepare(
-    "INSERT OR IGNORE INTO progress(profile_id, story_id, level, lines_read, words_read, pages_read, completed, updated_at) VALUES(?,?,0,0,0,1,0,?)",
+    "INSERT OR IGNORE INTO progress(profile_id, story_id, level, lines_read, words_read, pages_read, completed, updated_at) VALUES(?,?,0,0,0,0,0,?)",
   ).bind(profileId, storyId, nowMs).run();
   await env.DB.prepare(
-    "UPDATE progress SET pages_read = pages_read + 1, updated_at = ? WHERE profile_id = ? AND story_id = ?",
+    "UPDATE progress SET pages_read = 1, updated_at = ? WHERE profile_id = ? AND story_id = ? AND pages_read < 1",
   ).bind(nowMs, profileId, storyId).run();
   const row = await env.DB.prepare("SELECT pages_read FROM progress WHERE profile_id = ? AND story_id = ?")
     .bind(profileId, storyId).first<{ pages_read: number }>();

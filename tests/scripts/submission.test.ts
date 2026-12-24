@@ -13,6 +13,7 @@ function makeSubmissionFixture(): string {
   write("README.md", "# Kirdaar\n\nA throwaway prototype on 23 Dec informed this fresh build.\n\nVoices, listening and reading by Sarvam AI.\n\n## Claims\n\n| Claim | Test |\n|---|---|\n| gate | `a.test.ts::works` |\n");
   for (const f of ["CREDITS.md", "PRIVACY.md", "LICENSE", "docs/CONTRACTS.md", "docs/DEVICE_QA.md", "docs/VIDEO_SCRIPT.md", "docs/SUBMISSION.md", "docs/POSTS.md", "docs/FEEDBACK.md", ".github/FUNDING.yml"]) write(f, "ok\n");
   write("package.json", JSON.stringify({ scripts: Object.fromEntries(["build", "gate", "test:unit", "test:e2e", "test:live", "db:migrate", "deploy:gated", "smoke", "check:secrets", "check:history", "check:commits", "check:claims", "check:sources", "check:pages"].map((k) => [k, "true"])) }));
+  write("a.test.ts", "it('works', () => {});\n");
   write("scripts/check-secrets.mjs", "console.log('no secrets found');\n");
   write("scripts/check-pages.mjs", "console.log('check:pages ok');\n");
   for (const id of ["idgah", "kabuliwala", "kalki"]) {
@@ -29,6 +30,11 @@ function makeSubmissionFixture(): string {
 }
 
 describe("submission check", () => {
+  it("passes the local check on the actual repo", () => {
+    const r = spawnSync(NODE, [path.join(ROOT, "scripts/check-submission.mjs"), "--local"], { cwd: ROOT, encoding: "utf8" });
+    expect(r.status, r.stdout).toBe(0);
+    expect(r.stdout).toContain("check:submission passed (local)");
+  });
   it("passes on a complete local submission fixture", () => {
     const dir = makeSubmissionFixture();
     const r = spawnSync(NODE, [path.join(ROOT, "scripts/check-submission.mjs"), "--local", "--root", dir], { encoding: "utf8" });

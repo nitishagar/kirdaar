@@ -62,9 +62,12 @@ describe("privacy and retention", () => {
     const audioPuts = Object.entries(kv.ttls).filter(([k]) => k.startsWith("audio:"));
     expect(audioPuts.length).toBeGreaterThan(0);
     for (const [, ttl] of audioPuts) expect(ttl).toBe(7 * 24 * 60 * 60);
-    const metas = await env.db.prepare("SELECT kind, expires_at, created_at FROM cache_meta").all<{ kind: string; expires_at: number; created_at: number }>();
+    const metas = await env.db.prepare("SELECT kind, meta, expires_at, created_at FROM cache_meta").all<{ kind: string; meta: string | null; expires_at: number; created_at: number }>();
     expect(metas.results.length).toBeGreaterThan(0);
-    for (const m of metas.results) expect(m.expires_at - m.created_at).toBe(TTL);
+    for (const m of metas.results) {
+      expect(m.expires_at - m.created_at).toBe(TTL);
+      expect(m.meta ?? "").not.toContain("audioB64");
+    }
     // expired rows disappear on lazy purge
     nowMsRef.now += TTL + 1000;
     await purgeRetention(env, nowMsRef.now);
@@ -75,6 +78,24 @@ describe("privacy and retention", () => {
     expect(prof!.expires_at).toBeGreaterThan(nowMsRef.now);
     await purgeExpiredProfiles(env, prof!.expires_at + 1);
     expect((await env.db.prepare("SELECT COUNT(*) AS n FROM profile").first<{ n: number }>())?.n).toBe(0);
+  });
+
+  it("abandoned pending quota holds refund and expired reservations/pending holds are purged", async () => {
+    const env = makeEnv();
+    const now = Date.UTC(2026, 11, 25, 6, 0, 0);
+    const { reserveQuota, quotaUsed } = await import("../../src/server/quota");
+    const { reserveBudget, markProviderCalled } = await import("../../src/server/ledger");
+    const token = await reserveQuota(env, "p1", "upload", now);
+    expect((await quotaUsed(env, "p1", "upload", now)).used).toBe(1);
+    const lease = await reserveBudget(env, { op: "cast", estimatePaise: 30, idemKey: "abandoned", nowMs: now });
+    await markProviderCalled(env, lease, now);
+    await env.db.prepare("UPDATE quota_hold SET expires_at = ? WHERE token = ?").bind(now - 1, token).run();
+    const future = now + 8 * 24 * 60 * 60 * 1000;
+    await env.db.prepare("UPDATE reservation SET expires_at = ? WHERE idem_key = 'abandoned'").bind(now + 400_000).run();
+    await purgeRetention(env, future);
+    expect((await quotaUsed(env, "p1", "upload", future)).used).toBe(0);
+    expect((await env.db.prepare("SELECT COUNT(*) AS n FROM quota_hold WHERE state = 'pending'").first<{ n: number }>())?.n).toBe(0);
+    expect((await env.db.prepare("SELECT COUNT(*) AS n FROM reservation WHERE state = 'pending'").first<{ n: number }>())?.n).toBe(0);
   });
 
   it("approved privacy sentence appears on privacy page, read-aloud panel and menu; 'never leave' is absent", async () => {

@@ -42,4 +42,25 @@ describe("claims check", () => {
     expect(r.stdout).toMatch(/did not pass/);
     fs.rmSync(dir, { recursive: true, force: true });
   });
+  it("fails on a hardcoded stale test count in README", () => {
+    const dir = fixture(readmeWith("works") + "\n55 passed on Monday\n", report("passed"));
+    const r = run(dir);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toMatch(/hardcoded test count/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  it("matches nested Playwright describe titles from the e2e report", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kirdaar-claims-e2e-"));
+    fs.mkdirSync(path.join(dir, "tests/e2e"), { recursive: true });
+    fs.mkdirSync(path.join(dir, ".reports"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "tests/e2e/x.spec.ts"), "test('works', () => {});\n");
+    fs.writeFileSync(path.join(dir, "README.md"), "# X\n\n## Claims\n\n| Claim | Test |\n|---|---|\n| thing works | `tests/e2e/x.spec.ts::group works` |\n");
+    fs.writeFileSync(path.join(dir, ".reports/e2e.json"), JSON.stringify({
+      config: { rootDir: path.join(dir, "tests") },
+      suites: [{ title: "e2e/x.spec.ts", file: "e2e/x.spec.ts", specs: [], suites: [{ title: "group", file: "e2e/x.spec.ts", specs: [{ title: "works", tests: [{ projectName: "chromium", results: [{ status: "passed" }] }] }] }] }],
+    }));
+    const r = run(dir);
+    expect(r.status, r.stdout).toBe(0);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
 });

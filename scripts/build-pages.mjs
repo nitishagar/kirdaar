@@ -303,11 +303,8 @@ for (const id of ids) {
   const narratorCfg = cfg.voices.narrator;
   for (const [days, text] of Object.entries(voicesConfig.nextAsk[story.langCode])) {
     const name = `next-${story.langCode}-${days}.wav`;
-    const sharedPath = path.join(pagesDir, "_shared/audio", name);
-    if (!fs.existsSync(sharedPath)) {
-      const bytes = await tts(text, story.langCode, narratorCfg.voice, narratorCfg.model);
-      writeWav(path.join(pagesDir, "_shared/audio"), name, bytes);
-    }
+    const bytes = await tts(text, story.langCode, narratorCfg.voice, narratorCfg.model);
+    writeWav(path.join(pagesDir, "_shared/audio"), name, bytes);
     nextAskAudios[days] = `/pages/_shared/audio/${name}`;
   }
   const recall = [];

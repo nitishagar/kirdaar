@@ -63,6 +63,18 @@ describe("recall API", () => {
     expect((await env.db.prepare("SELECT COUNT(*) AS n FROM recall").first<{ n: number }>())?.n).toBe(1);
   });
 
+  it("sequential stale submit from a second tab is refused with 409", async () => {
+    const { cookie } = await profileCookie();
+    const prompt = await call("/api/recall/prompt?storyId=kalki", { headers: { cookie } });
+    const item = ((await prompt.json()) as { items: Array<{ id: string; updatedAt: number | null }> }).items[0];
+    const body = { storyId: "kalki", itemId: item.id, optionIndex: 0, preview: false, expectedUpdatedAt: item.updatedAt };
+    const first = await call("/api/recall/answer", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect(first.status).toBe(200);
+    const second = await call("/api/recall/answer", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect(second.status).toBe(409);
+    expect((await env.db.prepare("SELECT COUNT(*) AS n FROM recall").first<{ n: number }>())?.n).toBe(1);
+  });
+
   it("every bundled recall item has three distinct options with one right", async () => {
     for (const story of ["idgah", "kabuliwala", "kalki"]) {
       const { cookie } = await profileCookie();

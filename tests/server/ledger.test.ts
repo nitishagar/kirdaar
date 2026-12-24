@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { SqliteD1 } from "../helpers/database";
 import { makeEnv } from "../helpers/env";
-import { SpendError, beginAttempt, markProviderCalled, releaseReservation, reserveBudget, settleReservation, sweepExpiredReservations, withReservation } from "../../src/server/ledger";
+import { LocalValidationError, SpendError, beginAttempt, markProviderCalled, releaseReservation, reserveBudget, settleReservation, sweepExpiredReservations, withReservation } from "../../src/server/ledger";
 import { SarvamFailure } from "../../src/shared/sarvam";
 import { ERR } from "../../src/shared/contracts";
 
@@ -34,6 +34,8 @@ describe("spend ledger", () => {
   });
 
   it("definite 4xx refunds; timeout/5xx keeps; local validation refunds", async () => {
+    await expect(withReservation(env, { op: "tts", estimatePaise: 5, nowMs: NOW }, async () => { throw new LocalValidationError("local validation failed"); })).rejects.toThrow("local validation failed");
+    expect(await spent("day:2026-12-25")).toBe(0);
     await expect(withReservation(env, { op: "tts", estimatePaise: 5, nowMs: NOW }, async () => { throw new SarvamFailure(ERR.INVALID_INPUT, "bad", 400); })).rejects.toThrow("bad");
     expect(await spent("day:2026-12-25")).toBe(0);
     await expect(withReservation(env, { op: "tts", estimatePaise: 5, nowMs: NOW }, async () => { throw new SarvamFailure(ERR.PROVIDER_ERROR, "500", 500); })).rejects.toThrow("500");

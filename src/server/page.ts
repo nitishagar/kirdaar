@@ -9,10 +9,10 @@ import { parseWav, shiftTimings, splitWav } from "../shared/wav";
 import type { SarvamClient, TimedWord } from "../shared/sarvam";
 import { SarvamFailure } from "../shared/sarvam";
 import type { Env } from "./types";
-import { withReservation } from "./ledger";
+import { sweepExpiredReservations, withReservation } from "./ledger";
 import { upperBoundPaise } from "./pricing";
 import { cached, purgeExpiredCacheMeta } from "./cache";
-import { commitQuota, refundQuota, reservePaidCallForIp, reserveQuota } from "./quota";
+import { commitQuota, purgeOldQuotaData, refundQuota, reservePaidCallForIp, reserveQuota } from "./quota";
 import { castPage, type CastSegment } from "./cast";
 
 const PAGE_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -58,8 +58,9 @@ async function digestHex(data: Uint8Array | string): Promise<string> {
 export async function purgeRetention(env: Env, nowMs: number): Promise<void> {
   await env.DB.prepare("DELETE FROM job WHERE expires_at < ?").bind(nowMs).run();
   await purgeExpiredCacheMeta(env, nowMs);
-  await env.DB.prepare("DELETE FROM quota_hold WHERE state != 'pending' AND expires_at < ?").bind(nowMs).run();
-  await env.DB.prepare("DELETE FROM ip_day WHERE expires_at < ?").bind(nowMs).run();
+  await purgeOldQuotaData(env, nowMs);
+  await sweepExpiredReservations(env, nowMs);
+  await env.DB.prepare("DELETE FROM reservation WHERE state != 'pending' AND expires_at < ?").bind(nowMs).run();
 }
 
 /** Drop duplicated fragments at soft line breaks from Vision output. */
@@ -150,29 +151,37 @@ export function alignTimedWords(
     .map((w, index) => ({ norm: normalizeToken(w.text), startMs: w.startMs, endMs: w.endMs, index }))
     .filter((w) => w.norm && Number.isFinite(w.startMs) && Number.isFinite(w.endMs));
   if (!expected.length || !heardNorm.length) return null;
+  const sim = (a: string, b: string): number => {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    const x = Array.from(a), y = Array.from(b);
+    const dp = Array.from({ length: x.length + 1 }, () => new Array<number>(y.length + 1).fill(0));
+    for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) dp[i][j] = x[i] === y[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const dice = (2 * dp[0][0]) / (x.length + y.length);
+    return dice >= 0.7 && Math.abs(x.length - y.length) <= 2 ? 0.5 : 0;
+  };
   const n = expected.length;
   const m = heardNorm.length;
+  const sims = Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => sim(expected[i].norm, heardNorm[j].norm)));
   const dp = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      dp[i][j] = expected[i].norm === heardNorm[j].norm
-        ? dp[i + 1][j + 1] + 1
-        : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1], sims[i][j] > 0 ? dp[i + 1][j + 1] + sims[i][j] : 0);
     }
   }
-  const pairs: Array<[number, number]> = [];
+  const pairs: Array<[number, number, number]> = [];
   for (let i = 0, j = 0; i < n && j < m;) {
-    if (expected[i].norm === heardNorm[j].norm) { pairs.push([i, j]); i++; j++; }
+    if (sims[i][j] > 0 && Math.abs(dp[i][j] - (dp[i + 1][j + 1] + sims[i][j])) < 1e-9) { pairs.push([i, j, sims[i][j]]); i++; j++; }
     else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
     else j++;
   }
   const totalChars = expected.reduce((sum, t) => sum + t.charEnd - t.charStart, 0);
   let matchedChars = 0;
   const words: WordTiming[] = [];
-  for (const [ei, hi] of pairs) {
+  for (const [ei, hi, weight] of pairs) {
     const exp = expected[ei];
     const h = heardNorm[hi];
-    matchedChars += exp.charEnd - exp.charStart;
+    matchedChars += weight * (exp.charEnd - exp.charStart);
     let startMs = Math.max(0, Math.round(h.startMs));
     let endMs = Math.max(startMs + 1, Math.round(h.endMs));
     if (startMs > durationMs) startMs = Math.max(0, durationMs - 1);
@@ -428,7 +437,7 @@ export async function lineForSegment(
   const textHash = await digestHex(text);
   const lineKey = await digestHex(`${payload.imageHash}:${language}:${index}:${speaker}:${voice}:${model}:${textHash}`);
   if (Array.from(text).length > LIMITS.segmentChars) throw fail(ERR.INVALID_INPUT, "Line is too long.", 400);
-  const tts = await cached(env, { key: `live:tts:${lineKey}`, kind: "tts", ttlSeconds: PAGE_TTL_SECONDS, nowMs }, () =>
+  const tts = await cached(env, { key: `live:tts:${lineKey}`, kind: "tts", ttlSeconds: PAGE_TTL_SECONDS, nowMs, metadataOnly: true }, () =>
     withReservation(env, { op: "tts", estimatePaise: upperBoundPaise("tts", { chars: Array.from(text).length }), visitorId: profileId, nowMs }, async () => {
       const res = await client.tts({ text, languageCode: language, speaker: voice, model });
       return { audioB64: toBase64(res.audio), mime: res.mime || "audio/wav" };

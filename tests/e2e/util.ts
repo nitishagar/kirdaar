@@ -55,9 +55,14 @@ export async function firstReaderText(page: Page, storyId: string): Promise<stri
 
 /** Direct DOM click for flake-free state-machine tests under heavy CI load. */
 export async function tap(page: Page, testId: string): Promise<void> {
-  await page.locator(`[data-testid="${testId}"]`).waitFor({ state: "attached", timeout: 15000 });
-  await page.evaluate((id) => {
-    const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
-    el?.click();
-  }, testId);
+  const loc = page.locator(`[data-testid="${testId}"]`);
+  await loc.waitFor({ state: "attached", timeout: 15000 });
+  try {
+    await loc.click({ force: true, timeout: 4000 });
+  } catch {
+    await page.evaluate((id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+      el?.click();
+    }, testId);
+  }
 }

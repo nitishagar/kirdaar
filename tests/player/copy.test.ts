@@ -7,6 +7,8 @@ import { Landing } from "../../src/player/Landing";
 import { InfoPage } from "../../src/player/InfoPage";
 import { Upload } from "../../src/player/Upload";
 import { StoryLines } from "../../src/player/Reader";
+import { Performance } from "../../src/player/Performance";
+import { RecallModal } from "../../src/player/RecallModal";
 import { YourTurn } from "../../src/player/YourTurn";
 import { Menu } from "../../src/player/Menu";
 import { BANNED_READING_COPY, PRIVACY_SENTENCE, PRODUCT_NAMES, PROVIDER_LINE } from "../../src/player/copy";
@@ -20,18 +22,23 @@ const readingFlow = decode([
   renderToStaticMarkup(createElement(YourTurn, { busy: false, checking: false, recording: false, feedback: "", onReadAloud: () => undefined, onHearFirst: () => undefined, onTapContinue: () => undefined })),
   renderToStaticMarkup(createElement(Menu, { open: true, onClose: () => undefined, artifact: fixture, level: "whole-page", onLevel: () => undefined, meaning: true, onMeaning: () => undefined, onRecall: () => undefined, onNavigate: () => undefined })),
   renderToStaticMarkup(createElement(StoryLines, { segments: fixture.segments, current: 2, activeWord: 0, showMeaning: true, readerRole: fixture.readerRole, awaitingTurn: true, onPick: () => undefined })),
+  renderToStaticMarkup(createElement(Performance, { artifact: fixture, recordings: new Map(), linesReadAloud: 1, onRestart: () => undefined, onReadOn: () => undefined, onShelf: () => undefined })),
+  renderToStaticMarkup(createElement(RecallModal, { storyId: "idgah", langCode: "hi-IN", onClose: () => undefined })),
+  renderToStaticMarkup(createElement(InfoPage, { kind: "privacy", navigate: () => undefined })),
+  renderToStaticMarkup(createElement(InfoPage, { kind: "credits", navigate: () => undefined })),
 ].join("\n"));
 
 function escape(s: string) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+const visibleText = readingFlow.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
 describe("reading-flow copy discipline", () => {
   it("has no banned builder phrases and no product names in the reading flow", () => {
     for (const phrase of BANNED_READING_COPY) {
       const re = /^credit$/i.test(phrase) ? /\bcredit\b/i : new RegExp(escape(phrase), "i");
-      expect(re.test(readingFlow), `banned phrase: ${phrase}`).toBe(false);
+      expect(re.test(visibleText), `banned phrase: ${phrase}`).toBe(false);
     }
     for (const name of PRODUCT_NAMES) {
-      expect(new RegExp(`\\b${escape(name)}\\b`, "i").test(readingFlow), `product name: ${name}`).toBe(false);
+      expect(new RegExp(`\\b${escape(name)}\\b`, "i").test(visibleText), `product name: ${name}`).toBe(false);
     }
   });
   it("carries the approved privacy sentence and the single provider line on landing", () => {

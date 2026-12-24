@@ -32,7 +32,7 @@ test.describe("the reader's turn", () => {
     expect(sttCalls).toBe(0);
 
     await tap(page, "tap-continue");
-    await expect.poll(async () => Number(await page.locator(".line.current").getAttribute("data-line")), { timeout: 4000 }).toBeGreaterThan(readerIndex);
+    await expect(page.locator(".line.current")).toHaveAttribute("data-line", String(readerIndex + 1));
     expect(sttCalls).toBe(0);
   });
 
@@ -62,5 +62,7 @@ test.describe("the reader's turn", () => {
     await expect(page.getByTestId("your-turn")).toContainText(/Try/);
     await expect(page.locator(".line.current")).toHaveAttribute("data-line", readerIndex ?? "");
     await expect(page.getByTestId("your-turn")).toBeVisible();
+    await expect(page.getByTestId("heard-words")).toBeVisible();
+    await expect(page.locator(".heard-word").first()).toBeVisible();
   });
 });

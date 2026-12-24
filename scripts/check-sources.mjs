@@ -90,18 +90,10 @@ for (const manifestFile of manifestFiles) {
         }
       }
     } else if ((manifest.readOn.paragraphs || []).length) {
-      const story = JSON.parse(fs.readFileSync(path.join(root, "thoughts/shared/content", `${storyId}.json`), "utf8"));
-      const readon = clean(story.readOn?.paragraphs?.join("\n") || "");
-      let rcur = 0;
-      for (const paragraph of manifest.readOn.paragraphs || []) {
-        const needle = clean(paragraph);
-        const at = readon.indexOf(needle, rcur);
-        if (at < 0) findings.push(`${label}: read-on paragraph not verbatim: ${paragraph.slice(0, 48)}`);
-        else rcur = at + needle.length;
-      }
+      findings.push(`${label}: read-on source file missing for ${storyId}`);
     }
   }
-  checked.push(storyId);
+    checked.push(storyId);
 }
 if (findings.length) {
   for (const f of findings) console.log(`SOURCE: ${f}`);

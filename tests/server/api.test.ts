@@ -23,4 +23,17 @@ describe("profile and progress API", () => {
     expect(pj.progress.find((p) => p.storyId === "idgah")).toMatchObject({ linesRead: 3, wordsRead: 25, level: 1 });
     expect((await call("/api/profile", { headers: { cookie: "kirdaar_id=%E0%A4%AB" } })).status).toBe(200);
   });
+  it("read-on opens count once per story part and reject unknown stories", async () => {
+    const env = makeEnv();
+    const call = (url: string, init: RequestInit = {}) => handleRequest(new Request(`https://kirdaar.applair.in${url}`, init), env);
+    const firstProf = await call("/api/profile");
+    const cookie = (firstProf.headers.get("set-cookie") || "").split(";")[0];
+    const open = () => call("/api/readon/open", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ storyId: "idgah" }) });
+    const first = await open();
+    expect(((await first.json()) as { pagesRead: number }).pagesRead).toBe(1);
+    const again = await open();
+    expect(((await again.json()) as { pagesRead: number }).pagesRead).toBe(1);
+    const unknown = await call("/api/readon/open", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ storyId: "nope" }) });
+    expect(unknown.status).toBe(404);
+  });
 });

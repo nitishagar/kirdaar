@@ -37,5 +37,5 @@ export type ExecutionContext = { waitUntil(promise: Promise<unknown>): void };
 export const ROBOTS_NOINDEX = "noindex, nofollow";
 
 export function isPublicSite(env: Env): boolean {
-  return String(env.PUBLIC_ACCESS ?? "").toLowerCase() === "on";
+  return env.PUBLIC_ACCESS === "on";
 }

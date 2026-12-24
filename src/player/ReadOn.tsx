@@ -20,12 +20,17 @@ export function ReadOn({ storyId, navigate }: { storyId: string; navigate: (to: 
         if (cancelled) return;
         setArtifact(manifest);
         let data: ReadOnData | null = null;
-        const readonRes = await fetch(`/pages/${storyId}/readon.json`);
-        if (readonRes.ok) data = (await readonRes.json()) as ReadOnData;
-        else if (manifest.readOn) data = manifest.readOn as ReadOnData;
+        if (manifest.readOn) {
+          const readonRes = await fetch(`/pages/${storyId}/readon.json`);
+          if (readonRes.ok && (readonRes.headers.get("content-type") || "").includes("json")) data = (await readonRes.json()) as ReadOnData;
+          else data = manifest.readOn as ReadOnData;
+        }
         if (!cancelled) setReadon(data);
-        const openRes = await fetch("/api/readon/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ storyId }) });
-        const opened = openRes.ok ? ((await openRes.json()) as { pagesRead: number }) : { pagesRead: 0 };
+        let opened = { pagesRead: 0 };
+        if (data) {
+          const openRes = await fetch("/api/readon/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ storyId }) });
+          opened = openRes.ok ? ((await openRes.json()) as { pagesRead: number }) : { pagesRead: 0 };
+        }
         const profRes = await fetch("/api/profile");
         const prof = profRes.ok ? ((await profRes.json()) as { progress?: Array<{ storyId: string; linesRead: number; pagesRead: number }> }) : null;
         const p = prof?.progress?.find((x) => x.storyId === storyId);

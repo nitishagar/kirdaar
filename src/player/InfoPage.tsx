@@ -46,7 +46,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             <section className="credit-block">
               <h2>Reading aloud</h2>
               <p data-testid="privacy-sentence">{PRIVACY_SENTENCE}</p>
-              <p>Your line is sent to Sarvam AI (Saaras) only to check the words. The recording is held in this tab&rsquo;s memory for the performance replay and is gone when the tab closes or you leave the story. Only pages you choose to open are kept.</p>
+              <p>Your line is sent to Sarvam AI only to check the words. The recording is held in this tab&rsquo;s memory for the performance replay and is gone when the tab closes or you leave the story. Only pages you choose to open are kept.</p>
             </section>
             <section className="credit-block">
               <h2>What is stored</h2>

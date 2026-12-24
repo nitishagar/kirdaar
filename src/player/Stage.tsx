@@ -286,6 +286,9 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         } else {
           setChecking(false);
           setAwaitingTurn(true);
+          const matchedFail = new Set<number>();
+          for (const pair of outcome.comparison.pairs) if (pair.weight >= 0.5) matchedFail.add(pair.heardIndex);
+          setHeard({ tokens: outcome.comparison.heardWords, matched: matchedFail });
           setFeedback(outcome.hardestWord ? `Try “${outcome.hardestWord}” once more, or tap to continue.` : COPY.holdHelp);
         }
       } catch {
@@ -362,8 +365,11 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     <div className={`reader-shell${awaitingTurn ? " turning" : ""}`} data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId}>
       <header className="topbar">
         <button className="toplink" onClick={() => navigate("/")}>← {COPY.shelf}</button>
-        <div className="brand small-brand">{artifact.title} · {Math.max(1, visibleIndex + 1)} / {total}</div>
-        <button className="icon-btn" onClick={() => setMenuOpen(true)} aria-label="Menu" data-testid="menu-button">≡</button>
+        <div className="brand small-brand" data-testid="stage-title">{artifact.title} · {Math.max(1, visibleIndex + 1)} / {total}</div>
+        <div className="header-tools">
+          <button className="level-chip" data-testid="reading-level" onClick={() => setMenuOpen(true)}>{level === "one-role" ? "My lines" : level === "all-dialogue" ? "Dialogue" : "Whole page"}</button>
+          <button className="icon-btn" onClick={() => setMenuOpen(true)} aria-label="Menu" data-testid="menu-button">≡</button>
+        </div>
       </header>
       <main className="stage-main">
         <section className="stage" aria-label={`${artifact.title} stage`} data-testid="stage">

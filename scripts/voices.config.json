@@ -4,30 +4,68 @@
     "idgah": {
       "langCode": "hi-IN",
       "voices": {
-        "narrator": { "voice": "tanya_hi_narration", "model": "bulbul:v4-flash" },
-        "हामिद": { "voice": "chhavi_hi_kids", "model": "bulbul:v4-flash" },
-        "दुकानदार": { "voice": "shubh_hi_customer", "model": "bulbul:v4-flash" },
-        "मोहसिन": { "voice": "kunal_hi_kids", "model": "bulbul:v4-flash" },
-        "अमीना": { "voice": "ritu_hi_customer_warm", "model": "bulbul:v4-flash" }
+        "narrator": {
+          "voice": "tanya_hi_narration",
+          "model": "bulbul:v4-flash"
+        },
+        "हामिद": {
+          "voice": "chhavi_hi_kids",
+          "model": "bulbul:v4-flash"
+        },
+        "दुकानदार": {
+          "voice": "shubh_hi_customer",
+          "model": "bulbul:v4-flash"
+        },
+        "मोहसिन": {
+          "voice": "kunal_hi_kids",
+          "model": "bulbul:v4-flash"
+        },
+        "अमीना": {
+          "voice": "ritu_hi_customer_warm",
+          "model": "bulbul:v4-flash"
+        }
       }
     },
     "kabuliwala": {
       "langCode": "bn-IN",
       "voices": {
-        "narrator": { "voice": "arnab_bn_conversation", "model": "bulbul:v4-flash" },
-        "মিনি": { "voice": "roopa_bn_conversational", "model": "bulbul:v4-flash" },
-        "মা": { "voice": "priya", "model": "bulbul:v3" },
-        "কাবুলিওয়ালা": { "voice": "bimal_bn_suspense", "model": "bulbul:v4-flash" },
-        "বাবা": { "voice": "arnab_bn_conversation", "model": "bulbul:v4-flash" }
+        "narrator": {
+          "voice": "arnab_bn_conversation",
+          "model": "bulbul:v4-flash"
+        },
+        "মিনি": {
+          "voice": "roopa_bn_conversational",
+          "model": "bulbul:v4-flash"
+        },
+        "মা": {
+          "voice": "priya",
+          "model": "bulbul:v3"
+        },
+        "কাবুলিওয়ালা": {
+          "voice": "bimal_bn_suspense",
+          "model": "bulbul:v4-flash"
+        }
       }
     },
     "kalki": {
       "langCode": "ta-IN",
       "voices": {
-        "narrator": { "voice": "aravind_ta_ads", "model": "bulbul:v4-flash" },
-        "வந்தியத்தேவன்": { "voice": "arun_ta_customer", "model": "bulbul:v4-flash" },
-        "இளவரசி": { "voice": "meenakshi_ta_narration", "model": "bulbul:v4-flash" },
-        "ஆழ்வார்க்கடியான்": { "voice": "aravind_ta_suspense", "model": "bulbul:v4-flash" }
+        "narrator": {
+          "voice": "aravind_ta_ads",
+          "model": "bulbul:v4-flash"
+        },
+        "வந்தியத்தேவன்": {
+          "voice": "arun_ta_customer",
+          "model": "bulbul:v4-flash"
+        },
+        "இளவரசி": {
+          "voice": "meenakshi_ta_narration",
+          "model": "bulbul:v4-flash"
+        },
+        "ஆழ்வார்க்கடியான்": {
+          "voice": "aravind_ta_suspense",
+          "model": "bulbul:v4-flash"
+        }
       }
     }
   },

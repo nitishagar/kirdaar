@@ -62,7 +62,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
       const res = await fetch("/api/recall/answer", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ storyId, itemId: item.id, preview, ...(selected !== null ? { optionIndex: selected } : { answer }) }),
+        body: JSON.stringify({ storyId, itemId: item.id, preview, expectedUpdatedAt: item.updatedAt, ...(selected !== null ? { optionIndex: selected } : { answer }) }),
       });
       const data = (await res.json()) as AnswerResult & { message?: string };
       if (!res.ok) { setError(data.message || "Could not check that answer."); return; }

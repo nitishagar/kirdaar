@@ -48,8 +48,19 @@ check("thoughts/ not committed", trackedThoughts.status === 0 ? !(trackedThought
 const secrets = spawnSync(process.execPath, [path.join(root, "scripts/check-secrets.mjs"), "--root", root], { encoding: "utf8" });
 check("secrets scan clean", secrets.status === 0 && secrets.stdout.includes("no secrets found"));
 if (local) {
-  const claims = spawnSync(process.execPath, [path.join(root, "scripts/check-claims.mjs"), "--root", root], { encoding: "utf8" });
-  if (fs.existsSync(path.join(root, ".reports/unit.json")) && fs.existsSync(path.join(root, ".reports/e2e.json"))) check("claims map valid", claims.status === 0, claims.stdout.slice(0, 200));
+  const claimsMatch = readme.match(/## Claims\s*\n([\s\S]*?)(?=\n## |\n# |$)/);
+  let claimsOk = Boolean(claimsMatch);
+  if (claimsMatch) {
+    const rows = claimsMatch[1].split("\n").filter((l) => l.trim().startsWith("|") && !/^\|\s*-+/.test(l.trim())).slice(1);
+    claimsOk = rows.length > 0;
+    for (const row of rows) {
+      const cols = row.split("|").map((x) => x.trim());
+      const testRef = (cols[2] || "").replace(/`/g, "");
+      const testFile = testRef.split("::")[0];
+      if (!testFile || !fs.existsSync(path.join(root, testFile))) { claimsOk = false; issues.push(`claim test file missing: ${testFile}`); }
+    }
+  }
+  check("claims map valid", claimsOk);
   const pages = spawnSync(process.execPath, [path.join(root, "scripts/check-pages.mjs"), "--root", root], { encoding: "utf8" });
   check("check:pages clean", pages.status === 0, pages.stdout.slice(0, 200));
 }

@@ -4,6 +4,10 @@ import { SarvamFailure } from "../shared/sarvam";
 import type { Env } from "./types";
 import { reservationScopes, type BudgetScope } from "./pricing";
 
+export class LocalValidationError extends Error {
+  constructor(message: string) { super(message); this.name = "LocalValidationError"; }
+}
+
 export class SpendError extends Error {
   code: string;
   status: number;
@@ -216,9 +220,7 @@ export async function withReservation<T>(
     await settleReservation(env, lease, req.estimatePaise, value, req.nowMs ?? Date.now());
     return value;
   } catch (err) {
-    const timedOut = err instanceof Error && /timeout|abort/i.test(`${err.name} ${err.message}`);
-    const localBeforeCall = !(err instanceof SarvamFailure) && !timedOut && !/provider/i.test(String((err as Error)?.message ?? ""));
-    if (definiteProviderRejection(err) || localBeforeCall) {
+    if (definiteProviderRejection(err) || err instanceof LocalValidationError) {
       await releaseReservation(env, lease, req.nowMs ?? Date.now());
     }
     throw err;

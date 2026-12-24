@@ -18,6 +18,15 @@ export class QuotaExceeded extends Error {
 }
 
 export async function purgeOldQuotaData(env: Env, nowMs: number): Promise<void> {
+  const stale = await env.DB.prepare("SELECT token, profile_id, kind, day FROM quota_hold WHERE state = 'pending' AND expires_at < ?")
+    .bind(nowMs).all<{ token: string; profile_id: string; kind: string; day: string }>();
+  for (const hold of stale.results) {
+    const res = await env.DB.prepare("UPDATE quota_hold SET state = 'refunded' WHERE token = ? AND state = 'pending'").bind(hold.token).run();
+    if (res.meta.changes === 1) {
+      await env.DB.prepare("UPDATE quota SET used = MAX(0, used - 1) WHERE profile_id = ? AND kind = ? AND day = ?")
+        .bind(hold.profile_id, hold.kind, hold.day).run();
+    }
+  }
   const oldDay = new Date(nowMs - 3 * 24 * 60 * 60 * 1000 + 330 * 60 * 1000).toISOString().slice(0, 10);
   await env.DB.prepare("DELETE FROM quota WHERE day < ?").bind(oldDay).run();
   await env.DB.prepare("DELETE FROM quota_hold WHERE state != 'pending' AND expires_at < ?").bind(nowMs).run();

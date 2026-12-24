@@ -8,6 +8,7 @@ import {
 } from "../shared/contracts";
 import { SarvamFailure, type SarvamClient } from "../shared/sarvam";
 import type { Env, ExecutionContext } from "./types";
+import { isPublicSite } from "./types";
 import { applyGateHeaders, checkGate, robotsTxt } from "./gate";
 import { sarvamFor } from "./sarvam/factory";
 import {
@@ -30,9 +31,10 @@ import {
 } from "./quota";
 import { SpendError, reserveBudget, releaseReservation, settleReservation, markProviderCalled } from "./ledger";
 import { upperBoundPaise } from "./pricing";
-import { parseAudioDurationMs } from "../reading/follow";
+import { estimateUtteranceMs, parseAudioDurationMs } from "../reading/follow";
+import { parseWav } from "../shared/wav";
 import { loadBundledArtifacts } from "./pages-data";
-import { audioResponse, castJob, lineForSegment, pollParseJob, startParseJob } from "./page";
+import { audioResponse, castJob, lineForSegment, pollParseJob, purgeRetention, startParseJob } from "./page";
 
 export type HandlerOptions = { sarvam?: SarvamClient; now?: () => number };
 
@@ -73,12 +75,12 @@ export async function handleRequest(
 
   if (path === "/robots.txt") {
     const headers: Record<string, string> = { "content-type": "text/plain; charset=utf-8" };
-    if (env.PUBLIC_ACCESS !== "on") { headers["cache-control"] = "no-store"; headers["x-robots-tag"] = "noindex, nofollow"; }
-    return finish(new Response(env.PUBLIC_ACCESS === "on" ? robotsTxt(env) : robotsTxt(env), { status: 200, headers }));
+    if (!isPublicSite(env)) { headers["cache-control"] = "no-store"; headers["x-robots-tag"] = "noindex, nofollow"; }
+    return finish(new Response(robotsTxt(env), { status: 200, headers }));
   }
 
   if (path === "/api/health" && request.method === "GET") {
-    return finish(respondJson({ ok: true, version: env.BUILD_VERSION || "dev", public: env.PUBLIC_ACCESS === "on" }));
+    return finish(respondJson({ ok: true, version: env.BUILD_VERSION || "dev", public: isPublicSite(env) }));
   }
 
   const provideClient = options.sarvam ?? sarvamFor(env);
@@ -93,12 +95,13 @@ export async function handleRequest(
     }
 
     if (path === "/api/progress" && request.method === "POST") {
-      const profile = await loadOrCreateProfile(env, request, url, now());
-      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
       const storyId = typeof body.storyId === "string" ? body.storyId.slice(0, 80) : "";
       if (!storyId) return finish(respondError(ERR.INVALID_INPUT, "storyId is required.", 400));
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      await purgeRetention(env, now());
       const before = (await readProgress(env, profile.profileId)).find((p) => p.storyId === storyId);
       await saveProgress(env, profile.profileId, {
         storyId,
@@ -112,12 +115,15 @@ export async function handleRequest(
     }
 
     if (path === "/api/readon/open" && request.method === "POST") {
-      const profile = await loadOrCreateProfile(env, request, url, now());
-      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
       const storyId = typeof body.storyId === "string" ? body.storyId : "";
       if (!storyId) return finish(respondError(ERR.INVALID_INPUT, "storyId is required.", 400));
+      const readonArtifact = loadBundledArtifacts().find((a) => a.storyId === storyId && a.readOn);
+      if (!readonArtifact) return finish(respondError(ERR.NOT_FOUND, "No read-on text for that story.", 404));
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      await purgeRetention(env, now());
       const pagesRead = await incrementPagesRead(env, profile.profileId, storyId, now());
       return finish(attachCookie(respondJson({ pagesRead }), profile));
     }
@@ -130,56 +136,74 @@ export async function handleRequest(
     }
 
     if (path === "/api/recall/prompt" && request.method === "GET") {
-      const profile = await loadOrCreateProfile(env, request, url, now());
-      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
       const storyId = url.searchParams.get("storyId") || "";
       const artifact = loadBundledArtifacts().find((a) => a.storyId === storyId);
       if (!artifact) return finish(respondError(ERR.NOT_FOUND, "Unknown story.", 404));
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      await purgeRetention(env, now());
       const items = await promptForStory(env, profile.profileId, artifact);
       return finish(attachCookie(respondJson({ items }), profile));
     }
 
     if (path === "/api/recall/answer" && request.method === "POST") {
-      const profile = await loadOrCreateProfile(env, request, url, now());
-      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
       const storyId = typeof body.storyId === "string" ? body.storyId : "";
       const itemId = typeof body.itemId === "string" ? body.itemId : "";
       const artifact = loadBundledArtifacts().find((a) => a.storyId === storyId);
       if (!storyId || !itemId || !artifact) return finish(respondError(ERR.INVALID_INPUT, "storyId and itemId are required.", 400));
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      await purgeRetention(env, now());
       const result = await answerQuestion(env, profile.profileId, artifact, {
         storyId,
         itemId,
         optionIndex: body.optionIndex === undefined ? undefined : Number(body.optionIndex),
         answer: typeof body.answer === "string" ? body.answer.slice(0, 2000) : undefined,
         preview: !!body.preview,
-        expectedUpdatedAt: body.expectedUpdatedAt === undefined ? undefined : Number(body.expectedUpdatedAt),
+        expectedUpdatedAt: body.expectedUpdatedAt === undefined ? undefined : body.expectedUpdatedAt === null ? null : Number(body.expectedUpdatedAt),
       }, now());
       return finish(attachCookie(respondJson(result), profile));
     }
 
     if (path === "/api/stt" && request.method === "POST") {
-      const profile = await loadOrCreateProfile(env, request, url, now());
-      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
       const mime = (request.headers.get("content-type") || "audio/webm").split(";")[0].trim();
       const bytes = new Uint8Array(await request.arrayBuffer());
       const language = url.searchParams.get("language") || request.headers.get("x-language") || "";
-      if (!isLanguageCode(language)) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "That story language is not supported.", 400), profile));
-      if (bytes.length < 16) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The recording is empty.", 400), profile));
-      if (bytes.length > LIMITS.utteranceBytes) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The recording is too large.", 400), profile));
+      if (!isLanguageCode(language)) return finish(respondError(ERR.INVALID_INPUT, "That story language is not supported.", 400));
+      if (bytes.length < 16) return finish(respondError(ERR.INVALID_INPUT, "The recording is empty.", 400));
+      if (bytes.length > LIMITS.utteranceBytes) return finish(respondError(ERR.INVALID_INPUT, "The recording is too large.", 400));
       const declared = Number(request.headers.get("x-duration-ms") || url.searchParams.get("duration_ms") || "");
-      const measured = parseAudioDurationMs(bytes, mime);
-      const durationMs = measured ?? (Number.isFinite(declared) && declared > 0 ? declared : null);
-      const estimated = durationMs ?? Math.round((bytes.length / 8000) * 1000);
-      if (estimated > LIMITS.utteranceMs || (measured !== null && measured > LIMITS.utteranceMs)) {
-        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Keep each recording to 30 seconds or less.", 400), profile));
+      let measured: number | null = null;
+      if (mime.includes("wav")) {
+        const wav = parseWav(bytes);
+        if (!wav) return finish(respondError(ERR.INVALID_INPUT, "That WAV recording is not readable.", 400));
+        if (wav.sampleRate < 4000 || wav.sampleRate > 96000 || wav.channels < 1 || wav.channels > 2 || ![8, 16, 24, 32].includes(wav.bitsPerSample)) {
+          return finish(respondError(ERR.INVALID_INPUT, "That WAV recording has an unsupported format.", 400));
+        }
+        const expectedBlock = (wav.channels * wav.bitsPerSample) / 8;
+        const headerRate = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(28, true);
+        if (wav.blockAlign !== expectedBlock || headerRate !== wav.sampleRate * expectedBlock) {
+          return finish(respondError(ERR.INVALID_INPUT, "That WAV recording has an invalid header.", 400));
+        }
+        measured = wav.durationMs;
+      } else {
+        measured = parseAudioDurationMs(bytes, mime);
       }
+      const durationMs = measured ?? (Number.isFinite(declared) && declared > 0 ? declared : null);
+      const estimated = durationMs ?? estimateUtteranceMs(bytes.length, mime);
+      if (estimated > LIMITS.utteranceMs || (measured !== null && measured > LIMITS.utteranceMs)) {
+        return finish(respondError(ERR.INVALID_INPUT, "Keep each recording to 30 seconds or less.", 400));
+      }
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      await purgeRetention(env, now());
       const saltedIp = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
       if (!(await reservePaidCallForIp(env, saltedIp, now()))) {
         return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
       }
-      const estimate = upperBoundPaise("stt", { seconds: Math.max(0.5, estimated / 1000) });
+      const estimate = upperBoundPaise("stt", { seconds: 30 });
       const lease = await reserveBudget(env, { op: "stt", estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
       if (lease.replay && lease.cached) return finish(attachCookie(respondJson(lease.cached), profile));
       await markProviderCalled(env, lease, now());
@@ -197,32 +221,26 @@ export async function handleRequest(
         if (hold) await refundQuota(env, hold);
         const rejection = err instanceof SarvamFailure && err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
         if (rejection) await releaseReservation(env, lease, now());
-        else if (!(err instanceof SarvamFailure)) await releaseReservation(env, lease, now());
         throw err;
       }
     }
 
     if (path === "/api/page/parse" && request.method === "POST") {
+      const contentType = request.headers.get("content-type") || "";
+      if (!contentType.includes("multipart/form-data")) return finish(respondError(ERR.INVALID_INPUT, "Send the page as a photo.", 400));
+      let form: FormData;
+      try { form = await request.formData(); } catch { return finish(respondError(ERR.INVALID_INPUT, "Could not read the photo.", 400)); }
+      const file = form.get("image");
+      if (!(file instanceof File)) return finish(respondError(ERR.INVALID_INPUT, "A page photo is required.", 400));
+      if (file.size === 0) return finish(respondError(ERR.INVALID_INPUT, "The photo is empty.", 400));
+      if (file.size > LIMITS.imageBytes) return finish(respondError(ERR.INVALID_INPUT, "The photo is larger than 10 MiB.", 400));
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) return finish(respondError(ERR.INVALID_INPUT, "Send a PNG, JPEG or WebP photo.", 400));
+      const language = String(form.get("language") || "");
+      if (!isLanguageCode(language)) return finish(respondError(ERR.INVALID_INPUT, "Choose Hindi, Bengali or Tamil.", 400));
+      const bytes = new Uint8Array(await file.arrayBuffer());
       const profile = await loadOrCreateProfile(env, request, url, now());
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      const contentType = request.headers.get("content-type") || "";
-      if (!contentType.includes("multipart/form-data")) {
-        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Send the page as a photo.", 400), profile));
-      }
-      let form: FormData;
-      try { form = await request.formData(); } catch { return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Could not read the photo.", 400), profile)); }
-      const file = form.get("image");
-      if (!(file instanceof File)) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "A page photo is required.", 400), profile));
-      if (file.size === 0) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The photo is empty.", 400), profile));
-      if (file.size > LIMITS.imageBytes) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The photo is larger than 10 MiB.", 400), profile));
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Send a PNG, JPEG or WebP photo.", 400), profile));
-      }
-      const language = String(form.get("language") || "");
-      if (!isLanguageCode(language)) {
-        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Choose Hindi, Bengali or Tamil.", 400), profile));
-      }
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      await purgeRetention(env, now());
       const ipHash = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
       const result = await startParseJob(env, provideClient, profile.profileId, { bytes, mime: file.type, language, ipHash }, now());
       return finish(attachCookie(respondJson(result), profile));

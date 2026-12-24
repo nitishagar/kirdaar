@@ -26,6 +26,10 @@ for (const id of STORIES) {
     };
     const readerSegment = manifest.segments.find((s) => s.isReader || s.speaker === manifest.readerRole)!;
     const lastIndex = manifest.segments.length - 1;
+    const writes: Array<{ url: string; body: string }> = [];
+    page.on("request", (req) => {
+      if (req.method() === "POST" && !req.url().includes("/api/stt")) writes.push({ url: req.url(), body: req.postData() || "" });
+    });
 
     await page.addInitScript((wavB64: string) => {
       const bytes = Uint8Array.from(atob(wavB64), (c) => c.charCodeAt(0));
@@ -63,6 +67,13 @@ for (const id of STORIES) {
     await page.getByTestId("read-aloud").click();
     await page.getByTestId("read-aloud").click();
     await expect(page.getByTestId("heard-words")).toBeVisible({ timeout: 10000 });
+    const stored = await page.evaluate(async () => {
+      const dbs = indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name) : [];
+      return JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(dbs);
+    });
+    expect(stored).not.toContain("RIFF");
+    expect(stored).not.toContain(WAV_B64.slice(0, 24));
+    for (const w of writes) expect(w.body).not.toContain("RIFF");
 
     // Finish the rest of the scene quickly (this is not the replay).
     for (let i = 0; i < 80; i++) {
@@ -77,8 +88,6 @@ for (const id of STORIES) {
     }
     const perf = page.getByTestId("performance");
     await expect(perf).toBeVisible({ timeout: 10000 });
-    const perfPlay = page.getByTestId("perf-play");
-    if (await perfPlay.isVisible().catch(() => false)) await perfPlay.click();
     await expect(perf).toHaveAttribute("data-playing", "true", { timeout: 5000 });
     await expect.poll(async () => page.getByTestId("perf-audio").evaluate((el) => (el as HTMLAudioElement).currentTime), { timeout: 8000, intervals: [150, 300, 500] }).toBeGreaterThan(0.05);
     await expect(perf).toHaveAttribute("data-recorded-voice", "true", { timeout: 130000 });

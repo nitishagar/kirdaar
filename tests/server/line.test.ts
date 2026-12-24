@@ -77,23 +77,34 @@ describe("per-line voice, meaning and timings", () => {
     expect((await audioRes.arrayBuffer()).byteLength).toBeGreaterThan(1000);
   });
 
-  it("splits a >30 s line into <=30 s STT chunks and stitches timings", async () => {
+  it("splits a >30 s line into <=30 s STT chunks and stitches non-null timings", async () => {
     const cookie = await cookieFor();
-    const client = new FakeSarvamClient();
-    const { jobId, cast } = await setupCast(client, cookie);
+    const base = new FakeSarvamClient();
+    const { jobId, cast } = await setupCast(base, cookie);
+    const tokens = (cast.segments[0].text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []);
+    class ChunkedStt extends FakeSarvamClient {
+      chunk = 0;
+      override async stt(req: { audio: Uint8Array; mime: string; languageCode: string; timestamps?: boolean }) {
+        this.calls.push({ api: "stt", args: { bytes: req.audio.length, mime: req.mime, languageCode: req.languageCode } });
+        const half = Math.ceil(tokens.length / 2);
+        const part = this.chunk === 0 ? tokens.slice(0, half) : tokens.slice(half);
+        this.chunk++;
+        return { transcript: part.join(" "), words: part.map((t, i) => ({ text: t, startMs: 300 + i * 200, endMs: 460 + i * 200 })) };
+      }
+    }
+    const client = new ChunkedStt();
     client.durationOverrideMs = 34300;
-    const tokens = cast.segments[0].text.replace(/[^\p{L}\p{M}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
-    client.sttTimedWords = tokens.map((t, i) => ({ text: t, startMs: i * 200, endMs: i * 200 + 180 }));
     const res = await call("/api/page/line", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ jobId, index: 0 }) }, client);
     expect(res.status).toBe(200);
-    const line = (await res.json()) as { durationMs: number; timings: Array<{ startMs: number; endMs: number }> | null };
+    const line = (await res.json()) as { durationMs: number; timings: Array<{ startMs: number; endMs: number; i: number; anchor: "saaras"; text: string; charStart: number; charEnd: number }> | null };
     expect(line.durationMs).toBeGreaterThan(30000);
-    const sttCalls = client.calls.filter((c) => c.api === "stt");
-    expect(sttCalls.length).toBe(2);
-    if (line.timings) {
-      expect(line.timings[line.timings.length - 1].endMs).toBe(line.durationMs);
-      for (const w of line.timings) expect(w.endMs).toBeLessThanOrEqual(line.durationMs + 120);
-    }
+    expect(client.calls.filter((c) => c.api === "stt").length).toBe(2);
+    expect(line.timings).not.toBeNull();
+    const timings = line.timings!;
+    const check = validateWordTimings(timings.map((w) => ({ ...w, segment: 0, speaker: "narrator" })), line.durationMs);
+    expect(check.problems).toEqual([]);
+    expect(timings.some((w) => w.startMs >= 30000)).toBe(true);
+    expect(timings[timings.length - 1].endMs).toBe(line.durationMs);
   });
 
   it("speaker override changes the voice and URL; unknown speaker or index rejected with 400", async () => {

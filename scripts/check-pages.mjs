@@ -30,8 +30,9 @@ for (const entry of fs.readdirSync(pagesDir, { withFileTypes: true })) {
     const entries = Object.entries(m.voices);
     const seen = new Map();
     for (const [speaker, voice] of entries) {
-      if (voice === "bulbul:v3") {
-        if (!(label === "kabuliwala" && speaker === "মা")) findings.push(`${label}: v3 allowed only for the Bengali mother`);
+      const v3Only = ["priya", "neha", "pooja", "rohan", "aditya", "ashutosh", "rahul"].includes(voice);
+      if (v3Only) {
+        if (!(label === "kabuliwala" && speaker === "মা" && voice === "priya")) findings.push(`${label}: v3 speaker allowed only for the Bengali mother`);
       } else if (typeof voice !== "string" || !voice) findings.push(`${label}: empty voice for ${speaker}`);
       if (seen.has(voice)) findings.push(`${label}: voice ${voice} reused by ${seen.get(voice)} and ${speaker}`);
       seen.set(voice, speaker);

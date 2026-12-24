@@ -14,7 +14,7 @@ const fixtureTarget = path.join(root, "dist/client/fixture/idgah");
 fs.mkdirSync(fixtureTarget, { recursive: true });
 fs.cpSync(fixtureSource, fixtureTarget, { recursive: true });
 const wrangler = path.join(root, "node_modules", ".bin", "wrangler");
-for (const state of ["", ".wrangler/gate-state", ".wrangler/upload-state", ".wrangler/smoke-state"]) {
+for (const state of ["", ".wrangler/gate-state", ".wrangler/upload-state", ".wrangler/smoke-state", ".wrangler/cap-state"]) {
   fs.rmSync(path.join(root, state || ".wrangler/state"), { recursive: true, force: true });
   const args = ["d1", "migrations", "apply", "DB", "--local", "--config", "wrangler.jsonc", "-y"];
   if (state) args.push("--persist-to", state);
