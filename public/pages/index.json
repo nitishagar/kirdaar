@@ -6,7 +6,7 @@
     "language": "Hindi",
     "langCode": "hi-IN",
     "author": "प्रेमचंद (Premchand)",
-    "blurb": "Idgah — a scene from प्रेमचंद (Premchand)."
+    "blurb": "A boy with three paise chooses a pair of tongs over toys."
   },
   {
     "id": "kabuliwala",
@@ -15,7 +15,7 @@
     "language": "Bengali",
     "langCode": "bn-IN",
     "author": "রবীন্দ্রনাথ ঠাকুর (Rabindranath Tagore)",
-    "blurb": "Kabuliwala — a scene from রবীন্দ্রনাথ ঠাকুর (Rabindranath Tagore)."
+    "blurb": "A little girl and a travelling fruit-seller share a joke — and a hidden worry."
   },
   {
     "id": "kalki",
@@ -24,6 +24,6 @@
     "language": "Tamil",
     "langCode": "ta-IN",
     "author": "கல்கி (Kalki)",
-    "blurb": "Ponniyin Selvan — The Killer Sword, Chapter 22 — a scene from கல்கி (Kalki)."
+    "blurb": "A young messenger rows toward a princess while trouble gathers."
   }
 ]

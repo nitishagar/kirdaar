@@ -7,7 +7,7 @@
   "language": "Tamil",
   "langCode": "ta-IN",
   "tone": "gold",
-  "blurb": "Ponniyin Selvan — The Killer Sword, Chapter 22 — a scene from கல்கி (Kalki).",
+  "blurb": "A young messenger rows toward a princess while trouble gathers.",
   "readerRole": "வந்தியத்தேவன்",
   "mode": "play",
   "provider": "sarvam",
@@ -35,7 +35,7 @@
       "text": "\"அப்பனே!",
       "audio": "/pages/kalki/audio/line-00.wav",
       "durationMs": 640,
-      "meaning": "\"Son!",
+      "meaning": "“My boy!",
       "charStart": 0,
       "charEnd": 8,
       "isReader": false,
@@ -72,7 +72,7 @@
       "text": "ஏன் நிற்கிறாய்!",
       "audio": "/pages/kalki/audio/line-01.wav",
       "durationMs": 1040,
-      "meaning": "Why, you big coon shouter!",
+      "meaning": "Why are you standing here!",
       "charStart": 9,
       "charEnd": 24,
       "isReader": false,
@@ -131,7 +131,7 @@
       "text": "இளைய பிராட்டி வெகு நேரமாய் உனக்காகக் காத்திருக்கிறார்.",
       "audio": "/pages/kalki/audio/line-02.wav",
       "durationMs": 3600,
-      "meaning": "The young princess has been waiting for you for a long time.",
+      "meaning": "The younger princess has been waiting for you for a long time.",
       "charStart": 25,
       "charEnd": 79,
       "isReader": false,
@@ -278,7 +278,7 @@
       "text": "படகில் ஏறியதும் 'இளவரசர் வந்து விட்டார்; பத்திரமாய் இருக்கிறார்' என்ற நல்ல சமாசாரத்தை முதலில் சொல்!",
       "audio": "/pages/kalki/audio/line-03.wav",
       "durationMs": 6880,
-      "meaning": "Upon setting sail, first tell the good news that 'the prince has arrived; he is safe!'",
+      "meaning": "As soon as you board the boat, first tell the good news: “The prince has arrived; he is safe!”",
       "charStart": 80,
       "charEnd": 179,
       "isReader": false,
@@ -291,7 +291,7 @@
       "text": "உன்னுடைய தடபுடல் சாகஸங்களினால் எத்தனை தொந்தரவுகள் நேரிடுகின்றன?\"",
       "audio": "/pages/kalki/audio/line-04.wav",
       "durationMs": 4720,
-      "meaning": "How many problems are caused by your mischievous adventures?\"",
+      "meaning": "How many troubles arise from your rash, headlong escapades?”",
       "charStart": 180,
       "charEnd": 244,
       "isReader": false,
@@ -322,6 +322,17 @@
           "i": 2,
           "segment": 4,
           "speaker": "ஆழ்வார்க்கடியான்",
+          "text": "சாகஸங்களினால்",
+          "startMs": 1154,
+          "endMs": 2341,
+          "charStart": 17,
+          "charEnd": 30,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 4,
+          "speaker": "ஆழ்வார்க்கடியான்",
           "text": "எத்தனை",
           "startMs": 2538,
           "endMs": 3158,
@@ -330,7 +341,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 4,
           "speaker": "ஆழ்வார்க்கடியான்",
           "text": "தொந்தரவுகள்",
@@ -341,7 +352,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 4,
           "speaker": "ஆழ்வார்க்கடியான்",
           "text": "நேரிடுகின்றன",
@@ -379,6 +390,17 @@
           "i": 2,
           "segment": 4,
           "speaker": "ஆழ்வார்க்கடியான்",
+          "text": "சாகஸங்களினால்",
+          "startMs": 1154,
+          "endMs": 2341,
+          "charStart": 17,
+          "charEnd": 30,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 4,
+          "speaker": "ஆழ்வார்க்கடியான்",
           "text": "எத்தனை",
           "startMs": 2538,
           "endMs": 3158,
@@ -387,7 +409,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 4,
           "speaker": "ஆழ்வார்க்கடியான்",
           "text": "தொந்தரவுகள்",
@@ -398,7 +420,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 4,
           "speaker": "ஆழ்வார்க்கடியான்",
           "text": "நேரிடுகின்றன",
@@ -416,7 +438,7 @@
       "text": "என்று ஆழ்வார்க்கடியான் சொல்லிவிட்டு, வந்தவழியாக விரைந்து திரும்பிச் சென்றான்.",
       "audio": "/pages/kalki/audio/line-05.wav",
       "durationMs": 4320,
-      "meaning": "Thus saying, Azhwarkadiyan said and went back quickly.",
+      "meaning": "So saying, Azhwarkadiyan hurried back the way he had come.",
       "charStart": 245,
       "charEnd": 322,
       "isReader": false,
@@ -563,7 +585,7 @@
       "text": "\"நிமித்தக்காரா!",
       "audio": "/pages/kalki/audio/line-06.wav",
       "durationMs": 960,
-      "meaning": "\"Nimikkara!",
+      "meaning": "“O soothsayer!",
       "charStart": 323,
       "charEnd": 338,
       "isReader": false,
@@ -576,7 +598,7 @@
       "text": "இளவரசர்களுக்கு மட்டுந்தான் நீ நிமித்தம் சொல்வாயா?",
       "audio": "/pages/kalki/audio/line-07.wav",
       "durationMs": 3360,
-      "meaning": "Are you only telling the princes the reason?",
+      "meaning": "Is it only to princes that you tell omens?",
       "charStart": 339,
       "charEnd": 388,
       "isReader": false,
@@ -596,6 +618,17 @@
           "i": 1,
           "segment": 7,
           "speaker": "இளவரசி",
+          "text": "மட்டுந்தான்",
+          "startMs": 1075,
+          "endMs": 1816,
+          "charStart": 15,
+          "charEnd": 26,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 7,
+          "speaker": "இளவரசி",
           "text": "நீ",
           "startMs": 1816,
           "endMs": 2057,
@@ -604,7 +637,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 2,
+          "i": 3,
           "segment": 7,
           "speaker": "இளவரசி",
           "text": "நிமித்தம்",
@@ -615,7 +648,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 7,
           "speaker": "இளவரசி",
           "text": "சொல்வாயா",
@@ -642,6 +675,17 @@
           "i": 1,
           "segment": 7,
           "speaker": "இளவரசி",
+          "text": "மட்டுந்தான்",
+          "startMs": 1075,
+          "endMs": 1816,
+          "charStart": 15,
+          "charEnd": 26,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 7,
+          "speaker": "இளவரசி",
           "text": "நீ",
           "startMs": 1816,
           "endMs": 2057,
@@ -650,7 +694,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 2,
+          "i": 3,
           "segment": 7,
           "speaker": "இளவரசி",
           "text": "நிமித்தம்",
@@ -661,7 +705,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 7,
           "speaker": "இளவரசி",
           "text": "சொல்வாயா",
@@ -679,7 +723,7 @@
       "text": "எனக்கும் சொல்வாயா?",
       "audio": "/pages/kalki/audio/line-08.wav",
       "durationMs": 1120,
-      "meaning": "Will you tell me too?",
+      "meaning": "Will you tell me one too?",
       "charStart": 389,
       "charEnd": 407,
       "isReader": false,
@@ -738,7 +782,7 @@
       "text": "நிமித்தம் எப்படிச் சொல்வாய்?",
       "audio": "/pages/kalki/audio/line-09.wav",
       "durationMs": 1600,
-      "meaning": "How do you say the reason?",
+      "meaning": "How do you read an omen?",
       "charStart": 408,
       "charEnd": 436,
       "isReader": false,
@@ -819,7 +863,7 @@
       "text": "கை ரேகை பார்த்துச் சொல்வாயா?..",
       "audio": "/pages/kalki/audio/line-10.wav",
       "durationMs": 1760,
-      "meaning": "Can you tell by looking at the handwriting?..",
+      "meaning": "Will you tell by looking at the lines of the hand?..",
       "charStart": 437,
       "charEnd": 467,
       "isReader": false,
@@ -922,7 +966,7 @@
       "text": "முகக்குறி பார்த்துத்தான் சொல்வாய் போலிருக்கிறது.",
       "audio": "/pages/kalki/audio/line-11.wav",
       "durationMs": 2560,
-      "meaning": "It seems like you're going to tell me based on the facial features.",
+      "meaning": "It seems you read them only by looking at facial features.",
       "charStart": 468,
       "charEnd": 516,
       "isReader": false,
@@ -1025,7 +1069,7 @@
       "text": "இல்லாவிட்டால், ஏன் என் முகத்தையே வெறித்துப் பார்த்துக் கொண்டிருக்கிறாய்?",
       "audio": "/pages/kalki/audio/line-12.wav",
       "durationMs": 3440,
-      "meaning": "Otherwise, why are you staring at my face so intently?",
+      "meaning": "Otherwise, why are you staring fixedly at my face?",
       "charStart": 517,
       "charEnd": 589,
       "isReader": false,
@@ -1078,6 +1122,17 @@
           "i": 4,
           "segment": 12,
           "speaker": "இளவரசி",
+          "text": "வெறித்துப்",
+          "startMs": 1895,
+          "endMs": 2276,
+          "charStart": 33,
+          "charEnd": 43,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 12,
+          "speaker": "இளவரசி",
           "text": "பார்த்துக்",
           "startMs": 2285,
           "endMs": 2611,
@@ -1086,7 +1141,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 12,
           "speaker": "இளவரசி",
           "text": "கொண்டிருக்கிறாய்",
@@ -1146,6 +1201,17 @@
           "i": 4,
           "segment": 12,
           "speaker": "இளவரசி",
+          "text": "வெறித்துப்",
+          "startMs": 1895,
+          "endMs": 2276,
+          "charStart": 33,
+          "charEnd": 43,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 12,
+          "speaker": "இளவரசி",
           "text": "பார்த்துக்",
           "startMs": 2285,
           "endMs": 2611,
@@ -1154,7 +1220,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 12,
           "speaker": "இளவரசி",
           "text": "கொண்டிருக்கிறாய்",
@@ -1172,7 +1238,7 @@
       "text": "இப்படிச் செய்தாயானால் உயர்குலத்துப் பெண்கள் யாரும் உன்னிடம் நிமித்தம் கேட்க முன்வர மாட்டார்கள்!\"",
       "audio": "/pages/kalki/audio/line-13.wav",
       "durationMs": 5680,
-      "meaning": "If you do this, no women of high birth will come forward to ask you for favors!\"",
+      "meaning": "If you behave like this, no woman of noble birth will come forward to ask you for omens!”",
       "charStart": 590,
       "charEnd": 686,
       "isReader": false,
@@ -1181,26 +1247,37 @@
           "i": 0,
           "segment": 13,
           "speaker": "இளவரசி",
-          "text": "செய்தாயானால்",
-          "startMs": 452,
-          "endMs": 1420,
-          "charStart": 9,
-          "charEnd": 21,
+          "text": "இப்படிச்",
+          "startMs": 15,
+          "endMs": 449,
+          "charStart": 0,
+          "charEnd": 8,
           "anchor": "saaras"
         },
         {
           "i": 1,
           "segment": 13,
           "speaker": "இளவரசி",
+          "text": "செய்தாயானால்",
+          "startMs": 452,
+          "endMs": 1419,
+          "charStart": 9,
+          "charEnd": 21,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 13,
+          "speaker": "இளவரசி",
           "text": "பெண்கள்",
-          "startMs": 2303,
+          "startMs": 2302,
           "endMs": 2714,
           "charStart": 36,
           "charEnd": 43,
           "anchor": "saaras"
         },
         {
-          "i": 2,
+          "i": 3,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "யாரும்",
@@ -1211,7 +1288,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "உன்னிடம்",
@@ -1222,7 +1299,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "நிமித்தம்",
@@ -1233,7 +1310,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "கேட்க",
@@ -1244,7 +1321,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 6,
+          "i": 7,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "முன்வர",
@@ -1255,7 +1332,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 7,
+          "i": 8,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "மாட்டார்கள்",
@@ -1271,26 +1348,37 @@
           "i": 0,
           "segment": 13,
           "speaker": "இளவரசி",
-          "text": "செய்தாயானால்",
-          "startMs": 452,
-          "endMs": 1420,
-          "charStart": 9,
-          "charEnd": 21,
+          "text": "இப்படிச்",
+          "startMs": 15,
+          "endMs": 449,
+          "charStart": 0,
+          "charEnd": 8,
           "anchor": "saaras"
         },
         {
           "i": 1,
           "segment": 13,
           "speaker": "இளவரசி",
+          "text": "செய்தாயானால்",
+          "startMs": 452,
+          "endMs": 1419,
+          "charStart": 9,
+          "charEnd": 21,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 13,
+          "speaker": "இளவரசி",
           "text": "பெண்கள்",
-          "startMs": 2303,
+          "startMs": 2302,
           "endMs": 2714,
           "charStart": 36,
           "charEnd": 43,
           "anchor": "saaras"
         },
         {
-          "i": 2,
+          "i": 3,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "யாரும்",
@@ -1301,7 +1389,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "உன்னிடம்",
@@ -1312,7 +1400,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "நிமித்தம்",
@@ -1323,7 +1411,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "கேட்க",
@@ -1334,7 +1422,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 6,
+          "i": 7,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "முன்வர",
@@ -1345,7 +1433,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 7,
+          "i": 8,
           "segment": 13,
           "speaker": "இளவரசி",
           "text": "மாட்டார்கள்",
@@ -1363,12 +1451,212 @@
       "text": "என்று அரசிளங்குமரி கூறியது வந்தியத்தேவன் செவிகளில் இனிய கிண்கிணி நாதமாகக் கேட்டது.",
       "audio": "/pages/kalki/audio/line-14.wav",
       "durationMs": 5920,
-      "meaning": "Thus spoke the princess Kumari.  Vandiyathevan heard it as a sweet, melodious sound in his ears.",
+      "meaning": "What the royal princess said fell on Vandiyathevan’s ears like sweet anklet-tinkling.",
       "charStart": 687,
       "charEnd": 769,
       "isReader": false,
-      "words": [],
-      "timings": null
+      "words": [
+        {
+          "i": 0,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "என்று",
+          "startMs": 15,
+          "endMs": 373,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "அரசிளங்குமரி",
+          "startMs": 373,
+          "endMs": 1357,
+          "charStart": 6,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "கூறியது",
+          "startMs": 1366,
+          "endMs": 1877,
+          "charStart": 19,
+          "charEnd": 26,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "வந்தியத்தேவன்",
+          "startMs": 1877,
+          "endMs": 2699,
+          "charStart": 27,
+          "charEnd": 40,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "செவிகளில்",
+          "startMs": 2699,
+          "endMs": 3386,
+          "charStart": 41,
+          "charEnd": 50,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "இனிய",
+          "startMs": 3571,
+          "endMs": 4037,
+          "charStart": 51,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "கிண்கிணி",
+          "startMs": 4044,
+          "endMs": 4642,
+          "charStart": 56,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "நாதமாகக்",
+          "startMs": 4642,
+          "endMs": 5351,
+          "charStart": 65,
+          "charEnd": 73,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "கேட்டது",
+          "startMs": 5395,
+          "endMs": 5920,
+          "charStart": 74,
+          "charEnd": 81,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "என்று",
+          "startMs": 15,
+          "endMs": 373,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "அரசிளங்குமரி",
+          "startMs": 373,
+          "endMs": 1357,
+          "charStart": 6,
+          "charEnd": 18,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "கூறியது",
+          "startMs": 1366,
+          "endMs": 1877,
+          "charStart": 19,
+          "charEnd": 26,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "வந்தியத்தேவன்",
+          "startMs": 1877,
+          "endMs": 2699,
+          "charStart": 27,
+          "charEnd": 40,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "செவிகளில்",
+          "startMs": 2699,
+          "endMs": 3386,
+          "charStart": 41,
+          "charEnd": 50,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "இனிய",
+          "startMs": 3571,
+          "endMs": 4037,
+          "charStart": 51,
+          "charEnd": 55,
+          "anchor": "saaras"
+        },
+        {
+          "i": 6,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "கிண்கிணி",
+          "startMs": 4044,
+          "endMs": 4642,
+          "charStart": 56,
+          "charEnd": 64,
+          "anchor": "saaras"
+        },
+        {
+          "i": 7,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "நாதமாகக்",
+          "startMs": 4642,
+          "endMs": 5351,
+          "charStart": 65,
+          "charEnd": 73,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 14,
+          "speaker": "narrator",
+          "text": "கேட்டது",
+          "startMs": 5395,
+          "endMs": 5920,
+          "charStart": 74,
+          "charEnd": 81,
+          "anchor": "saaras"
+        }
+      ]
     },
     {
       "id": 15,
@@ -1376,7 +1664,7 @@
       "text": "\"அம்மணி!",
       "audio": "/pages/kalki/audio/line-15.wav",
       "durationMs": 800,
-      "meaning": "\"Madam!",
+      "meaning": "“My lady!",
       "charStart": 770,
       "charEnd": 778,
       "isReader": true,
@@ -1413,12 +1701,124 @@
       "text": "நிமித்தம் பார்ப்பதற்காகத் தங்கள் முகத்தைப் பார்க்கவில்லை.",
       "audio": "/pages/kalki/audio/line-16.wav",
       "durationMs": 2960,
-      "meaning": "I didn't look at your face to see the reason.",
+      "meaning": "I was not looking at your face in order to read omens.",
       "charStart": 779,
       "charEnd": 836,
       "isReader": true,
-      "words": [],
-      "timings": null
+      "words": [
+        {
+          "i": 0,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "நிமித்தம்",
+          "startMs": 14,
+          "endMs": 517,
+          "charStart": 0,
+          "charEnd": 9,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "பார்ப்பதற்காகத்",
+          "startMs": 528,
+          "endMs": 1423,
+          "charStart": 10,
+          "charEnd": 25,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "தங்கள்",
+          "startMs": 1453,
+          "endMs": 1789,
+          "charStart": 26,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "முகத்தைப்",
+          "startMs": 1789,
+          "endMs": 2291,
+          "charStart": 33,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "பார்க்கவில்லை",
+          "startMs": 2291,
+          "endMs": 2960,
+          "charStart": 43,
+          "charEnd": 56,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "நிமித்தம்",
+          "startMs": 14,
+          "endMs": 517,
+          "charStart": 0,
+          "charEnd": 9,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "பார்ப்பதற்காகத்",
+          "startMs": 528,
+          "endMs": 1423,
+          "charStart": 10,
+          "charEnd": 25,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "தங்கள்",
+          "startMs": 1453,
+          "endMs": 1789,
+          "charStart": 26,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "முகத்தைப்",
+          "startMs": 1789,
+          "endMs": 2291,
+          "charStart": 33,
+          "charEnd": 42,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 16,
+          "speaker": "வந்தியத்தேவன்",
+          "text": "பார்க்கவில்லை",
+          "startMs": 2291,
+          "endMs": 2960,
+          "charStart": 43,
+          "charEnd": 56,
+          "anchor": "saaras"
+        }
+      ]
     },
     {
       "id": 17,
@@ -1426,7 +1826,7 @@
       "text": "எங்கேயோ, எப்போதோ பார்த்த முகம்போல் இருக்கிறதே",
       "audio": "/pages/kalki/audio/line-17.wav",
       "durationMs": 3280,
-      "meaning": "It looks like a face I have seen somewhere, long ago",
+      "meaning": "It seems like a face I have seen somewhere, sometime.",
       "charStart": 837,
       "charEnd": 882,
       "isReader": true,
@@ -1529,7 +1929,7 @@
       "text": "என்று ஞாபகப்படுத்திக்கொள்ள முயன்றேன்...\"",
       "audio": "/pages/kalki/audio/line-18.wav",
       "durationMs": 2400,
-      "meaning": "I tried to remind myself...\"",
+      "meaning": "I was trying to recollect...”",
       "charStart": 883,
       "charEnd": 923,
       "isReader": true,
@@ -1610,7 +2010,7 @@
       "text": "அச்சமயம் தூரத்தில் பயங்கரமான, குழப்பமான, அநேகாயிரம் குரல்களின் ஒருமித்த ஓலம்போன்ற சத்தம் எழுந்தது.",
       "audio": "/pages/kalki/audio/line-19.wav",
       "durationMs": 6960,
-      "meaning": "At that moment, a sound like the unified cry of countless voices, terrifying, chaotic, and confusing, arose in the distance.",
+      "meaning": "At that moment a terrible, confused sound arose in the distance, like the wailing of many thousands of voices together.",
       "charStart": 924,
       "charEnd": 1022,
       "isReader": false,
@@ -1823,7 +2223,7 @@
       "text": "சத்தம் வந்த திசையை அரசிளங்குமரியும், வந்தியத்தேவனும் பயத்தோடும் கவலையோடும் நோக்கினார்கள்.",
       "audio": "/pages/kalki/audio/line-20.wav",
       "durationMs": 5600,
-      "meaning": "The queen and Vandiyathevan looked in the direction from which the sound came, with fear and worry.",
+      "meaning": "The royal princess and Vandiyathevan looked towards the direction the sound came from, with fear and anxiety.",
       "charStart": 1023,
       "charEnd": 1112,
       "isReader": false,
@@ -1865,6 +2265,17 @@
           "i": 3,
           "segment": 20,
           "speaker": "narrator",
+          "text": "அரசிளங்குமரியும்",
+          "startMs": 1242,
+          "endMs": 2270,
+          "charStart": 19,
+          "charEnd": 35,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 20,
+          "speaker": "narrator",
           "text": "வந்தியத்தேவனும்",
           "startMs": 2274,
           "endMs": 3155,
@@ -1873,7 +2284,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 20,
           "speaker": "narrator",
           "text": "பயத்தோடும்",
@@ -1884,7 +2295,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 20,
           "speaker": "narrator",
           "text": "கவலையோடும்",
@@ -1895,7 +2306,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 6,
+          "i": 7,
           "segment": 20,
           "speaker": "narrator",
           "text": "நோக்கினார்கள்",
@@ -1944,6 +2355,17 @@
           "i": 3,
           "segment": 20,
           "speaker": "narrator",
+          "text": "அரசிளங்குமரியும்",
+          "startMs": 1242,
+          "endMs": 2270,
+          "charStart": 19,
+          "charEnd": 35,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 20,
+          "speaker": "narrator",
           "text": "வந்தியத்தேவனும்",
           "startMs": 2274,
           "endMs": 3155,
@@ -1952,7 +2374,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 20,
           "speaker": "narrator",
           "text": "பயத்தோடும்",
@@ -1963,7 +2385,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 20,
           "speaker": "narrator",
           "text": "கவலையோடும்",
@@ -1974,7 +2396,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 6,
+          "i": 7,
           "segment": 20,
           "speaker": "narrator",
           "text": "நோக்கினார்கள்",
@@ -1992,7 +2414,7 @@
       "text": "\"அது என்ன ஆரவாரம்?",
       "audio": "/pages/kalki/audio/line-21.wav",
       "durationMs": 1440,
-      "meaning": "\"What is that commotion?",
+      "meaning": "“What is that clamour?",
       "charStart": 1113,
       "charEnd": 1131,
       "isReader": false,
@@ -2073,7 +2495,7 @@
       "text": "கோபங்கொண்ட ஜனத்திரளின் கூக்குரல் போல் அல்லவா இருக்கிறது?\"",
       "audio": "/pages/kalki/audio/line-22.wav",
       "durationMs": 3760,
-      "meaning": "Is it not like the cries of an angry mob?\"",
+      "meaning": "Doesn’t it sound like the shouts of an angry crowd?”",
       "charStart": 1132,
       "charEnd": 1189,
       "isReader": false,
@@ -2198,7 +2620,7 @@
       "text": "\"ஆம்; அப்படித்தான் தோன்றுகிறது!\"",
       "audio": "/pages/kalki/audio/line-23.wav",
       "durationMs": 1760,
-      "meaning": "\"Yes; it looks like it!\"",
+      "meaning": "“Yes; that is just how it seems!”",
       "charStart": 1190,
       "charEnd": 1222,
       "isReader": true,
@@ -2279,7 +2701,7 @@
       "text": "என்றான் வந்தியத்தேவன்.",
       "audio": "/pages/kalki/audio/line-24.wav",
       "durationMs": 1680,
-      "meaning": "So said Vandiyathevan.",
+      "meaning": "said Vandiyathevan.",
       "charStart": 1223,
       "charEnd": 1245,
       "isReader": false,

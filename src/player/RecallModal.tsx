@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RecallQuestion } from "../shared/contracts";
 import { recordUtterance, hasMicrophone, type LiveRecorder } from "../reading/mic";
+import { PuppetFigure, figureForSpeaker } from "./Puppets";
 
 type ItemView = RecallQuestion & { dueAt: number | null; nextDueDate: string | null; intervalDays: number; ease: number; reps: number; updatedAt: number | null };
 type AnswerResult = { grade: number; nextDueDate: string; intervalDays: number; preview: boolean; written: boolean };
@@ -14,6 +15,8 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<AnswerResult | null>(null);
+  const [showType, setShowType] = useState(false);
+  const [promptPlaying, setPromptPlaying] = useState(false);
   const [recording, setRecording] = useState(false);
   const recorderRef = useRef<LiveRecorder | null>(null);
   const promptAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -101,21 +104,34 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
-      <div className="modal-card recall-card" role="dialog" aria-modal="true" aria-label="Jump to tomorrow" data-testid="recall-modal" ref={dialogRef} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card recall-card" role="dialog" aria-modal="true" aria-label="A question from yesterday" data-testid="recall-modal" ref={dialogRef} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <div><p className="eyebrow">Jump to tomorrow</p><h2>A character asks what happened.</h2></div>
+          <div><p className="eyebrow">A question from yesterday</p><h2>{item?.askedBy ? `${item.askedBy} asks what happened.` : "A character asks what happened."}</h2></div>
           <button className="icon-btn" onClick={onClose} aria-label="Close recall">×</button>
         </div>
         {!items && !error && <p className="muted" role="status">Loading the question…</p>}
         {error && <p className="form-error" role="alert" data-testid="recall-error">{error}</p>}
         {item && (
-          <audio ref={promptAudioRef} data-testid="recall-prompt-audio" preload="auto" hidden />
+          <audio ref={promptAudioRef} data-testid="recall-prompt-audio" preload="auto" hidden onPlay={() => setPromptPlaying(true)} onPause={() => setPromptPlaying(false)} onEnded={() => setPromptPlaying(false)} />
         )}
         {item && result && <audio ref={nextAudioRef} data-testid="recall-next-audio" preload="auto" hidden />}
         {items && item && !result && (
           <div className="recall-body">
-            {item.askedBy && <p className="recall-asker" data-testid="recall-asker">{item.askedBy} asks</p>}
             {item.nextDueDate && <p className="muted" data-testid="recall-scheduled">Next ask: <strong>{item.nextDueDate}</strong></p>}
+            <div className="recall-asker-row">
+              <div className="recall-portrait" data-testid="recall-portrait" aria-hidden="true">
+                <PuppetFigure figure={figureForSpeaker(item.askedBy || "") ?? "amina"} lit={promptPlaying} busy={promptPlaying} />
+              </div>
+              <div className="recall-voice">
+                {item.askedBy && <p className="recall-asker">{item.askedBy}</p>}
+                <button className="btn ghost small" data-testid="recall-play-prompt" onClick={() => {
+                  const audio = promptAudioRef.current;
+                  if (!audio) return;
+                  if (audio.paused) void audio.play().catch(() => undefined);
+                  else audio.pause();
+                }}>{promptPlaying ? "❚❚ Pause voice" : "▶ Play voice"}</button>
+              </div>
+            </div>
             <p className="recall-question" data-testid="recall-question">{item.question}</p>
             {item.question_en && <p className="muted small">{item.question_en}</p>}
             <div className="recall-options" role="group" aria-label="Answer choices">
@@ -125,13 +141,19 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
                 </button>
               ))}
             </div>
-            <label className="field-label" htmlFor="recall-answer">Or answer in your own words</label>
-            <textarea id="recall-answer" data-testid="recall-answer" rows={2} value={answer} onChange={(e) => { setAnswer(e.target.value); setSelected(null); }} placeholder="Type what you remember…" />
+            {showType ? (
+              <>
+                <label className="field-label" htmlFor="recall-answer">Type what you remember</label>
+                <textarea id="recall-answer" data-testid="recall-answer" rows={2} value={answer} onChange={(e) => { setAnswer(e.target.value); setSelected(null); }} placeholder="Type what you remember…" />
+              </>
+            ) : (
+              <button className="link-btn" data-testid="recall-type-link" onClick={() => setShowType(true)}>Type an answer instead</button>
+            )}
             <div className="recall-controls">
-              <button className="btn ghost small" onClick={answerByVoice} disabled={!hasMicrophone() || busy}>{recording ? "Stop recording" : "Answer aloud"}</button>
-              <label className="check-label"><input type="checkbox" checked={preview} data-testid="recall-preview" onChange={(e) => setPreview(e.target.checked)} /> Preview only</label>
-              <button className="btn primary" data-testid="recall-submit" onClick={submit} disabled={busy || (selected === null && !answer.trim())}>{busy ? "Checking…" : "Check my answer"}</button>
+              <button className="btn primary" data-testid="recall-voice" onClick={answerByVoice} disabled={!hasMicrophone() || busy}>{recording ? "Stop recording" : "Answer by voice"}</button>
+              <button className="btn gold" data-testid="recall-submit" onClick={submit} disabled={busy || (selected === null && !answer.trim())}>{busy ? "Checking…" : "Check my answer"}</button>
             </div>
+            <label className="check-label recall-preview"><input type="checkbox" checked={preview} data-testid="recall-preview" onChange={(e) => setPreview(e.target.checked)} /> Just trying it — don&rsquo;t change my schedule</label>
           </div>
         )}
         {result && item && (
@@ -139,7 +161,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
             <p className="grade-badge">Grade {result.grade} / 3</p>
             <p>{result.grade === 3 ? "You remembered all of it." : result.grade >= 1 ? "You remembered part of it — that is enough to keep going." : "No match this time; the story will come back sooner."}</p>
             <p data-testid="recall-next-date">Next recall: <strong>{result.nextDueDate}</strong> (in {result.intervalDays} day{result.intervalDays === 1 ? "" : "s"})</p>
-            <p className="muted">{result.preview ? "Preview only — your saved schedule was not changed." : "Saved to your reading schedule."}</p>
+            <p className="muted">{result.preview ? "Just trying it — your schedule was not changed." : "Saved to your reading schedule."}</p>
             <div className="modal-actions">
               {items && index + 1 < items.length && <button className="btn ghost" onClick={nextQuestion}>Next question</button>}
               <button className="btn primary" onClick={onClose}>Back to the page</button>

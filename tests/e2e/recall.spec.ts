@@ -42,7 +42,7 @@ test.describe("recall and due card", () => {
     await page.getByTestId("recall-option-0").click();
     await page.getByTestId("recall-preview").check();
     await page.getByTestId("recall-submit").click();
-    await expect(page.getByTestId("recall-result")).toContainText("Preview only");
+    await expect(page.getByTestId("recall-result")).toContainText("Just trying it");
     await expect(page.getByTestId("recall-result")).toContainText("Grade 3 / 3");
     await page.getByRole("button", { name: "Back to the page" }).click();
     await page.reload();

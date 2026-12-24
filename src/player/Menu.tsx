@@ -1,4 +1,4 @@
-import { COPY } from "./copy";
+import { COPY, PRIVACY_SENTENCE } from "./copy";
 import type { PageArtifact } from "../shared/contracts";
 import { READER_LEVELS, type ReaderLevel } from "../reading/follow";
 
@@ -48,7 +48,7 @@ export function Menu(props: MenuProps) {
             </div>
           </div>
           <button className="menu-item" data-testid="menu-recall" onClick={() => { onClose(); onRecall(); }}>
-            <span>Jump to tomorrow</span><span className="arrow">›</span>
+            <span>A question from yesterday</span><span className="arrow">›</span>
           </button>
           <button className="menu-item" onClick={() => onNavigate(`/readon/${artifact.storyId}`)}>
             <span>Read on</span><span className="arrow">›</span>
@@ -66,6 +66,7 @@ export function Menu(props: MenuProps) {
             <span>{COPY.shelf}</span><span className="arrow">›</span>
           </button>
         </div>
+        <p className="privacy-line" data-testid="menu-privacy-sentence">{PRIVACY_SENTENCE}</p>
       </div>
     </div>
   );

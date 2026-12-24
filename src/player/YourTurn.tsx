@@ -19,15 +19,17 @@ export function YourTurn(props: YourTurnProps) {
         <span>{feedback || "The stage is waiting for your line."}</span>
       </div>
       <div className="turn-actions">
-        <button className="btn primary" data-testid="read-aloud" onClick={onReadAloud} disabled={busy || checking}>
+        <button className="btn primary block" data-testid="read-aloud" onClick={onReadAloud} disabled={busy || checking}>
           {checking ? COPY.checking : recording ? "Stop reading" : COPY.readAloud}
         </button>
-        <button className="btn ghost small" data-testid="hear-first" onClick={onHearFirst} disabled={busy || checking || recording}>
-          {COPY.hearFirst}
-        </button>
-        <button className="btn ghost small" data-testid="tap-continue" onClick={onTapContinue} disabled={busy || checking || recording}>
-          {COPY.tapContinue}
-        </button>
+        <div className="turn-row-two">
+          <button className="btn ghost small" data-testid="hear-first" onClick={onHearFirst} disabled={busy || checking || recording}>
+            {COPY.hearFirst}
+          </button>
+          <button className="btn ghost small" data-testid="tap-continue" onClick={onTapContinue} disabled={busy || checking || recording}>
+            {COPY.tapContinue}
+          </button>
+        </div>
       </div>
       <p className="privacy-line" data-testid="privacy-sentence">{PRIVACY_SENTENCE}</p>
     </section>

@@ -153,7 +153,7 @@ export function buildCastRequest(language: string, spans: CastSpan[]) {
 }
 
 /** Assemble cast segments from spans and validated quote labels; narration stays narrator. */
-export function assembleCast(spans: CastSpan[], labels: CastLabel[], language: string): CastResult {
+export function assembleCast(spans: CastSpan[], labels: CastLabel[], _language: string): CastResult {
   const byId = new Map(labels.map((l) => [l.id, l]));
   const segments: CastSegment[] = spans.map((span) => {
     if (span.kind === "narration") return { ...span, speaker: "narrator", emotion: "calm" };

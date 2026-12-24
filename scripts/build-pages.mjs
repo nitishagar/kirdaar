@@ -18,7 +18,11 @@ const contentDir = path.join(root, "content");
 const pagesDir = path.join(root, "public/pages");
 const cacheDir = path.join(root, ".cache/pages-build");
 const voicesConfig = JSON.parse(fs.readFileSync(path.join(root, "scripts/voices.config.json"), "utf8"));
-const meta = JSON.parse(fs.readFileSync(path.join(root, "sources/meta.json"), "utf8"));
+const HOOKS = {
+  idgah: "A boy with three paise chooses a pair of tongs over toys.",
+  kabuliwala: "A little girl and a travelling fruit-seller share a joke — and a hidden worry.",
+  kalki: "A young messenger rows toward a princess while trouble gathers.",
+};
 
 function loadStory(id) {
   const story = JSON.parse(fs.readFileSync(path.join(contentDir, `${id}.json`), "utf8"));
@@ -30,10 +34,10 @@ function loadStory(id) {
 }
 
 function estimateFor(ids) {
-  let ttsChars = 0, v3Chars = 0, translateChars = 0, sttChars = 0, sttLines = 0;
+  let ttsChars = 0, v3Chars = 0, sttChars = 0, sttLines = 0;
   const langs = new Set();
   for (const id of ids) {
-    const { story, cfg, speakers } = loadStory(id);
+    const { story, cfg } = loadStory(id);
     langs.add(story.langCode);
     let lineChars = 0;
     for (const line of story.lines) {
@@ -42,7 +46,6 @@ function estimateFor(ids) {
       if (voice.model === "bulbul:v3") v3Chars += Array.from(line.text).length;
       else ttsChars += Array.from(line.text).length;
     }
-    translateChars += lineChars;
     sttChars += lineChars;
     sttLines += story.lines.length;
     for (const q of story.recall) {
@@ -59,15 +62,14 @@ function estimateFor(ids) {
     }
   }
   const ttsInr = (ttsChars / 1000) * 2 + (v3Chars / 1000) * 3;
-  const mayuraInr = (translateChars / 1000) * 2;
   const sttSeconds = sttChars / 13 + sttLines * 0.4;
   const sttInr = (sttSeconds / 60) * 0.49;
   return {
     lines: ids.map((id) => loadStory(id).story.lines.length).reduce((a, b) => a + b, 0),
     speakers: ids.map((id) => loadStory(id).speakers.length).reduce((a, b) => a + b, 0),
-    chars: translateChars + ttsChars + v3Chars,
-    ttsInr, mayuraInr, sttInr,
-    totalInr: ttsInr + mayuraInr + sttInr,
+    chars: ttsChars + v3Chars,
+    ttsInr, sttInr,
+    totalInr: ttsInr + sttInr,
   };
 }
 
@@ -75,7 +77,7 @@ const ids = onlyStory ? [onlyStory] : STORIES;
 for (const id of ids) if (!STORIES.includes(id)) { console.error(`unknown story ${id}`); process.exit(1); }
 const estimate = estimateFor(ids);
 console.log(`dry run: stories=${ids.join(",")} lines=${estimate.lines} speakers=${estimate.speakers} chars=${estimate.chars}`);
-console.log(`estimated live cost: TTS ₹${estimate.ttsInr.toFixed(2)} + Mayura meanings ₹${estimate.mayuraInr.toFixed(2)} + Saaras timings ₹${estimate.sttInr.toFixed(2)} = ₹${estimate.totalInr.toFixed(2)}`);
+console.log(`estimated live cost: TTS ₹${estimate.ttsInr.toFixed(2)} + Saaras timings ₹${estimate.sttInr.toFixed(2)} = ₹${estimate.totalInr.toFixed(2)} (meanings from reviewed content; Mayura only for own pages)`);
 if (!live) {
   console.log("zero provider calls made (dry run; pass --live to build)");
   process.exit(0);
@@ -147,17 +149,6 @@ async function tts(text, langCode, voice, model) {
   return audio;
 }
 
-async function translate(text, source) {
-  const file = cachePath("translate", { text, source, target: "en-IN" });
-  const cached = readCache(file);
-  if (cached) return cached.text;
-  const data = await api("/translate", { json: { input: text, source_language_code: source, target_language_code: "en-IN" } });
-  const out = String(data.translated_text || "");
-  charge((Array.from(text).length / 1000) * 2, `Mayura ${Array.from(text).length} chars`);
-  fs.writeFileSync(file, JSON.stringify({ text: out }));
-  return out;
-}
-
 function normalizeWord(w) {
   return Array.from(w.normalize("NFC").replace(/[\u200b\u200c\u200d]/g, "")).filter((c) => /[\p{L}\p{M}\p{N}]/u.test(c)).join("").toLowerCase();
 }
@@ -181,32 +172,43 @@ function splitExpected(text) {
   return tokens;
 }
 
+function charLcs(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  return dp[0][0];
+}
+function wordSim(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const x = Array.from(a), y = Array.from(b);
+  const dice = (2 * charLcs(x, y)) / (x.length + y.length);
+  return dice >= 0.7 && Math.abs(x.length - y.length) <= 2 ? 0.5 : 0;
+}
+
 function alignHeard(text, heardWords, durationMs, langCode) {
   const expected = splitExpected(text);
   if (!expected.length || !heardWords.length) return null;
   const heard = heardWords.map((w, idx) => ({ norm: normalizeWord(w.text || ""), startMs: w.startMs, endMs: w.endMs, idx })).filter((w) => w.norm);
-  // LCS over normalized words
   const n = expected.length, m = heard.length;
+  const sim = Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => wordSim(expected[i].norm, heard[j].norm)));
   const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      dp[i][j] = expected[i].norm === heard[j].norm
-        ? dp[i + 1][j + 1] + 1
-        : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1], sim[i][j] > 0 ? dp[i + 1][j + 1] + sim[i][j] : 0);
     }
   }
   const pairs = [];
   for (let i = 0, j = 0; i < n && j < m;) {
-    if (expected[i].norm === heard[j].norm) { pairs.push([i, j]); i++; j++; }
+    if (sim[i][j] > 0 && Math.abs(dp[i][j] - (dp[i + 1][j + 1] + sim[i][j])) < 1e-9) { pairs.push([i, j, sim[i][j]]); i++; j++; }
     else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
     else j++;
   }
   const totalChars = expected.reduce((s, t) => s + t.charEnd - t.charStart, 0);
   let matchedChars = 0;
   const words = [];
-  for (const [ei, hi] of pairs) {
+  for (const [ei, hi, weight] of pairs) {
     const e = expected[ei], h = heard[hi];
-    matchedChars += e.charEnd - e.charStart;
+    matchedChars += weight * (e.charEnd - e.charStart);
     let startMs = Math.max(0, Math.round(h.startMs));
     let endMs = Math.max(startMs + 1, Math.round(h.endMs));
     if (endMs > durationMs) endMs = durationMs;
@@ -281,13 +283,12 @@ for (const id of ids) {
     const name = `line-${String(i).padStart(2, "0")}.wav`;
     writeWav(audioDir, name, wavBytes);
     const timing = await sttTimings(wavBytes, story.langCode, line.text);
-    const meaning = await translate(line.text, story.langCode);
     const words = timing.words ? timing.words.map((w) => ({ ...w, segment: i, speaker: line.speaker })) : [];
     segments.push({
       id: i, speaker: line.speaker, text: line.text,
       audio: `/pages/${id}/audio/${name}`,
       durationMs: timing.durationMs,
-      meaning: meaning || line.meaning_en || "",
+      meaning: line.meaning_en || "",
       charStart: cursor, charEnd: cursor + len,
       isReader: line.speaker === story.readerRole,
       words,
@@ -335,7 +336,7 @@ for (const id of ids) {
     version: 1, timingVersion: 2,
     storyId: story.storyId, title: story.title, titleEn: story.titleEn,
     language: story.language, langCode: story.langCode, tone: "gold",
-    blurb: story.blurb || `${story.titleEn} — a scene from ${story.source.author}.`,
+    blurb: HOOKS[id] || story.blurb || `${story.titleEn}`, 
     readerRole: story.readerRole, mode: "play",
     provider: "sarvam", model: "bulbul:v4-flash", voices: voicesMap,
     placeholderAudio: false,

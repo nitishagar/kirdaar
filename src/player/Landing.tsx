@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { PageArtifact } from "../shared/contracts";
-import { COPY, PROVIDER_LINE } from "./copy";
+import { COPY, PRIVACY_SENTENCE, PROVIDER_LINE } from "./copy";
 import { PuppetFigure } from "./Puppets";
 
 type IndexEntry = { id: string; title: string; titleEn: string; language: string; author: string; blurb: string };
@@ -80,13 +80,7 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
         <section className="how-strip">
           <p className="eyebrow">A play you step into</p>
           <h3>{COPY.tagline}</h3>
-          <p className="small">Three public-domain scenes, each with its own cast. Your lines wait for you — nothing voices them before your turn. Read aloud and the play follows. When the scene ends, hear it back with your own voice in it.</p>
-          <ol className="how-list">
-            <li><strong>Enter</strong><span>One tap and the play is speaking.</span></li>
-            <li><strong>Read your line</strong><span>Words light up with the voice. Turning the page is a tap away, never forced.</span></li>
-            <li><strong>Hear it back</strong><span>The curtain falls, then the scene plays again with your recorded lines in the cast.</span></li>
-            <li><strong>Tomorrow</strong><span>A character asks you what happened, in their own voice.</span></li>
-          </ol>
+          <p className="small">Tap a play, read your lines aloud, and hear the scene back with your own voice in it.</p>
         </section>
         {first && (
           <section className="readon-teaser">
@@ -99,7 +93,7 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
         <button className="link-btn" onClick={() => navigate("/privacy")}>{COPY.privacy}</button>
         <button className="link-btn" onClick={() => navigate("/how-it-works")}>{COPY.howItWorks}</button>
         <p className="provider-line">{PROVIDER_LINE}</p>
-        <p className="fine-print">When you read aloud, that line is sent to Sarvam to check the words. We don&rsquo;t keep it. The recording for your performance stays in this tab. A page photo is read once; its text and voices are kept for up to 7 days. No accounts, no ads, no tracking.</p>
+        <p className="fine-print">{PRIVACY_SENTENCE} A page photo is read once; its text and voices are kept for up to 7 days. No accounts, no ads, no tracking.</p>
       </footer>
     </div>
   );

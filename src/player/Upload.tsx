@@ -9,6 +9,11 @@ type LineResponse = { index: number; speaker: string; voice: string; audio: stri
 type Phase = "idle" | "reading" | "casting" | "voicing" | "done" | "error";
 
 const LANGUAGE_NAME: Record<string, string> = { "hi-IN": "Hindi", "bn-IN": "Bengali", "ta-IN": "Tamil" };
+const LANG_CHOICES = [
+  { key: "hindi", code: "hi-IN", label: "Hindi" },
+  { key: "bengali", code: "bn-IN", label: "Bengali" },
+  { key: "tamil", code: "ta-IN", label: "Tamil" },
+] as const;
 
 function friendlyError(code: string, message: string): string {
   if (code === "QUOTA_REACHED") return "You have already used today's page. The bundled plays are still here.";
@@ -20,7 +25,8 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cancelledRef = useRef(false);
-  const [language, setLanguage] = useState("hi-IN");
+  const [languageKey, setLanguageKey] = useState("hindi");
+  const language = LANG_CHOICES.find((c) => c.key === languageKey)?.code ?? "hi-IN";
   const [phase, setPhase] = useState<Phase>("idle");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -178,10 +184,8 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
         <p className="small">{COPY.uploadDayNote}</p>
         <div className="sheet">
           <label className="field-label" htmlFor="upload-language">Story language</label>
-          <select id="upload-language" value={language} onChange={(e) => setLanguage(e.target.value)} disabled={phase === "reading" || phase === "casting" || phase === "voicing"}>
-            <option value="hi-IN">Hindi</option>
-            <option value="bn-IN">Bengali</option>
-            <option value="ta-IN">Tamil</option>
+          <select id="upload-language" value={languageKey} onChange={(e) => setLanguageKey(e.target.value)} disabled={phase === "reading" || phase === "casting" || phase === "voicing"}>
+            {LANG_CHOICES.map((choice) => <option key={choice.key} value={choice.key}>{choice.label}</option>)}
           </select>
           <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" data-testid="upload-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
           <button className="btn ghost block" data-testid="upload-choose" disabled={phase === "reading" || phase === "casting" || phase === "voicing"} onClick={() => inputRef.current?.click()}>📷 Choose or take a photo</button>

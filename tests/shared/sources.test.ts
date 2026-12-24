@@ -17,12 +17,15 @@ describe("bundled story sources", () => {
       expect(m.credits.authorDeathYear).toBeGreaterThan(1900);
       const raw = fs.readFileSync(path.join(root, "sources", `${id}.txt`), "utf8").split("\n").filter((l) => l.trim() !== "[[CUT]]").join("\n");
       const source = clean(raw);
+      const content = JSON.parse(fs.readFileSync(path.join(root, "content", `${id}.json`), "utf8"));
       let cursor = 0;
       for (const seg of m.segments) {
         const at = source.indexOf(clean(seg.text), cursor);
         expect(at, `${id}: ${seg.text.slice(0, 40)}`).toBeGreaterThanOrEqual(0);
         cursor = at + clean(seg.text).length;
+        expect(seg.meaning, `${id} line ${seg.id} meaning must be reviewed meaning_en`).toBe(content.lines[seg.id].meaning_en);
       }
+      expect(m.segments.length).toBe(content.lines.length);
     });
   }
   it("Idgah read-on is verbatim from the stored read-on source with exact URL", () => {

@@ -27,7 +27,7 @@
     "check:submission": "node scripts/check-submission.mjs --local",
     "live:upload": "node scripts/live-upload-check.mjs",
     "record:demo": "node scripts/record-demo.mjs",
-    "test:axe": "playwright test tests/a11y/axe.spec.ts --project=chromium"
+    "test:axe": "KIRDAAR_E2E_REPORT=.reports/axe.json playwright test tests/a11y/axe.spec.ts --project=chromium --reporter=list"
   },
   "dependencies": {
     "react": "^19.3.1",

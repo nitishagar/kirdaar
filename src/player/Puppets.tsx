@@ -16,26 +16,27 @@ const FIGURES: Record<string, string> = {
   amina, azhwarkadiyan, father, hamid, ilavarasi, mahmud, mini, mohsin, mother, rahmat, sammi, shopkeeper, vandiyathevan,
 };
 
-const SPEAKER_TO_FIGURE: Array<[RegExp, string]> = [
-  [/हामिद|hamid/i, "hamid"],
-  [/अमीना|amina/i, "amina"],
-  [/दुकानदार|shopkeeper/i, "shopkeeper"],
-  [/मोहसिन|mohsin/i, "mohsin"],
-  [/महमूद|mahmud/i, "mahmud"],
-  [/सम्मी|sammi/i, "sammi"],
-  [/মিনি|mini/i, "mini"],
-  [/মা\b|mother/i, "mother"],
-  [/কাবুলিওয়ালা|রহমত|rahmat/i, "rahmat"],
-  [/বাবা|father/i, "father"],
-  [/வந்தியத்தேவன்|vandiyathevan/i, "vandiyathevan"],
-  [/இளவரசி|குந்தவை|ilavarasi/i, "ilavarasi"],
-  [/ஆழ்வார்க்கடியான்|azhwarkadiyan/i, "azhwarkadiyan"],
-];
+const SPEAKER_FIGURES: Record<string, string> = {
+  "हामिद": "hamid",
+  "अमीना": "amina",
+  "दुकानदार": "shopkeeper",
+  "मोहसिन": "mohsin",
+  "महमूद": "mahmud",
+  "सम्मी": "sammi",
+  "মিনি": "mini",
+  "মা": "mother",
+  "কাবুলিওয়ালা": "rahmat",
+  "রহমত": "rahmat",
+  "বাবা": "father",
+  "வந்தியத்தேவன்": "vandiyathevan",
+  "இளவரசி": "ilavarasi",
+  "குந்தவை": "ilavarasi",
+  "ஆழ்வார்க்கடியான்": "azhwarkadiyan",
+};
 
 export function figureForSpeaker(speaker: string): string | null {
   if (speaker === "narrator") return null;
-  for (const [pattern, id] of SPEAKER_TO_FIGURE) if (pattern.test(speaker)) return id;
-  return null;
+  return SPEAKER_FIGURES[speaker] ?? null;
 }
 
 export type StageFigure = { speaker: string; figure: string; label: string; isReader: boolean };

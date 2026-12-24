@@ -1,0 +1,84 @@
+import { test, expect } from "./fixtures";
+import { tap } from "./util";
+
+async function overflow(page: import("@playwright/test").Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+async function smallTargets(page: import("@playwright/test").Page): Promise<Array<{ tag: string; label: string; w: number; h: number }>> {
+  return page.evaluate(() => {
+    const els = Array.from(document.querySelectorAll("button, a, select, input:not([type=checkbox]), [role=button]"));
+    const bad: Array<{ tag: string; label: string; w: number; h: number }> = [];
+    for (const el of els) {
+      const node = el as HTMLElement;
+      if (node.closest("[hidden]")) continue;
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      if (node.classList.contains("inline")) continue;
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      // Inline links inside running prose are exempt.
+      const inlineProse = node.tagName === "A" && node.closest("p, li, dd, .fine-print, .small");
+      if (inlineProse) continue;
+      if (rect.width < 44 || rect.height < 44) {
+        bad.push({ tag: node.tagName, label: (node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 40), w: Math.round(rect.width), h: Math.round(rect.height) });
+      }
+    }
+    return bad;
+  });
+}
+
+test.describe("layout and targets", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("landing has no horizontal overflow at 360, hero art is disjoint from title and CTA, tap targets are at least 44 px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/");
+    await expect(page.getByTestId("hero")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(1);
+    const boxes = await page.evaluate(() => {
+      const rect = (sel: string) => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().toJSON() : null; };
+      return { art: rect('[data-testid="hero-art"]'), title: rect('[data-testid="hero"] h1'), cta: rect('[data-testid="story-idgah"]') };
+    });
+    expect(boxes.art && boxes.title && boxes.cta).toBeTruthy();
+    const overlap = (a: DOMRect, b: DOMRect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    expect(overlap(boxes.art, boxes.title)).toBe(0);
+    expect(overlap(boxes.art, boxes.cta)).toBe(0);
+    const small = await smallTargets(page);
+    expect(small).toEqual([]);
+  });
+
+  test("stage, upload, recall and info screens have no overflow at 360 and tap targets >= 44 px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    const check = async (path: string, setup?: () => Promise<void>) => {
+      await page.goto(path);
+      if (setup) await setup();
+      await page.waitForTimeout(150);
+      expect(await overflow(page), `overflow on ${path}`).toBeLessThanOrEqual(1);
+      expect(await smallTargets(page), `small targets on ${path}`).toEqual([]);
+    };
+    await check("/read/fixture");
+    await check("/read/fixture", async () => { await tap(page, "my-turn"); await expect(page.getByTestId("your-turn")).toBeVisible(); });
+    await check("/read/fixture", async () => { await tap(page, "menu-button"); await expect(page.getByTestId("menu")).toBeVisible(); });
+    await check("/read/idgah", async () => { await tap(page, "menu-button"); await tap(page, "menu-recall"); await expect(page.getByTestId("recall-question")).toBeVisible(); });
+    await check("/upload");
+    await check("/readon/idgah");
+    await check("/privacy");
+    await check("/credits");
+    await check("/how-it-works");
+  });
+
+  test("Fraunces and script fonts load", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const checks = await page.evaluate(async () => {
+      await document.fonts.load("600 30px Fraunces");
+      await document.fonts.load("400 18px 'Noto Serif Devanagari'");
+      return {
+        fraunces: document.fonts.check("600 30px Fraunces"),
+        devanagari: document.fonts.check("400 18px 'Noto Serif Devanagari'"),
+      };
+    });
+    expect(checks.fraunces).toBe(true);
+    expect(checks.devanagari).toBe(true);
+  });
+});

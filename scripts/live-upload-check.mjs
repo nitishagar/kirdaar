@@ -14,7 +14,9 @@ const capPaise = capIndex >= 0 ? Number(args[capIndex + 1]) : 800;
 const fixture = path.join(root, "tests/fixtures/upload/hi_page.png");
 if (!fs.existsSync(fixture)) { console.error("fixture page image missing"); process.exit(1); }
 if (dryRun) {
+  const worst = 0.50 + 0.14 + 5.00 + 5.00 + 1.60;
   console.log(`dry run: fixture=${path.relative(root, fixture)} language=hi-IN cap=₹${(capPaise / 100).toFixed(2)}`);
+  console.log(`worst-case 20-line 2,500-char page: Vision ₹0.50 + cast ₹0.14 + TTS ₹5.00 + translate ₹5.00 + Saaras ₹1.60 = ₹${worst.toFixed(2)} (visitor cap ₹15.00)`);
   console.log("zero provider calls (pass --live to run one real upload)");
   process.exit(0);
 }
@@ -114,10 +116,20 @@ try {
     if (exitCode === 2) { /* blocked handled */ }
     else if (!text) throw new Error("parse job did not complete in 90 s");
     else {
+      const parsedChars = Array.from(text).length;
+      const preflightRemaining = (parsedChars / 1000) * 2 + (parsedChars / 1000) * 2 + (parsedChars / 13 / 60) * 0.49;
+      const preflightTotal = 0.50 + 0.07 + preflightRemaining;
+      if (preflightTotal > capPaise / 100) {
+        console.error(`STOPPED before voicing: preflight estimate ₹${preflightTotal.toFixed(2)} exceeds cap ₹${(capPaise / 100).toFixed(2)} (Vision ₹0.50 already spent)`);
+        exitCode = 1;
+        throw new Error("cap stop");
+      }
       const castRes = await api("/api/page/cast", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jobId }) });
       const cast = await castRes.json();
       if (!castRes.ok) throw new Error(`cast failed HTTP ${castRes.status}: ${JSON.stringify(cast)}`);
       const lines = [];
+      const breakdown = [`Vision ₹0.50`, `cast ₹0.07`];
+      let running = 0.50 + 0.07;
       for (let i = 0; i < cast.segments.length; i++) {
         const lineRes = await api("/api/page/line", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jobId, index: i }) });
         const line = await lineRes.json();
@@ -126,6 +138,17 @@ try {
         if (!audioRes.ok) throw new Error(`audio ${i} HTTP ${audioRes.status}`);
         const bytes = (await audioRes.arrayBuffer()).byteLength;
         if (bytes < 1000) throw new Error(`audio ${i} too small`);
+        const chars = Array.from(cast.segments[i].text).length;
+        const lineTts = (chars / 1000) * 2;
+        const lineTr = (chars / 1000) * 2;
+        const lineStt = (line.durationMs / 1000 / 60) * 0.49;
+        running += lineTts + lineTr + lineStt;
+        breakdown.push(`line ${i + 1}: TTS ₹${lineTts.toFixed(2)} + translate ₹${lineTr.toFixed(2)} + Saaras ₹${lineStt.toFixed(2)} (${chars} chars, ${line.durationMs} ms)`);
+        if (running > capPaise / 100) {
+          console.error(`STOPPED after line ${i + 1}: spend ₹${running.toFixed(2)} exceeds cap ₹${(capPaise / 100).toFixed(2)}; remaining lines not requested`);
+          exitCode = 1;
+          throw new Error("cap stop");
+        }
         lines.push({ ...line, text: cast.segments[i].text, bytes });
       }
       const urls = new Set(lines.map((l) => l.audio));
@@ -140,18 +163,19 @@ try {
       const spend = vision + castCost + tts + translate + timings;
       const timed = lines.filter((l) => l.timings).length;
       console.log(`live upload ok: ${lines.length} segment(s), ${text.length} chars, ${urls.size} distinct audio URLs, ${timed}/${lines.length} with Saaras timings`);
-      console.log(`spend ₹${spend.toFixed(2)} = Vision ₹${vision.toFixed(2)} + cast ₹${castCost.toFixed(2)} + TTS ₹${tts.toFixed(2)} + translate ₹${translate.toFixed(2)} + Saaras ₹${timings.toFixed(2)} (cap ₹${(capPaise / 100).toFixed(2)})`);
+      for (const row of breakdown) console.log(`  ${row}`);
+      console.log(`spend ₹${spend.toFixed(2)} = Vision ₹${vision.toFixed(2)} + cast ₹${castCost.toFixed(2)} + TTS ₹${tts.toFixed(2)} + translate ₹${translate.toFixed(2)} + Saaras ₹${timings.toFixed(2)} (cap ₹${(capPaise / 100).toFixed(2)}). This is the estimated provider-billed cost at documented rates, not the ledger reserve upper bound.`);
       if (spend > capPaise / 100) {
         console.error(`spend ₹${spend.toFixed(2)} exceeded cap ₹${(capPaise / 100).toFixed(2)}`);
         exitCode = 1;
       } else {
-        const logLine = `- ${new Date().toISOString()} live-upload-check spend ₹${spend.toFixed(2)} ≤ ₹${(capPaise / 100).toFixed(2)}: ${lines.length} segments\n`;
+        const logLine = `- ${new Date().toISOString()} live-upload-check provider-estimate ₹${spend.toFixed(2)} ≤ ₹${(capPaise / 100).toFixed(2)}: ${lines.length} segments; ${breakdown.join("; ")}\n`;
         fs.appendFileSync(path.join(root, "docs/LIVE_SPEND.md"), logLine);
       }
     }
   }
 } catch (err) {
-  console.error(`live upload check failed: ${err.message}`);
+  if (err.message !== "cap stop") console.error(`live upload check failed: ${err.message}`);
   exitCode = 1;
 } finally {
   server.close();

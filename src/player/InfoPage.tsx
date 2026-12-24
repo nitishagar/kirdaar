@@ -67,7 +67,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             </section>
             <section className="credit-block">
               <h2>Who processes a request</h2>
-              <p>When you use a live feature, the text, image or audio goes to Sarvam AI to do that job (reading a page with Vision, finding speakers with 105B, translating with Mayura, speaking with Bulbul, listening with Saaras) and the result comes back through our Cloudflare Worker. Bundled plays make no Sarvam requests. A server-side budget caps daily and total live spend.</p>
+              <p>When you use a live feature, the text, image or audio goes to Sarvam AI to do that job (reading a page, finding speakers, translating, speaking and listening) and the result comes back through our Cloudflare Worker. Bundled plays make no Sarvam requests. A server-side budget caps daily and total live spend.</p>
               <p>Children can use Kirdaar with a parent or teacher; because there are no accounts and no personal details, we hold no information about a child. The read-aloud notice appears before the microphone starts.</p>
             </section>
           </>

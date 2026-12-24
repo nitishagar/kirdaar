@@ -6,7 +6,7 @@ A throwaway prototype built on 23 Dec informed this fresh build; no prototype ap
 
 Voices, listening and reading by Sarvam AI (Bulbul, Saaras, Vision, 105B, Mayura).
 
-## Setup
+## Setup (clean checkout)
 
 ```bash
 npm ci
@@ -16,8 +16,8 @@ npm run gate
 ```
 
 Local development: `npm run dev` (Vite) and `node scripts/test-serve.mjs --port 8787 --public on`.
-
-Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run smoke -- https://kirdaar.applair.in`.
+Live checks (owner/autopilot): `npm run test:live`, `node scripts/build-pages.mjs --live`, `node scripts/live-upload-check.mjs --live --cap-paise 800`.
+Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run smoke -- https://kirdaar.applair.in`. Production defaults ship `PUBLIC_ACCESS=off` and no default password.
 
 ## Claims
 
@@ -27,6 +27,8 @@ Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run 
 | Gate off blocks every response with 401 and noindex when configured | `tests/server/gate.test.ts::fail-closed access gate off + configured: 401 without auth, 200 with auth, noindex on every response` |
 | Spend cap racing reservations allow at most one winner | `tests/server/ledger.test.ts::spend ledger 20 racing reservations at cap-1 allow exactly 1 and never exceed cap` |
 | Refunds happen only on definite 4xx/402 and never on a renewed generation | `tests/server/ledger.test.ts::spend ledger renewed generation cannot refund and extension bumps generation` |
+| Upper-bound prices cover documented maximum inputs | `tests/server/pricing.test.ts::upper-bound pricing STT bound covers ₹0.49/min at 30 s and one minute` |
+| Caps default to ₹60/day, ₹500 total, ₹15/visitor | `tests/server/pricing.test.ts::upper-bound pricing caps default to ₹60/day, ₹500 total, ₹15/visitor and are env-overridable` |
 | Secret scan finds a planted key by filename | `tests/scripts/history.test.ts::history scan check:secrets is clean on the tree and catches a planted leak by name` |
 | History scan blocks planted thoughts/ paths and secrets | `tests/scripts/history.test.ts::history scan passes clean history and fails a planted thoughts/ path or secret` |
 | Commit window rejects out-of-window, empty and missing-day commits | `tests/scripts/commits.test.ts::commit window checks fails a missing past build day` |
@@ -34,4 +36,37 @@ Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run 
 | Gate fails at each named check | `tests/scripts/gate.test.ts::gate script fails at each named step` |
 | Artifact v1 validates source spans, timings and recall choices | `tests/shared/contracts.test.ts::artifact contract v1 valid artifact passes; spans cover source without overlap` |
 | Reading policy advances on a good read and holds on noise or silence | `tests/reading/align.test.ts::reading follow policy one wrong word advances with help; partial gets hint; silence/wrong line/noise hold` |
+| Matched indices include the first word | `tests/reading/policy.test.ts::follow policy outcomes exact match advances and matched indices include the first word (0)` |
+| STT rejects over-limit and bad-language input before the provider | `tests/server/stt.test.ts::POST /api/stt validation and product rules rejects 31 s WAV, 31 s WebM, 1 MiB+1 and en-IN with 400 before any provider call` |
+| STT 402 refunds the quota hold and cap refusal makes no call | `tests/server/stt.test.ts::POST /api/stt validation and product rules a 402 refunds the quota hold; a cap refusal leaves quota unchanged and makes no call` |
+| Quota caps hold 10 read-aloud/day and 1 upload/day with concurrency safety | `tests/server/quota.test.ts::profile quotas and holds concurrent holds at cap-1 allow exactly one` |
+| Salted IP-day caps 10 new profiles and 30 paid calls and purges after 2 days | `tests/server/quota.test.ts::salted ip_day caps caps 10 new profiles and 30 paid calls per salted IP per day` |
 | Recall schedule uses 09:00 IST and 1/3/7 day intervals | `tests/reading/schedule.test.ts::schedule due at exactly 09:00 IST on target day, before/at/after boundary` |
+| Recall preview writes nothing and a real answer writes the next date | `tests/server/recall.test.ts::recall API first-visit due list is empty; preview writes nothing; a real answer writes the next 09:00 IST date; double submit writes once` |
+| Bundled voices are Bulbul v4-flash, distinct per speaker, no placeholder | `tests/shared/voices.test.ts::shipped manifests and voices idgah: Bulbul v4-flash voices, distinct per speaker, no placeholder audio` |
+| Every bundled line is verbatim from the stored source with exact URL | `tests/shared/sources.test.ts::bundled story sources idgah: every line is verbatim in stored source and links exact Wikisource page` |
+| Idgah read-on is verbatim from the stored source | `tests/shared/sources.test.ts::bundled story sources Idgah read-on is verbatim from the stored read-on source with exact URL` |
+| A 34.3 s WAV splits into ≤30 s chunks with preserved audio | `tests/shared/wav-split.test.ts::wav chunking for Saaras timings splits 34300 ms into chunks <= 30 s and preserves audio bytes` |
+| Anchored timings are valid or explicitly null, never interpolated | `tests/player/timeline.test.ts::anchored word timeline idgah: timings are monotonic, anchored saaras or explicitly null, last word ends at line end` |
+| Reader line is silent before the turn; help plays cast voice without counting | `tests/e2e/act.spec.ts::the reader's turn reader line is not voiced before the turn; Hear it first plays cast voice without counting; tap advances without counting` |
+| A good read shows matched words, no Continue, and advances within 2.5 s | `tests/e2e/act.spec.ts::the reader's turn a good read shows heard words with every matched word highlighted, no Continue button, and advances within 2.5 s` |
+| Performance shows applause, lead light and two buttons; no recording in storage | `tests/e2e/performance.spec.ts::Watch your performance finishing the scene shows performance mode with applause, lead light and two buttons; Read it again restarts` |
+| Puppets fill 45–55% of stage height and reduced motion removes animation | `tests/e2e/stage.spec.ts::stage at 390 puppets fill 45-55% of the stage, one lit figure, You badge, meaning default hides in one tap, three controls` |
+| Bundled plays work with zero Sarvam calls | `tests/e2e/three-pages.spec.ts::idgah: bundled play runs with zero Sarvam calls, word highlight, meaning and recall` |
+| First visit has no due card; due profile sees it and answers to a next date | `tests/e2e/recall.spec.ts::recall and due card first visit has no due card; a due item greets on landing and answering shows the next date` |
+| Read-on opens from the scene with real counts | `tests/e2e/readon.spec.ts::read-on opens from the scene with verbatim sourced text and real counts` |
+| Own page parse/poll/cast/line validate and refund quota on failure | `tests/server/page.test.ts::own-page parse validation, quota and Vision steps refunds the quota hold on provider 402 and on cap refusal with no provider call` |
+| Cast splits quotes, retries once on its own reservation, falls back honestly | `tests/server/page.test.ts::cast job: quote labels, retry, fallback and chunk limits invalid labels retry once as a separate reservation; two invalid responses fall back to honest narration` |
+| Line keys include segment index, speaker and language; lines are cached | `tests/server/line.test.ts::per-line voice, meaning and timings uses anchored Saaras timings when words match, and keeps audio keys unique per line and speaker` |
+| Upload is stepwise, first line plays early, URLs distinct, recast works, second upload refused | `tests/e2e/upload.spec.ts::own page upload stepwise progress, first line plays before last line is requested, distinct URLs, tap to recast, then second upload refused` |
+| Privacy schema has expiry and no audio/photo column; KV/D1 7-day TTL and purge | `tests/server/privacy.test.ts::privacy and retention KV audio and D1 metadata use a 7-day TTL; no raw photo bytes in the job; purge removes expired rows` |
+| Approved privacy sentence on read-aloud panel and menu; no "never leave" | `tests/e2e/copy.spec.ts::copy discipline approved privacy sentence appears on the read-aloud panel and menu; 'never leave' is absent` |
+| Reading-flow copy has no builder talk or product names; How it works lists all five | `tests/player/copy.test.ts::reading-flow copy discipline has no banned builder phrases and no product names in the reading flow` |
+| Layout: no overflow at 360, disjoint hero art, 44 px targets, fonts loaded | `tests/e2e/layout.spec.ts::layout and targets landing has no horizontal overflow at 360, hero art is disjoint from title and CTA, tap targets are at least 44 px` |
+| Axe finds zero violations on key screens at 390 and 1280 | `tests/a11y/axe.spec.ts::landing has 0 violations` |
+| Every speaker in all three stories maps to the right puppet figure by exact name | `tests/player/puppets.test.ts::speaker to puppet figure mapping idgah: every speaker maps to the right figure by exact name` |
+| Review meanings come from the reviewed content for all bundled lines; gate compares | `tests/shared/sources.test.ts::bundled story sources idgah: every line is verbatim in stored source and links exact Wikisource page` |
+| Lines without Saaras timings show text once and light the whole line | `tests/player/lines.test.ts::lines without Saaras timings shows the text once and lights the whole line` |
+| A stalled play() is retried by the watchdog, then offers Tap to play | `tests/e2e/start.spec.ts::audio start watchdog a play() call that never starts is retried by the watchdog` |
+| Real-time performance replay advances, plays the recorded blob, reaches the last line, then applause (all three stories) | `tests/e2e/replay-real.spec.ts::idgah: real-time scene -> read one line -> replay advances, plays recorded blob, reaches last line, then applause` |
+| Health exposes only ok/version/public and /api/budget is gone | `tests/server/hygiene.test.ts::surface hygiene health exposes only ok/version/public; /api/budget is gone` |

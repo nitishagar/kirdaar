@@ -7,7 +7,7 @@ export function upperBoundPaise(op: BillableOp, size: { chars?: number; seconds?
     case "cast": return 30; // 105B: generous input+output bound for one quote-label call
     case "tts": return Math.max(1, Math.ceil(((size.chars ?? 1) / 1000) * 200));
     case "translate": return Math.max(1, Math.ceil(((size.chars ?? 1) / 1000) * 200));
-    case "stt": return Math.max(1, Math.ceil(((size.seconds ?? 1) / 60) * 490));
+    case "stt": return Math.max(1, Math.ceil(((size.seconds ?? 1) / 60) * 49));
     case "chat": return 40;
   }
 }
@@ -24,8 +24,8 @@ export function capsFrom(env: { DAILY_CAP_PAISE?: string; TOTAL_CAP_PAISE?: stri
     return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
   };
   return {
-    daily: read(env.DAILY_CAP_PAISE, 3000),
-    total: read(env.TOTAL_CAP_PAISE, 6000),
+    daily: read(env.DAILY_CAP_PAISE, 6000),
+    total: read(env.TOTAL_CAP_PAISE, 50000),
     visitor: read(env.VISITOR_CAP_PAISE, 1500),
   };
 }

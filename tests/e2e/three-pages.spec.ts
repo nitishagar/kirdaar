@@ -40,7 +40,7 @@ for (const story of stories) {
     await ensurePlaying(page);
     await expect(page.locator("[data-word][data-active='true']").first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByTestId("stage")).toContainText("Public domain");
-    const domSpeakers = await page.locator(".line").evaluateAll((els) => Array.from(new Set(els.map((e) => e.getAttribute("data-speaker")))));
+    const domSpeakers = await page.locator(".puppet").evaluateAll((els) => Array.from(new Set(els.map((e) => e.getAttribute("data-speaker")))));
     expect(domSpeakers.length).toBeGreaterThanOrEqual(3);
     await expect(page.getByTestId("meaning-panel")).toBeVisible();
     await page.getByTestId("menu-button").click();

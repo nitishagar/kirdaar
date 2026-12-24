@@ -56,6 +56,23 @@ for (const manifestFile of manifestFiles) {
     if (at < 0) findings.push(`${label}: line not verbatim in source: ${seg.text.slice(0, 48)}`);
     else cursor = at + needle.length;
   }
+  const contentFile = path.join(root, "content", `${storyId}.json`);
+  if (fs.existsSync(contentFile)) {
+    const content = JSON.parse(fs.readFileSync(contentFile, "utf8"));
+    for (const seg of manifest.segments || []) {
+      const expected = content.lines[seg.id];
+      if (!expected) { findings.push(`${label}: segment ${seg.id} has no content line`); continue; }
+      if (seg.text !== expected.text) findings.push(`${label}: segment ${seg.id} text differs from reviewed content`);
+      if (seg.meaning !== expected.meaning_en) findings.push(`${label}: segment ${seg.id} meaning is not the reviewed meaning_en`);
+    }
+    for (const q of manifest.recall || []) {
+      const expected = content.recall.find((r) => r.id === q.id);
+      if (!expected) findings.push(`${label}: recall ${q.id} not in content`);
+      else if (q.question !== expected.question) findings.push(`${label}: recall ${q.id} question differs from content`);
+    }
+  } else if (!manifest.fixture) {
+    findings.push(`${label}: missing content/${storyId}.json for meaning check`);
+  }
   if (manifest.readOn) {
     if (manifest.readOn.sourceUrl !== storyMeta.url) findings.push(`${label}: read-on source URL is not the exact stored page URL`);
     const readonFile = storyId === "idgah" ? "idgah-readon.txt" : null;

@@ -36,6 +36,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [playIntent, setPlayIntent] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const [activeWord, setActiveWord] = useState(-1);
   const [showMeaning, setShowMeaning] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,10 +50,11 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const [verifiedCount, setVerifiedCount] = useState(0);
   const [showRecall, setShowRecall] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("recall") === "1");
   const [performance, setPerformance] = useState(false);
-  const [recordingsVersion, setRecordingsVersion] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recorderRef = useRef<LiveRecorder | null>(null);
   const timerRef = useRef<number | null>(null);
+  const watchdogRef = useRef<number | null>(null);
+  const attemptRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +64,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setArtifact(a);
       setShowMeaning(defaultMeaningVisible(a.langCode));
       setCurrent(0);
-      setStarted(false); setPlaying(false); setPlayIntent(false); setAwaitingTurn(false);
+      setStarted(false); setPlaying(false); setPlayIntent(false); setStalled(false); setAwaitingTurn(false);
       setHelpMode(false); setHeard(null); setFeedback(""); setVerifiedCount(0);
       setPerformance(false); setRecording(false); setChecking(false);
       const first = a.segments[0];
@@ -75,11 +77,16 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     return () => { cancelled = true; };
   }, [storyId]);
 
+  const clearWatchdog = useCallback(() => {
+    if (watchdogRef.current !== null) { window.clearTimeout(watchdogRef.current); watchdogRef.current = null; }
+  }, []);
+
   useEffect(() => () => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    clearWatchdog();
     recorderRef.current?.abort();
     if (storyId !== "fixture") dropStoryClips(storyId);
-  }, [storyId]);
+  }, [storyId, clearWatchdog]);
 
   const segments = artifact?.segments ?? [];
   const order = useMemo(() => {
@@ -93,29 +100,56 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const isReader = !!(segment && (segment.isReader || segment.speaker === artifact?.readerRole));
   const audioSrc = segment && (!isReader || helpMode) ? segment.audio : undefined;
 
+  const requestPlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const token = ++attemptRef.current;
+    clearWatchdog();
+    setStalled(false);
+    const attempt = async () => {
+      try {
+        await audio.play();
+        if (token === attemptRef.current) { setPlaying(!audio.paused); setStarted(true); }
+      } catch {
+        if (token === attemptRef.current) setPlaying(false);
+      }
+    };
+    void attempt();
+    watchdogRef.current = window.setTimeout(() => {
+      watchdogRef.current = null;
+      if (token !== attemptRef.current) return;
+      const stalledNow = audio.paused || (audio.currentTime === 0 && audio.readyState < 2);
+      if (!stalledNow) return;
+      void audio.play().catch(() => undefined);
+      watchdogRef.current = window.setTimeout(() => {
+        watchdogRef.current = null;
+        if (token !== attemptRef.current) return;
+        if (audio.paused || (audio.currentTime === 0 && audio.readyState < 2)) {
+          setStalled(true);
+          setPlayIntent(false);
+          setPlaying(false);
+        }
+      }, 1500);
+    }, 1500);
+  }, [clearWatchdog]);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     if (!audioSrc) {
+      clearWatchdog();
+      attemptRef.current++;
       audio.pause();
       audio.removeAttribute("src");
-      audio.load?.();
       setPlaying(false);
+      setActiveWord(-1);
       return;
     }
-    if (audio.getAttribute("src") !== audioSrc) {
-      audio.src = audioSrc;
-      audio.load?.();
-    }
-    audio.currentTime = 0;
+    if (audio.getAttribute("src") !== audioSrc) audio.src = audioSrc;
     setActiveWord(-1);
-    if (playIntent) {
-      audio.play().then(() => { setPlaying(true); setStarted(true); }).catch(() => { setPlaying(false); setPlayIntent(false); });
-    } else {
-      audio.pause();
-      setPlaying(false);
-    }
-  }, [audioSrc, playIntent, current]);
+    if (playIntent) requestPlay();
+    else { clearWatchdog(); attemptRef.current++; audio.pause(); setPlaying(false); }
+  }, [audioSrc, playIntent, current, requestPlay, clearWatchdog]);
 
   const words = segment?.words ?? [];
 
@@ -129,10 +163,12 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   }, [artifact, level, performance]);
 
   const finishScene = useCallback(() => {
+    clearWatchdog();
+    attemptRef.current++;
     setPlaying(false); setPlayIntent(false); setStarted(true);
     setPerformance(true);
     void saveProgress(verifiedCount);
-  }, [saveProgress, verifiedCount]);
+  }, [saveProgress, verifiedCount, clearWatchdog]);
 
   const goTo = useCallback((index: number, autoPlay: boolean) => {
     if (!artifact) return;
@@ -164,39 +200,37 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   }, [artifact, order, current, goTo, finishScene]);
 
   const onEnded = useCallback(() => {
+    clearWatchdog();
+    attemptRef.current++;
     setPlaying(false);
     setActiveWord(-1);
     if (!segment) return;
     if (isReader) {
-      if (helpMode) {
-        setHelpMode(false);
-        setPlayIntent(false);
-        setAwaitingTurn(true);
-        setFeedback("");
-      }
+      if (helpMode) { setHelpMode(false); setPlayIntent(false); setAwaitingTurn(true); setFeedback(""); }
       return;
     }
     if (order.indexOf(current) + 1 >= order.length) { finishScene(); return; }
     advance(true);
-  }, [segment, isReader, helpMode, order, current, advance, finishScene]);
+  }, [segment, isReader, helpMode, order, current, advance, finishScene, clearWatchdog]);
 
   function togglePlay() {
     const audio = audioRef.current;
     if (!segment) return;
     if (isReader && !helpMode) { setAwaitingTurn(true); return; }
     if (!audio || !audioSrc) return;
-    if (playing) { audio.pause(); setPlaying(false); setPlayIntent(false); return; }
+    if (playing) { clearWatchdog(); attemptRef.current++; audio.pause(); setPlaying(false); setPlayIntent(false); return; }
     setStarted(true);
     setPlayIntent(true);
-    audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    requestPlay();
   }
 
   function startPlay() {
     setStarted(true);
+    setStalled(false);
     if (!segment) return;
     if (isReader) { setAwaitingTurn(true); return; }
     setPlayIntent(true);
-    audioRef.current?.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    requestPlay();
   }
 
   function jumpToMyTurn() {
@@ -230,15 +264,10 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           body: audio,
         });
         const data = (await res.json()) as { transcript?: string; message?: string };
-        if (!res.ok) {
-          setFeedback(data.message || "Could not check that line — tap to continue.");
-          setChecking(false);
-          return;
-        }
+        if (!res.ok) { setFeedback(data.message || "Could not check that line — tap to continue."); setChecking(false); return; }
         const outcome = evaluateAttempt(segment.text, data.transcript || "", "app");
         if (outcome.decision === "advance") {
           saveClip(artifact.storyId, segment.id, audio);
-          setRecordingsVersion((v) => v + 1);
           const matched = new Set<number>();
           for (const pair of outcome.comparison.pairs) if (pair.weight >= 0.5) matched.add(pair.heardIndex);
           setAwaitingTurn(false);
@@ -257,8 +286,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         } else {
           setChecking(false);
           setAwaitingTurn(true);
-          const hard = outcome.hardestWord;
-          setFeedback(hard ? `Try “${hard}” once more, or tap to continue.` : COPY.holdHelp);
+          setFeedback(outcome.hardestWord ? `Try “${outcome.hardestWord}” once more, or tap to continue.` : COPY.holdHelp);
         }
       } catch {
         setChecking(false);
@@ -267,10 +295,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       }
       return;
     }
-    if (!hasMicrophone()) {
-      setFeedback("Microphone is not available here — tap to continue.");
-      return;
-    }
+    if (!hasMicrophone()) { setFeedback("Microphone is not available here — tap to continue."); return; }
     try {
       recorderRef.current = await recordUtterance(15000);
       setRecording(true);
@@ -286,7 +311,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     setAwaitingTurn(true);
     setStarted(true);
     setPlayIntent(true);
-    audioRef.current?.play().then(() => setPlaying(true)).catch(() => undefined);
+    requestPlay();
   }
 
   function tapContinue() {
@@ -298,7 +323,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   useEffect(() => {
     if (!artifact) return;
     const pos = order.indexOf(current);
-    if (pos < 0 && order.length) { setCurrent(order[0]); return; }
+    if (pos < 0 && order.length) setCurrent(order[0]);
   }, [order, current, artifact]);
 
   if (error) {
@@ -310,9 +335,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       </div>
     );
   }
-  if (!artifact) {
-    return <div className="center-note" data-testid="stage-loading" role="status">Opening the play…</div>;
-  }
+  if (!artifact) return <div className="center-note" data-testid="stage-loading" role="status">Opening the play…</div>;
   if (performance) {
     return (
       <Performance
@@ -334,10 +357,9 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const figures = figuresForSpeakers(Array.from(new Set(segments.map((s) => s.speaker))), artifact.readerRole);
   const visibleIndex = order.indexOf(current);
   const total = order.length;
-  const elapsed = playing ? 0 : 0;
 
   return (
-    <div className="reader-shell" data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId}>
+    <div className={`reader-shell${awaitingTurn ? " turning" : ""}`} data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId}>
       <header className="topbar">
         <button className="toplink" onClick={() => navigate("/")}>← {COPY.shelf}</button>
         <div className="brand small-brand">{artifact.title} · {Math.max(1, visibleIndex + 1)} / {total}</div>
@@ -345,23 +367,24 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       </header>
       <main className="stage-main">
         <section className="stage" aria-label={`${artifact.title} stage`} data-testid="stage">
-          {!started && !awaitingTurn && (
+          <div className="stage-curtain-top" aria-hidden="true" />
+          {(!started || stalled) && !awaitingTurn && (
             <div className="stage-start">
-              <button className="btn primary" data-testid="start-play" onClick={startPlay}>▶ Tap to start the play</button>
+              <button className="btn primary" data-testid="start-play" onClick={startPlay}>▶ Tap to play</button>
             </div>
           )}
           <div className="puppets" data-testid="puppets">
             {figures.map((f) => (
               <div key={f.speaker} className={`puppet${segment?.speaker === f.speaker ? " speaking" : ""}${f.isReader ? " reader" : ""}`} data-speaker={f.speaker}>
                 {f.isReader && <span className="you-badge">You</span>}
-                <span className="name">{f.label}</span>
                 <PuppetFigure figure={f.figure} lit={segment?.speaker === f.speaker} busy={playing && segment?.speaker === f.speaker} />
+                <span className="name">{f.label}</span>
               </div>
             ))}
           </div>
           <StoryLines
-            segments={segments.filter((_, i) => order.includes(i))}
-            current={visibleIndex}
+            segments={order.map((i) => segments[i])}
+            current={visibleIndex < 0 ? 0 : visibleIndex}
             activeWord={activeWord}
             showMeaning={showMeaning}
             readerRole={artifact.readerRole}
@@ -370,7 +393,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             onMeaningClick={() => setShowMeaning(false)}
             onPick={(visibleIdx) => {
               const target = order[visibleIdx];
-              if (target !== undefined && target !== current) goTo(target, !(segments[target].isReader || segments[target].speaker === artifact.readerRole));
+              if (target !== undefined && target !== current) goTo(target, false);
             }}
           />
           <div className="stage-foot">
@@ -384,8 +407,9 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             ref={audioRef}
             preload="auto"
             data-testid="player-audio"
-            onPlay={() => { setPlaying(true); setStarted(true); }}
+            onPlay={() => { setPlaying(true); setStarted(true); setStalled(false); }}
             onPause={() => setPlaying(false)}
+            onCanPlay={() => { if (playIntent && audioRef.current && audioRef.current.paused) requestPlay(); }}
             onEnded={onEnded}
             onTimeUpdate={(e) => {
               if (!segment) return;
@@ -408,20 +432,26 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             />
           )}
           {feedback && !awaitingTurn && <p className="feedback" role="status" data-testid="feedback">{feedback}</p>}
-          <div className="controls" data-testid="stage-controls" role="region" aria-label="Playback controls">
-            <button className="ctrl" data-testid="prev-line" onClick={prevLine} aria-label="Previous line" disabled={visibleIndex <= 0}>◀</button>
-            <button className="ctrl main" data-testid="play-toggle" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} disabled={isReader && !helpMode}>
-              {playing ? "❚❚ Pause" : "▶ Play"}
-            </button>
-            <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} aria-label="My turn">My turn</button>
-          </div>
-          <p className="stage-time" aria-hidden="true"><span>0:{String(Math.floor(elapsed + (segment ? segment.durationMs / 1000 : 0))).padStart(2, "0")}</span><span className="mid">Tap the line for its meaning</span><span>{READER_LEVELS.indexOf(level) + 1} · {level}</span></p>
+          {!awaitingTurn && (
+            <>
+              <div className="controls" data-testid="stage-controls" role="region" aria-label="Playback controls">
+                <button className="ctrl" data-testid="prev-line" onClick={prevLine} aria-label="Previous line" disabled={visibleIndex <= 0}>◀</button>
+                <button className="ctrl main" data-testid="play-toggle" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} disabled={isReader && !helpMode}>
+                  {playing ? "❚❚ Pause" : "▶ Play"}
+                </button>
+                <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} aria-label="My turn">My turn</button>
+              </div>
+              <p className="stage-time" aria-hidden="true"><span>Line {Math.max(1, visibleIndex + 1)} of {total}</span><span className="mid">Tap the line for its meaning</span><span>{Math.floor((segment?.durationMs ?? 0) / 1000)}s</span></p>
+            </>
+          )}
         </div>
       </main>
-      <footer className="reader-footer">
-        <span>{artifact.credits.author} · {artifact.credits.work}</span>
-        <button className="link-btn inline" onClick={() => navigate("/how-it-works")}>{COPY.howItWorks}</button>
-      </footer>
+      {!awaitingTurn && (
+        <footer className="reader-footer">
+          <span>{artifact.credits.author} · {artifact.credits.work}</span>
+          <button className="link-btn inline" onClick={() => navigate("/how-it-works")}>{COPY.howItWorks}</button>
+        </footer>
+      )}
       {menuOpen && (
         <Menu
           open={menuOpen}
@@ -436,14 +466,8 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         />
       )}
       {showRecall && (
-        <RecallModal
-          storyId={artifact.storyId}
-          langCode={artifact.langCode}
-          onClose={() => setShowRecall(false)}
-          onSaved={() => undefined}
-        />
+        <RecallModal storyId={artifact.storyId} langCode={artifact.langCode} onClose={() => setShowRecall(false)} onSaved={() => undefined} />
       )}
-      {recordingsVersion > 0 && segment?.id !== undefined && loadClip(artifact.storyId, segment.id) !== null && null}
     </div>
   );
 }

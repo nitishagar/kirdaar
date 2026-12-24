@@ -1,4 +1,5 @@
 import { test, expect } from "../e2e/fixtures";
+import { tap } from "../e2e/util";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -14,24 +15,39 @@ async function runAxe(page: import("@playwright/test").Page, name: string) {
   expect(result, `${name} axe violations`).toEqual([]);
 }
 
+const SCREENS: Array<{ name: string; go: (page: import("@playwright/test").Page) => Promise<void> }> = [
+  { name: "landing", go: async (p) => { await p.goto("/"); await p.waitForSelector('[data-testid="app-title"]'); } },
+  { name: "stage", go: async (p) => { await p.goto("/read/fixture"); await p.getByTestId("reader").waitFor(); } },
+  { name: "menu", go: async (p) => { await p.goto("/read/fixture"); await tap(p, "menu-button"); await p.getByTestId("menu").waitFor(); } },
+  { name: "your-turn", go: async (p) => { await p.goto("/read/fixture"); await tap(p, "my-turn"); await p.getByTestId("your-turn").waitFor(); } },
+  { name: "performance", go: async (p) => {
+      await p.goto("/read/fixture");
+      await p.getByTestId("reader").waitFor();
+      for (let i = 0; i < 80; i++) {
+        if (await p.getByTestId("performance").count()) break;
+        if (await p.getByTestId("tap-continue").count()) { await tap(p, "tap-continue"); continue; }
+        await p.evaluate(() => { const a = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null; if (a) a.currentTime = 1.98; });
+        await p.waitForTimeout(70);
+      }
+      await p.getByTestId("performance").waitFor();
+    } },
+  { name: "recall", go: async (p) => { await p.goto("/read/idgah"); await tap(p, "menu-button"); await tap(p, "menu-recall"); await p.getByTestId("recall-question").waitFor(); } },
+  { name: "readon", go: async (p) => { await p.goto("/readon/idgah"); await p.getByTestId("readon-text").waitFor(); } },
+  { name: "upload", go: async (p) => { await p.goto("/upload"); await p.getByTestId("upload-page").waitFor(); } },
+  { name: "credits", go: async (p) => { await p.goto("/credits"); await p.getByTestId("info-credits").waitFor(); } },
+  { name: "privacy", go: async (p) => { await p.goto("/privacy"); await p.getByTestId("info-privacy").waitFor(); } },
+  { name: "how-it-works", go: async (p) => { await p.goto("/how-it-works"); await p.getByTestId("info-how-it-works").waitFor(); } },
+];
+
+test.skip(({ browserName }) => browserName !== "chromium", "axe runs on Chromium; behavior is covered in both engines by e2e");
 for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
   test.describe(`axe at ${viewport.width}`, () => {
     test.use({ viewport });
-    test("landing has 0 violations", async ({ page }) => {
-      await page.goto("/");
-      await page.waitForSelector('[data-testid="app-title"]');
-      await runAxe(page, "landing");
-    });
-    test("stage has 0 violations", async ({ page }) => {
-      await page.goto("/read/fixture");
-      await page.getByTestId("reader").waitFor();
-      await runAxe(page, "stage");
-    });
-    test("menu has 0 violations", async ({ page }) => {
-      await page.goto("/read/fixture");
-      await page.getByTestId("menu-button").click();
-      await page.getByTestId("menu").waitFor();
-      await runAxe(page, "menu");
-    });
+    for (const screen of SCREENS) {
+      test(`${screen.name} has 0 violations`, async ({ page }) => {
+        await screen.go(page);
+        await runAxe(page, screen.name);
+      });
+    }
   });
 }

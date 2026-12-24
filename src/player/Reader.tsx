@@ -13,47 +13,79 @@ export type StoryLinesProps = {
   spokenHeard?: { tokens: string[]; matched: Set<number> } | null;
 };
 
+function lineWords(segment: StorySegment, activeWord: number, isCurrent: boolean): ReactNode {
+  const chars = Array.from(segment.text);
+  if (!segment.words.length) {
+    const wholeActive = isCurrent && activeWord >= 0;
+    return <span className={`word whole${wholeActive ? " active" : ""}`} data-word="0" data-active={wholeActive ? "true" : undefined}>{segment.text}</span>;
+  }
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  for (const word of segment.words) {
+    if (word.charStart > cursor) parts.push(<span key={`gap-${word.i}`}>{chars.slice(cursor, word.charStart).join("")}</span>);
+    const text = chars.slice(word.charStart, word.charEnd).join("");
+    const active = isCurrent && word.i === activeWord;
+    parts.push(
+      <span key={`w-${word.i}`} className={`word${active ? " active" : ""}`} data-word={word.i} data-active={active ? "true" : undefined}>
+        {text}
+      </span>,
+    );
+    cursor = word.charEnd;
+  }
+  if (cursor < chars.length) parts.push(<span key="tail">{chars.slice(cursor).join("")}</span>);
+  return parts;
+}
+
 export function StoryLines(props: StoryLinesProps) {
   const { segments, current, activeWord, showMeaning, readerRole, awaitingTurn, onPick, onMeaningClick, spokenHeard } = props;
+  if (!segments.length) return <div className="lines" role="group" aria-label="Story lines" />;
+  const prev = current > 0 ? segments[current - 1] : null;
+  const cur = segments[current] ?? segments[0];
+  const next = current + 1 < segments.length ? segments[current + 1] : null;
+  const curIsReader = !!(cur.isReader || cur.speaker === readerRole);
+
+  const renderDim = (segment: StorySegment, visibleIndex: number, side: "prev" | "next") => (
+    <div
+      key={`dim-${side}-${visibleIndex}`}
+      className={`line ${side === "prev" ? "past" : "next"} dim`}
+      data-line={visibleIndex}
+      data-speaker={segment.speaker}
+      data-testid={`line-${visibleIndex}`}
+      onClick={() => onPick(visibleIndex)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPick(visibleIndex); }}
+    >
+      <span className="line-text">{segment.text}</span>
+    </div>
+  );
+
   return (
-    <div className="lines" role="group" aria-label="Story lines">
-      {segments.map((segment, index) => {
-        const chars = Array.from(segment.text);
-        const parts: ReactNode[] = [];
-        let cursor = 0;
-        for (const word of segment.words) {
-          if (word.charStart > cursor) parts.push(<span key={`gap-${word.i}`}>{chars.slice(cursor, word.charStart).join("")}</span>);
-          const text = chars.slice(word.charStart, word.charEnd).join("");
-          const active = index === current && word.i === activeWord;
-          parts.push(
-            <span key={`w-${word.i}`} className={`word${active ? " active" : ""}`} data-word={word.i} data-active={active ? "true" : undefined}>
-              {text}
-            </span>,
-          );
-          cursor = word.charEnd;
-        }
-        if (cursor < chars.length) parts.push(<span key="tail">{chars.slice(cursor).join("")}</span>);
-        if (!segment.words.length) parts.push(<span key="whole" className={`word${index === current && activeWord === 0 ? " active" : ""}`} data-word="0" data-active={index === current && activeWord === 0 ? "true" : undefined}>{segment.text}</span>);
-        const isReader = segment.isReader || segment.speaker === readerRole;
-        const isCurrent = index === current;
-        const cls = `line${isCurrent ? " current" : ""}${isReader ? " reader-line" : ""}${index < current ? " past" : ""}`;
-        return (
-          <div key={segment.id} className={cls} data-line={index} data-speaker={segment.speaker} data-testid={`line-${index}`} onClick={() => onPick(index)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPick(index); }}>
-            <span className="speaker-tag">{segment.speaker}{isReader ? " · you" : ""}</span>
-            <span className="line-text">{parts}</span>
-            {isCurrent && showMeaning && segment.meaning && <span className="meaning" data-testid="meaning-panel" onClick={(e) => { e.stopPropagation(); onMeaningClick?.(); }}>{segment.meaning}</span>}
-            {isCurrent && isReader && awaitingTurn && <span className="turn-flag" data-testid="your-turn-flag">Your turn</span>}
-            {isCurrent && spokenHeard && (
-              <span className="heard-card" data-testid="heard-words" aria-live="polite">
-                <span className="heard-label">Heard</span>
-                {spokenHeard.tokens.map((token, i) => (
-                  <span key={i} className={`heard-word${spokenHeard.matched.has(i) ? " matched" : ""}`}>{token}{i < spokenHeard.tokens.length - 1 ? " " : ""}</span>
-                ))}
-              </span>
-            )}
-          </div>
-        );
-      })}
+    <div className="lines stage-lines" role="group" aria-label="Story lines">
+      {prev && renderDim(prev, current - 1, "prev")}
+      <div
+        key={`cur-${current}`}
+        className={`line current${curIsReader ? " reader-line" : ""}`}
+        data-line={current}
+        data-speaker={cur.speaker}
+        data-testid={`line-${current}`}
+      >
+        <span className="speaker-tag">{cur.speaker}{curIsReader ? " · you" : ""}</span>
+        <span className="line-text" onClick={() => onPick(current)}>{lineWords(cur, activeWord, true)}</span>
+        {showMeaning && cur.meaning && (
+          <span className="meaning" data-testid="meaning-panel" onClick={(e) => { e.stopPropagation(); onMeaningClick?.(); }}>{cur.meaning}</span>
+        )}
+        {curIsReader && awaitingTurn && <span className="turn-flag" data-testid="your-turn-flag">Your turn</span>}
+        {spokenHeard && (
+          <span className="heard-card" data-testid="heard-words" aria-live="polite">
+            <span className="heard-label">Heard</span>
+            {spokenHeard.tokens.map((token, i) => (
+              <span key={i} className={`heard-word${spokenHeard.matched.has(i) ? " matched" : ""}`}>{token}{i < spokenHeard.tokens.length - 1 ? " " : ""}</span>
+            ))}
+          </span>
+        )}
+      </div>
+      {next && renderDim(next, current + 1, "next")}
     </div>
   );
 }

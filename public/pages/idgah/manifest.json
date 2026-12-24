@@ -7,7 +7,7 @@
   "language": "Hindi",
   "langCode": "hi-IN",
   "tone": "gold",
-  "blurb": "Idgah — a scene from प्रेमचंद (Premchand).",
+  "blurb": "A boy with three paise chooses a pair of tongs over toys.",
   "readerRole": "हामिद",
   "mode": "play",
   "provider": "sarvam",
@@ -35,7 +35,7 @@
       "text": "दुकानदार ने उसकी ओर देखा और कोई आदमी साथ न देखकर कहा—",
       "audio": "/pages/idgah/audio/line-00.wav",
       "durationMs": 4080,
-      "meaning": "The shopkeeper looked at him and, not seeing any man with him, said—",
+      "meaning": "The shopkeeper looked at him, saw no grown-up with him, and said—",
       "charStart": 0,
       "charEnd": 53,
       "isReader": false,
@@ -292,7 +292,7 @@
       "text": "वह तुम्हारे काम का नहीं है जी!",
       "audio": "/pages/idgah/audio/line-01.wav",
       "durationMs": 1360,
-      "meaning": "That's not what you're looking for!",
+      "meaning": "“That’s no use to you, little one!”",
       "charStart": 54,
       "charEnd": 84,
       "isReader": false,
@@ -461,7 +461,7 @@
       "text": "'बिकाऊ है कि नहीं?",
       "audio": "/pages/idgah/audio/line-02.wav",
       "durationMs": 1840,
-      "meaning": "'Is it for sale?",
+      "meaning": "“Is it for sale or not?”",
       "charStart": 85,
       "charEnd": 103,
       "isReader": true,
@@ -564,7 +564,7 @@
       "text": "'बिकाऊ क्यों नहीं है।",
       "audio": "/pages/idgah/audio/line-03.wav",
       "durationMs": 1040,
-      "meaning": "'Why is it not for sale?",
+      "meaning": "“Why would it not be for sale?”",
       "charStart": 104,
       "charEnd": 125,
       "isReader": false,
@@ -667,12 +667,124 @@
       "text": "और यहाँ क्यों लाद लाये हैं?’",
       "audio": "/pages/idgah/audio/line-04.wav",
       "durationMs": 1600,
-      "meaning": "And why are they bringing him here?’",
+      "meaning": "“And why have you lugged it here?”",
       "charStart": 126,
       "charEnd": 154,
       "isReader": false,
-      "words": [],
-      "timings": null
+      "words": [
+        {
+          "i": 0,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "और",
+          "startMs": 11,
+          "endMs": 280,
+          "charStart": 0,
+          "charEnd": 2,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "यहाँ",
+          "startMs": 280,
+          "endMs": 677,
+          "charStart": 3,
+          "charEnd": 7,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "क्यों",
+          "startMs": 682,
+          "endMs": 919,
+          "charStart": 8,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "लाद",
+          "startMs": 919,
+          "endMs": 1127,
+          "charStart": 14,
+          "charEnd": 17,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "हैं",
+          "startMs": 1370,
+          "endMs": 1600,
+          "charStart": 23,
+          "charEnd": 26,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "और",
+          "startMs": 11,
+          "endMs": 280,
+          "charStart": 0,
+          "charEnd": 2,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "यहाँ",
+          "startMs": 280,
+          "endMs": 677,
+          "charStart": 3,
+          "charEnd": 7,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "क्यों",
+          "startMs": 682,
+          "endMs": 919,
+          "charStart": 8,
+          "charEnd": 13,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "लाद",
+          "startMs": 919,
+          "endMs": 1127,
+          "charStart": 14,
+          "charEnd": 17,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 4,
+          "speaker": "दुकानदार",
+          "text": "हैं",
+          "startMs": 1370,
+          "endMs": 1600,
+          "charStart": 23,
+          "charEnd": 26,
+          "anchor": "saaras"
+        }
+      ]
     },
     {
       "id": 5,
@@ -680,7 +792,7 @@
       "text": "'तो बताते क्यों नहीं, के पैसे का है?\"",
       "audio": "/pages/idgah/audio/line-05.wav",
       "durationMs": 2320,
-      "meaning": "'So why don't you tell me, it's about money?\"",
+      "meaning": "“Then why don’t you tell me what it costs?”",
       "charStart": 155,
       "charEnd": 192,
       "isReader": true,
@@ -849,7 +961,7 @@
       "text": "'छः पैसे लगेंगे।'",
       "audio": "/pages/idgah/audio/line-06.wav",
       "durationMs": 960,
-      "meaning": "'It will cost six rupees.'",
+      "meaning": "“It will cost six paise.”",
       "charStart": 193,
       "charEnd": 210,
       "isReader": false,
@@ -908,7 +1020,7 @@
       "text": "हामिद का दिल बैठ गया। ​",
       "audio": "/pages/idgah/audio/line-07.wav",
       "durationMs": 1440,
-      "meaning": "Hamid's heart sank",
+      "meaning": "Hamid’s heart sank.",
       "charStart": 211,
       "charEnd": 234,
       "isReader": false,
@@ -1033,7 +1145,7 @@
       "text": "'ठीक ठीक बताओ!'",
       "audio": "/pages/idgah/audio/line-08.wav",
       "durationMs": 1360,
-      "meaning": "'Please tell me correctly!'",
+      "meaning": "“Tell me the exact price!”",
       "charStart": 235,
       "charEnd": 250,
       "isReader": true,
@@ -1114,7 +1226,7 @@
       "text": "'ठीक-ठीक पाँच पैसे लगेंगे, लेना हो लो, नहीं चलते बनो।'",
       "audio": "/pages/idgah/audio/line-09.wav",
       "durationMs": 3440,
-      "meaning": "'Exactly five paise will be needed, take it if you want, otherwise don't.'",
+      "meaning": "“Exactly five paise, take it or go away.”",
       "charStart": 251,
       "charEnd": 305,
       "isReader": false,
@@ -1349,7 +1461,7 @@
       "text": "हामिद ने कलेजा मजबूत करके कहा-",
       "audio": "/pages/idgah/audio/line-10.wav",
       "durationMs": 2320,
-      "meaning": "Hamid, strengthening his heart, said-",
+      "meaning": "Hamid plucked up courage and said—",
       "charStart": 306,
       "charEnd": 336,
       "isReader": false,
@@ -1496,7 +1608,7 @@
       "text": "तीन पैसे लोगे?",
       "audio": "/pages/idgah/audio/line-11.wav",
       "durationMs": 1200,
-      "meaning": "Will you take three paise?",
+      "meaning": "“Will you take three paise?”",
       "charStart": 337,
       "charEnd": 351,
       "isReader": true,
@@ -1555,7 +1667,7 @@
       "text": "यह कहता हुआ वह आगे बढ़ गया कि दूकानदार की घुड़कियाँ न सुने।",
       "audio": "/pages/idgah/audio/line-12.wav",
       "durationMs": 4720,
-      "meaning": "Saying this, he moved forward, so that he would not hear the shopkeeper's grumbling.",
+      "meaning": "Saying this he walked on so that he would not hear the shopkeeper’s scolding.",
       "charStart": 352,
       "charEnd": 411,
       "isReader": false,
@@ -1587,7 +1699,7 @@
           "segment": 12,
           "speaker": "narrator",
           "text": "हुआ",
-          "startMs": 652,
+          "startMs": 653,
           "endMs": 960,
           "charStart": 8,
           "charEnd": 11,
@@ -1652,6 +1764,17 @@
           "i": 8,
           "segment": 12,
           "speaker": "narrator",
+          "text": "दूकानदार",
+          "startMs": 2719,
+          "endMs": 3390,
+          "charStart": 30,
+          "charEnd": 38,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 12,
+          "speaker": "narrator",
           "text": "की",
           "startMs": 3411,
           "endMs": 3519,
@@ -1660,7 +1783,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 9,
+          "i": 10,
           "segment": 12,
           "speaker": "narrator",
           "text": "घुड़कियाँ",
@@ -1671,7 +1794,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 10,
+          "i": 11,
           "segment": 12,
           "speaker": "narrator",
           "text": "न",
@@ -1682,7 +1805,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 11,
+          "i": 12,
           "segment": 12,
           "speaker": "narrator",
           "text": "सुने",
@@ -1721,7 +1844,7 @@
           "segment": 12,
           "speaker": "narrator",
           "text": "हुआ",
-          "startMs": 652,
+          "startMs": 653,
           "endMs": 960,
           "charStart": 8,
           "charEnd": 11,
@@ -1786,6 +1909,17 @@
           "i": 8,
           "segment": 12,
           "speaker": "narrator",
+          "text": "दूकानदार",
+          "startMs": 2719,
+          "endMs": 3390,
+          "charStart": 30,
+          "charEnd": 38,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 12,
+          "speaker": "narrator",
           "text": "की",
           "startMs": 3411,
           "endMs": 3519,
@@ -1794,7 +1928,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 9,
+          "i": 10,
           "segment": 12,
           "speaker": "narrator",
           "text": "घुड़कियाँ",
@@ -1805,7 +1939,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 10,
+          "i": 11,
           "segment": 12,
           "speaker": "narrator",
           "text": "न",
@@ -1816,7 +1950,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 11,
+          "i": 12,
           "segment": 12,
           "speaker": "narrator",
           "text": "सुने",
@@ -1834,12 +1968,146 @@
       "text": "लेकिन दूकानदार ने घुड़कियाँ नहीं दीं।",
       "audio": "/pages/idgah/audio/line-13.wav",
       "durationMs": 2160,
-      "meaning": "But the shopkeeper did not give the pegs.",
+      "meaning": "But the shopkeeper did not scold him.",
       "charStart": 412,
       "charEnd": 449,
       "isReader": false,
-      "words": [],
-      "timings": null
+      "words": [
+        {
+          "i": 0,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "लेकिन",
+          "startMs": 62,
+          "endMs": 330,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "दूकानदार",
+          "startMs": 333,
+          "endMs": 910,
+          "charStart": 6,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "ने",
+          "startMs": 911,
+          "endMs": 1075,
+          "charStart": 15,
+          "charEnd": 17,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "घुड़कियाँ",
+          "startMs": 1075,
+          "endMs": 1608,
+          "charStart": 18,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "नहीं",
+          "startMs": 1608,
+          "endMs": 1810,
+          "charStart": 28,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "दीं",
+          "startMs": 1817,
+          "endMs": 2160,
+          "charStart": 33,
+          "charEnd": 36,
+          "anchor": "saaras"
+        }
+      ],
+      "timings": [
+        {
+          "i": 0,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "लेकिन",
+          "startMs": 62,
+          "endMs": 330,
+          "charStart": 0,
+          "charEnd": 5,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "दूकानदार",
+          "startMs": 333,
+          "endMs": 910,
+          "charStart": 6,
+          "charEnd": 14,
+          "anchor": "saaras"
+        },
+        {
+          "i": 2,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "ने",
+          "startMs": 911,
+          "endMs": 1075,
+          "charStart": 15,
+          "charEnd": 17,
+          "anchor": "saaras"
+        },
+        {
+          "i": 3,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "घुड़कियाँ",
+          "startMs": 1075,
+          "endMs": 1608,
+          "charStart": 18,
+          "charEnd": 27,
+          "anchor": "saaras"
+        },
+        {
+          "i": 4,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "नहीं",
+          "startMs": 1608,
+          "endMs": 1810,
+          "charStart": 28,
+          "charEnd": 32,
+          "anchor": "saaras"
+        },
+        {
+          "i": 5,
+          "segment": 13,
+          "speaker": "narrator",
+          "text": "दीं",
+          "startMs": 1817,
+          "endMs": 2160,
+          "charStart": 33,
+          "charEnd": 36,
+          "anchor": "saaras"
+        }
+      ]
     },
     {
       "id": 14,
@@ -1847,7 +2115,7 @@
       "text": "बुलाकर चिमटा दे दिया।",
       "audio": "/pages/idgah/audio/line-14.wav",
       "durationMs": 1520,
-      "meaning": "Called and gave the tongs.",
+      "meaning": "He called him back and gave him the tongs.",
       "charStart": 450,
       "charEnd": 471,
       "isReader": false,
@@ -1890,7 +2158,7 @@
           "segment": 14,
           "speaker": "narrator",
           "text": "दिया",
-          "startMs": 1157,
+          "startMs": 1156,
           "endMs": 1520,
           "charStart": 16,
           "charEnd": 20,
@@ -1936,7 +2204,7 @@
           "segment": 14,
           "speaker": "narrator",
           "text": "दिया",
-          "startMs": 1157,
+          "startMs": 1156,
           "endMs": 1520,
           "charStart": 16,
           "charEnd": 20,
@@ -1950,7 +2218,7 @@
       "text": "हामिद ने उसे इस तरह कन्धे पर रखा, मानों बन्दूक है और शान से अकड़ता हुआ संगियों के पास आया।",
       "audio": "/pages/idgah/audio/line-15.wav",
       "durationMs": 7440,
-      "meaning": "Hamid placed it on his shoulder like this, as if it were a gun, and proudly came to his companions.",
+      "meaning": "Hamid slung them on his shoulder as though it were a gun, and swaggered over to his comrades.",
       "charStart": 472,
       "charEnd": 562,
       "isReader": false,
@@ -2036,6 +2304,28 @@
           "i": 7,
           "segment": 15,
           "speaker": "narrator",
+          "text": "मानों",
+          "startMs": 2959,
+          "endMs": 3377,
+          "charStart": 34,
+          "charEnd": 39,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "बन्दूक",
+          "startMs": 3377,
+          "endMs": 3910,
+          "charStart": 40,
+          "charEnd": 46,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 15,
+          "speaker": "narrator",
           "text": "है",
           "startMs": 3912,
           "endMs": 4203,
@@ -2044,7 +2334,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 8,
+          "i": 10,
           "segment": 15,
           "speaker": "narrator",
           "text": "और",
@@ -2055,7 +2345,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 9,
+          "i": 11,
           "segment": 15,
           "speaker": "narrator",
           "text": "शान",
@@ -2066,7 +2356,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 10,
+          "i": 12,
           "segment": 15,
           "speaker": "narrator",
           "text": "से",
@@ -2077,7 +2367,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 11,
+          "i": 13,
           "segment": 15,
           "speaker": "narrator",
           "text": "अकड़ता",
@@ -2088,7 +2378,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 12,
+          "i": 14,
           "segment": 15,
           "speaker": "narrator",
           "text": "हुआ",
@@ -2099,7 +2389,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 13,
+          "i": 15,
           "segment": 15,
           "speaker": "narrator",
           "text": "संगियों",
@@ -2110,7 +2400,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 14,
+          "i": 16,
           "segment": 15,
           "speaker": "narrator",
           "text": "के",
@@ -2121,7 +2411,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 15,
+          "i": 17,
           "segment": 15,
           "speaker": "narrator",
           "text": "पास",
@@ -2132,7 +2422,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 16,
+          "i": 18,
           "segment": 15,
           "speaker": "narrator",
           "text": "आया",
@@ -2225,6 +2515,28 @@
           "i": 7,
           "segment": 15,
           "speaker": "narrator",
+          "text": "मानों",
+          "startMs": 2959,
+          "endMs": 3377,
+          "charStart": 34,
+          "charEnd": 39,
+          "anchor": "saaras"
+        },
+        {
+          "i": 8,
+          "segment": 15,
+          "speaker": "narrator",
+          "text": "बन्दूक",
+          "startMs": 3377,
+          "endMs": 3910,
+          "charStart": 40,
+          "charEnd": 46,
+          "anchor": "saaras"
+        },
+        {
+          "i": 9,
+          "segment": 15,
+          "speaker": "narrator",
           "text": "है",
           "startMs": 3912,
           "endMs": 4203,
@@ -2233,7 +2545,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 8,
+          "i": 10,
           "segment": 15,
           "speaker": "narrator",
           "text": "और",
@@ -2244,7 +2556,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 9,
+          "i": 11,
           "segment": 15,
           "speaker": "narrator",
           "text": "शान",
@@ -2255,7 +2567,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 10,
+          "i": 12,
           "segment": 15,
           "speaker": "narrator",
           "text": "से",
@@ -2266,7 +2578,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 11,
+          "i": 13,
           "segment": 15,
           "speaker": "narrator",
           "text": "अकड़ता",
@@ -2277,7 +2589,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 12,
+          "i": 14,
           "segment": 15,
           "speaker": "narrator",
           "text": "हुआ",
@@ -2288,7 +2600,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 13,
+          "i": 15,
           "segment": 15,
           "speaker": "narrator",
           "text": "संगियों",
@@ -2299,7 +2611,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 14,
+          "i": 16,
           "segment": 15,
           "speaker": "narrator",
           "text": "के",
@@ -2310,7 +2622,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 15,
+          "i": 17,
           "segment": 15,
           "speaker": "narrator",
           "text": "पास",
@@ -2321,7 +2633,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 16,
+          "i": 18,
           "segment": 15,
           "speaker": "narrator",
           "text": "आया",
@@ -2339,13 +2651,24 @@
       "text": "जरा सुनें, सब-के-सब क्या क्या आलोचनाएँ करते हैं।",
       "audio": "/pages/idgah/audio/line-16.wav",
       "durationMs": 3440,
-      "meaning": "Let's hear the panache of it all.",
+      "meaning": "Just listen to all the things they are saying about it!",
       "charStart": 563,
       "charEnd": 611,
       "isReader": false,
       "words": [
         {
           "i": 0,
+          "segment": 16,
+          "speaker": "narrator",
+          "text": "जरा",
+          "startMs": 15,
+          "endMs": 320,
+          "charStart": 0,
+          "charEnd": 3,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
           "segment": 16,
           "speaker": "narrator",
           "text": "सुनें",
@@ -2356,7 +2679,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 1,
+          "i": 2,
           "segment": 16,
           "speaker": "narrator",
           "text": "सब",
@@ -2367,7 +2690,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 2,
+          "i": 3,
           "segment": 16,
           "speaker": "narrator",
           "text": "के",
@@ -2378,7 +2701,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 16,
           "speaker": "narrator",
           "text": "सब",
@@ -2389,7 +2712,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 16,
           "speaker": "narrator",
           "text": "आलोचनाएँ",
@@ -2400,7 +2723,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 16,
           "speaker": "narrator",
           "text": "करते",
@@ -2411,7 +2734,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 6,
+          "i": 7,
           "segment": 16,
           "speaker": "narrator",
           "text": "हैं",
@@ -2427,6 +2750,17 @@
           "i": 0,
           "segment": 16,
           "speaker": "narrator",
+          "text": "जरा",
+          "startMs": 15,
+          "endMs": 320,
+          "charStart": 0,
+          "charEnd": 3,
+          "anchor": "saaras"
+        },
+        {
+          "i": 1,
+          "segment": 16,
+          "speaker": "narrator",
           "text": "सुनें",
           "startMs": 320,
           "endMs": 793,
@@ -2435,7 +2769,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 1,
+          "i": 2,
           "segment": 16,
           "speaker": "narrator",
           "text": "सब",
@@ -2446,7 +2780,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 2,
+          "i": 3,
           "segment": 16,
           "speaker": "narrator",
           "text": "के",
@@ -2457,7 +2791,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 3,
+          "i": 4,
           "segment": 16,
           "speaker": "narrator",
           "text": "सब",
@@ -2468,7 +2802,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 4,
+          "i": 5,
           "segment": 16,
           "speaker": "narrator",
           "text": "आलोचनाएँ",
@@ -2479,7 +2813,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 5,
+          "i": 6,
           "segment": 16,
           "speaker": "narrator",
           "text": "करते",
@@ -2490,7 +2824,7 @@
           "anchor": "saaras"
         },
         {
-          "i": 6,
+          "i": 7,
           "segment": 16,
           "speaker": "narrator",
           "text": "हैं",
@@ -2508,7 +2842,7 @@
       "text": "मोहसिन ने हँसकर कहा—",
       "audio": "/pages/idgah/audio/line-17.wav",
       "durationMs": 1440,
-      "meaning": "Mohsin said with a laugh—",
+      "meaning": "Mohsin laughed and said—",
       "charStart": 612,
       "charEnd": 632,
       "isReader": false,
@@ -2611,7 +2945,7 @@
       "text": "यह चिमटा क्यों लाया पगले! इसे क्या करेगा?",
       "audio": "/pages/idgah/audio/line-18.wav",
       "durationMs": 4480,
-      "meaning": "Why did you bring that pair of tongs, you fool! What will it do?",
+      "meaning": "“Why did you bring these tongs, you fool! What will you do with them?”",
       "charStart": 633,
       "charEnd": 674,
       "isReader": false,
