@@ -63,6 +63,19 @@ test.describe("the reader's turn", () => {
     expect(nextLine).toBe(readerIndex + 1);
   });
 
+  test("a narration page plays as cast audio and is not every line's turn", async ({ page }) => {
+    await page.route("**/fixture/idgah/manifest.json", async (route) => {
+      const response = await route.fetch();
+      const m = await response.json() as { readerRole: string; mode: string; segments: Array<{ speaker: string; isReader?: boolean }> };
+      m.mode = "narration"; m.readerRole = "narrator";
+      for (const s of m.segments) s.isReader = false;
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(m) });
+    });
+    await page.goto("/read/fixture");
+    await expect(page.getByTestId("reader")).toBeVisible();
+    await expect(page.getByTestId("your-turn")).toHaveCount(0);
+  });
+
   test("a bad read holds with help and keeps the reader on the same line", async ({ page }) => {
     await installFakeMic(page);
     await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "zzzz qqqq" }) }));

@@ -24,6 +24,10 @@ async function loadArtifact(storyId: string): Promise<PageArtifact> {
   return (await res.json()) as PageArtifact;
 }
 
+function isReaderLine(artifact: PageArtifact, segment: { isReader?: boolean; speaker: string } | undefined): boolean {
+  return artifact.mode === "play" && Boolean(segment && (segment.isReader || segment.speaker === artifact.readerRole));
+}
+
 function defaultMeaningVisible(langCode: string): boolean {
   const prefix = langCode.split("-")[0]?.toLowerCase() ?? "";
   if (typeof navigator === "undefined" || !navigator.languages?.length) return true;
@@ -69,7 +73,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setHelpMode(false); setHeard(null); setFeedback(""); setVerifiedCount(0);
       setPerformance(false); setRecording(false); setChecking(false);
       const first = a.segments[0];
-      if (first && (first.isReader || first.speaker === a.readerRole)) {
+      if (first && isReaderLine(a, first)) {
         setAwaitingTurn(true); setPlayIntent(false);
       } else {
         setPlayIntent(true);
@@ -98,7 +102,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   }, [artifact, segments, level]);
 
   const segment: StorySegment | undefined = segments[current];
-  const isReader = !!(segment && (segment.isReader || segment.speaker === artifact?.readerRole));
+  const isReader = !!(artifact && segment && isReaderLine(artifact, segment));
   const audioSrc = segment && (!isReader || helpMode) ? segment.audio : undefined;
 
   const requestPlay = useCallback(() => {
@@ -179,7 +183,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     setActiveWord(-1);
     setHelpMode(false);
     setHeard(null);
-    const readerLine = !!(seg.isReader || seg.speaker === artifact.readerRole);
+    const readerLine = isReaderLine(artifact, seg);
     if (readerLine) {
       setAwaitingTurn(true);
       setPlayIntent(false);
@@ -240,7 +244,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     for (let k = 1; k <= order.length; k++) {
       const candidate = order[(pos + k) % order.length];
       const seg = artifact.segments[candidate];
-      if (seg && (seg.isReader || seg.speaker === artifact.readerRole)) { goTo(candidate, false); return; }
+      if (seg && isReaderLine(artifact, seg)) { goTo(candidate, false); return; }
     }
   }
 
@@ -360,12 +364,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         artifact={artifact}
         recordings={new Map(artifact.segments.flatMap((s) => { const clip = loadClip(artifact.storyId, s.id); return clip ? [[s.id, clip] as [number, Blob]] : []; }))}
         linesReadAloud={verifiedCount}
-        onRestart={() => {
-          setPerformance(false);
-          const first = order[0] ?? 0;
-          const firstSeg = artifact.segments[first];
-          goTo(first, !(firstSeg?.isReader || firstSeg?.speaker === artifact.readerRole));
-        }}
+        onRestart={() => { setPerformance(false); const first = order[0] ?? 0; goTo(first, !isReaderLine(artifact, artifact.segments[first])); }}
         onReadOn={() => navigate(`/readon/${artifact.storyId}`)}
         onShelf={() => navigate("/")}
       />
@@ -409,6 +408,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           </div>
           <StoryLines
             segments={order.map((i) => segments[i])}
+            mode={artifact.mode}
             current={visibleIndex < 0 ? 0 : visibleIndex}
             activeWord={activeWord}
             showMeaning={showMeaning}

@@ -207,7 +207,8 @@ export async function handleRequest(
       if (!(await reservePaidCallForIp(env, saltedIp, now()))) {
         return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
       }
-      const estimate = upperBoundPaise("stt", { seconds: Math.max(0.5, estimated / 1000) });
+      const estimate = upperBoundPaise("stt", { seconds: 30 });
+      const actualEstimate = Math.max(1, Math.ceil((Math.max(0.5, estimated / 1000) / 60) * 49));
       const lease = await reserveBudget(env, { op: "stt", estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
       if (lease.replay && lease.cached) return finish(attachCookie(respondJson(lease.cached), profile));
       await markProviderCalled(env, lease, now());
@@ -218,7 +219,7 @@ export async function handleRequest(
         await commitQuota(env, hold);
         hold = null;
         const payload = { transcript: result.transcript ?? "" };
-        await settleReservation(env, lease, estimate, payload, now());
+        await settleReservation(env, lease, actualEstimate, payload, now());
         const used = await quotaUsed(env, profile.profileId, "readaloud", now());
         return finish(attachCookie(respondJson({ ...payload, quota: used }), profile));
       } catch (err) {

@@ -115,6 +115,16 @@ test.describe("layout and targets", () => {
     }
   });
 
+  test("menus trap focus and close with Escape", async ({ page }) => {
+    await page.goto("/read/fixture");
+    await tap(page, "menu-button");
+    await expect(page.getByTestId("menu")).toBeVisible();
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-testid="menu"]')))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("menu")).toHaveCount(0);
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("menu-button");
+  });
+
   test("Fraunces and script fonts load", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);

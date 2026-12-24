@@ -210,6 +210,32 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
     expect(client.calls.length).toBe(calls);
   });
 
+  it("accepts the real 105B shape (labels for every span, narration included) and ASCII single quotes", async () => {
+    class AllSpansClient extends FakeSarvamClient {
+      override async chat(input: { messages: { role: string; content: string }[]; maxTokens?: number; responseFormat?: "json" }): Promise<string> {
+        this.calls.push({ api: "chat", args: {} });
+        const last = input.messages[input.messages.length - 1]?.content || "";
+        const parsed = JSON.parse(last) as { spans: { id: number; kind: string }[] };
+        return JSON.stringify({ labels: parsed.spans.map((sp, n) => ({ id: sp.id, speaker: sp.kind === "quote" ? (n % 2 ? "second" : "reader") : "narrator", emotion: "calm" })) });
+      }
+    }
+    const cookie = await cookieFor();
+    const client = new AllSpansClient();
+    client.pageText = "दुकानदार ने कहा—'यह कितना है?' हामिद ने कहा—'तीन पैसे।'";
+    const { jobId } = await completedJob(client, cookie);
+    const res = await call("/api/page/cast", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ jobId }) }, client);
+    const cast = (await res.json()) as { mode: string; readerRole: string; segments: Array<{ speaker: string; kind: string }> };
+    expect(cast.mode).toBe("play");
+    expect(cast.readerRole).not.toBe("narrator");
+    expect(cast.segments.filter((s) => s.kind === "narration").every((s) => s.speaker === "narrator")).toBe(true);
+    expect(client.calls.filter((c) => c.api === "chat").length).toBe(1);
+  });
+
+  it("cleanVisionText strips markdown heading markers", async () => {
+    const { cleanVisionText } = await import("../../src/server/page");
+    expect(cleanVisionText("## பொன்னியின் செல்வன்\n\n# बाजार\nपहली पंक्ति।")).toBe("பொன்னியின் செல்வன் बाजार पहली पंक्ति।");
+  });
+
   it("invalid labels retry once as a separate reservation; two invalid responses fall back to honest narration", async () => {
     class FlakyCast extends FakeSarvamClient {
       attempts = 0;

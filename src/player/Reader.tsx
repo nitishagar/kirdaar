@@ -3,6 +3,7 @@ import type { StorySegment } from "../shared/contracts";
 
 export type StoryLinesProps = {
   segments: StorySegment[];
+  mode?: "play" | "narration";
   current: number;
   activeWord: number;
   showMeaning: boolean;
@@ -37,12 +38,12 @@ function lineWords(segment: StorySegment, activeWord: number, isCurrent: boolean
 }
 
 export function StoryLines(props: StoryLinesProps) {
-  const { segments, current, activeWord, showMeaning, readerRole, awaitingTurn, onPick, onMeaningClick, spokenHeard } = props;
+  const { segments, current, activeWord, showMeaning, readerRole, awaitingTurn, onPick, onMeaningClick, spokenHeard, mode = "play" } = props;
   if (!segments.length) return <div className="lines" role="group" aria-label="Story lines" />;
   const prev = current > 0 ? segments[current - 1] : null;
   const cur = segments[current] ?? segments[0];
   const next = current + 1 < segments.length ? segments[current + 1] : null;
-  const curIsReader = !!(cur.isReader || cur.speaker === readerRole);
+  const curIsReader = mode === "play" && !!(cur.isReader || cur.speaker === readerRole);
   const curLen = Array.from(cur.text).length;
   const sizeClass = curLen > 120 ? " very-long" : curLen > 70 ? " long" : "";
   const dimsClickable = curLen <= 70;

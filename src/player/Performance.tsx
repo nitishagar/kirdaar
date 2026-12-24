@@ -24,7 +24,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
   const urlsRef = useRef<Map<number, string>>(new Map());
   const total = artifact.segments.length;
   const segment = artifact.segments[index];
-  const isReader = !!(segment && (segment.isReader || segment.speaker === artifact.readerRole));
+  const isReader = !!(segment && artifact.mode === "play" && (segment.isReader || segment.speaker === artifact.readerRole));
   const clip = isReader && segment ? recordings.get(segment.id) : undefined;
   const figures = useMemo(
     () => figuresForSpeakers(Array.from(new Set(artifact.segments.map((s) => s.speaker))), artifact.readerRole),
@@ -33,7 +33,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
 
   const srcFor = useCallback((segIndex: number): string => {
     const seg = artifact.segments[segIndex];
-    const rec = seg && (seg.isReader || seg.speaker === artifact.readerRole) ? recordings.get(seg.id) : undefined;
+    const rec = seg && artifact.mode === "play" && (seg.isReader || seg.speaker === artifact.readerRole) ? recordings.get(seg.id) : undefined;
     if (rec) {
       let url = urlsRef.current.get(seg.id);
       if (!url) {

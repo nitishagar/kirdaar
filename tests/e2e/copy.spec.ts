@@ -43,6 +43,9 @@ test.describe("copy discipline", () => {
     await tap(page, "menu-button");
     await tap(page, "menu-recall");
     await expect(page.getByTestId("recall-question")).toBeVisible();
+    await expect(page.getByTestId("recall-privacy-sentence")).toHaveText(
+      "When you read aloud, that line is sent to Sarvam to check the words. We don't keep it. The recording for your performance stays in this tab.",
+    );
     const recallText = await bodyText(page);
     for (const banned of BANNED) {
       const re = /^credit$/i.test(banned) ? /\bcredit\b/i : new RegExp(escapeRe(banned), "i");

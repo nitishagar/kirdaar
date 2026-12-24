@@ -54,7 +54,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
                 <li>An anonymous first-party cookie with a random profile id, so reading progress and recall dates survive a reload.</li>
                 <li>Reading progress: story id, level, lines read aloud, words read, pages read and completion.</li>
                 <li>Recall schedule: question id, due date, interval and ease.</li>
-                <li>For a photographed page: its text, meanings, timings and synthesized audio are cached in Cloudflare KV and D1 for up to 7 days and then purged. The raw photo is never stored after the request completes.</li>
+                <li>For a photographed page: its text, meanings, timings and synthesized audio are cached in Cloudflare KV and D1 for up to 7 days and then purged. The raw photo is never stored after the request completes. A copy of the page text, meanings and audio URLs for that page stays in this tab&rsquo;s session memory until the tab closes.</li>
               </ul>
             </section>
             <section className="credit-block">

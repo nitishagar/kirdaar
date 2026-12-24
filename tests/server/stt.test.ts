@@ -28,7 +28,7 @@ function wavOfMs(ms: number): Uint8Array {
   return bytes;
 }
 function webmWithDuration(ms: number): Uint8Array {
-  const bytes = new Uint8Array(80);
+  const bytes = new Uint8Array(320);
   bytes[0] = 0x1a; bytes[1] = 0x45;
   // EBML Duration element id 0x4489, size 8, float64 milliseconds
   bytes[20] = 0x44; bytes[21] = 0x89; bytes[22] = 0x88;
@@ -129,12 +129,12 @@ describe("POST /api/stt validation and product rules", () => {
     const e = makeEnv();
     const client = new FakeSarvamClient();
     const res = await handleRequest(new Request("https://kirdaar.applair.in/api/stt?language=hi-IN&duration_ms=31000", {
-      method: "POST", headers: { "content-type": "audio/webm", "cf-connecting-ip": "198.51.100.9" }, body: new Uint8Array(100) as unknown as BodyInit,
+      method: "POST", headers: { "content-type": "audio/webm", "cf-connecting-ip": "198.51.100.9" }, body: new Uint8Array(320) as unknown as BodyInit,
     }), e, undefined, { sarvam: client });
     expect(res.status).toBe(400);
     for (let i = 0; i < 10; i++) {
       const bad = await handleRequest(new Request("https://kirdaar.applair.in/api/stt?language=en-IN", {
-        method: "POST", headers: { "content-type": "audio/webm", "cf-connecting-ip": "198.51.100.9" }, body: new Uint8Array(100) as unknown as BodyInit,
+        method: "POST", headers: { "content-type": "audio/webm", "cf-connecting-ip": "198.51.100.9" }, body: new Uint8Array(320) as unknown as BodyInit,
       }), e, undefined, { sarvam: client });
       expect(bad.status).toBe(400);
     }
@@ -156,6 +156,19 @@ describe("POST /api/stt validation and product rules", () => {
       const gate = await handleRequest(new Request("https://kirdaar.applair.in/api/health"), env2);
       expect(gate.status, value).toBe(401);
     }
+  });
+
+  it("reserves the 30 s upper bound (25 paise) and commits actual duration cost; no transcript idempotency copy", async () => {
+    const e = makeEnv();
+    const cookie = await cookieFor(e);
+    const client = new FakeSarvamClient();
+    const res = await postStt(cookie, wavOfMs(30000), "hi-IN", "audio/wav", client, e, "10.9.9.9");
+    expect(res.status).toBe(200);
+    const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?")
+      .bind((await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id, "2026-12-25").first<{ spent_paise: number }>();
+    expect(spent?.spent_paise).toBe(25);
+    const kvKeys = Array.from((e.kv as unknown as { data: Map<string, string> }).data.keys());
+    expect(kvKeys.filter((k) => k.startsWith("idempotency:"))).toEqual([]);
   });
 
   it("accepts every allowlisted story language (hi-IN, bn-IN, ta-IN)", async () => {

@@ -15,7 +15,7 @@ export type CastResult = {
   labels: CastLabel[];
 };
 
-const QUOTE_PAIRS: Record<string, string> = { "“": "”", '"': '"', "‘": "’" };
+const QUOTE_PAIRS: Record<string, string> = { "“": "”", '"': '"', "‘": "’", "'": "'" };
 
 /** Split exact source into narration and quote spans with code-point offsets. */
 export function splitQuoteSpans(text: string): CastSpan[] {
@@ -116,20 +116,21 @@ export function buildCastSpans(text: string, maxSegments = 20, maxChars = 450): 
   return spans.map((s, id) => ({ ...s, id }));
 }
 
-export function validLabels(labels: unknown, ids: number[]): labels is CastLabel[] {
+export function validLabels(labels: unknown, spanIds: number[], requiredQuoteIds: number[] = spanIds): labels is CastLabel[] {
   if (!Array.isArray(labels)) return false;
-  if (labels.length !== ids.length) return false;
-  const wanted = new Set(ids);
+  const allowed = new Set(spanIds);
+  const required = new Set(requiredQuoteIds);
   const seen = new Set<number>();
   for (const item of labels) {
     if (!item || typeof item !== "object") return false;
     const rec = item as Record<string, unknown>;
-    if (!Number.isInteger(rec.id) || !wanted.has(rec.id as number) || seen.has(rec.id as number)) return false;
+    if (!Number.isInteger(rec.id) || !allowed.has(rec.id as number) || seen.has(rec.id as number)) return false;
     seen.add(rec.id as number);
     if (typeof rec.speaker !== "string" || !rec.speaker.trim() || rec.speaker.length > 60) return false;
     if (typeof rec.emotion !== "string" || !rec.emotion.trim() || rec.emotion.length > 40) return false;
   }
-  return seen.size === ids.length;
+  for (const id of required) if (!seen.has(id)) return false;
+  return true;
 }
 
 export function buildCastRequest(language: string, spans: CastSpan[]) {
@@ -184,6 +185,7 @@ export async function castPage(
   callChat: (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<string>,
 ): Promise<CastResult> {
   const spans = buildCastSpans(text);
+  const allIds = spans.map((s) => s.id);
   const quoteIds = spans.filter((s) => s.kind === "quote").map((s) => s.id);
   if (!quoteIds.length) {
     const result = assembleCast(spans, [], language);
@@ -197,7 +199,7 @@ export async function castPage(
     const raw = await callChat(buildCastRequest(language, spans));
     try {
       const parsed = JSON.parse(raw) as { labels?: unknown };
-      if (validLabels(parsed.labels, quoteIds)) {
+      if (validLabels(parsed.labels, allIds, quoteIds)) {
         labels = parsed.labels;
         break;
       }

@@ -169,7 +169,7 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
 
   const total = cast?.segments.length ?? 0;
   const voiced = lines.filter(Boolean).length;
-  const doneAll = phase === "done" || (phase === "voicing" && total > 0 && voiced === total);
+  const doneAll = phase === "done";
 
   return (
     <div className="phone-shell upload-page" data-testid="upload-page">
@@ -253,7 +253,7 @@ function buildArtifact(cast: CastResponse, lines: LineResponse[], langCode: stri
       audio: line?.audio || "", durationMs: line?.durationMs || 600,
       meaning: line?.meaning || "",
       charStart: seg.charStart, charEnd: seg.charEnd,
-      isReader: (line?.speaker || seg.speaker) === cast.readerRole,
+      isReader: cast.mode === "play" && (line?.speaker || seg.speaker) === cast.readerRole,
       words, timings: line?.timings ?? null,
     };
   });

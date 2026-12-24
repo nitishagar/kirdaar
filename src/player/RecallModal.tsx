@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RecallQuestion } from "../shared/contracts";
 import { recordUtterance, hasMicrophone, type LiveRecorder } from "../reading/mic";
+import { PRIVACY_SENTENCE } from "./copy";
 import { PuppetFigure, figureForSpeaker } from "./Puppets";
 
 type ItemView = RecallQuestion & { dueAt: number | null; nextDueDate: string | null; intervalDays: number; ease: number; reps: number; updatedAt: number | null };
@@ -33,9 +34,21 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
   }, [storyId]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
+      if (e.key === "Tab" && dialogRef.current) {
+        const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button, [href], input, textarea, select, [tabindex]:not([tabindex='-1'])"))
+          .filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); if (previous && document.contains(previous)) previous.focus(); };
   }, [onClose]);
 
   const item = items?.[index];
@@ -87,7 +100,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
         if (!res.ok) {
           const code = (data as { error?: string }).error || "";
           setError(code === "QUOTA_REACHED" ? "You've reached today's read-aloud limit. Tap an answer instead." : "We couldn't hear that. Try again, or tap an answer.");
-        } else if (data.transcript) { setAnswer(data.transcript); setSelected(null); }
+        } else if (data.transcript) { setAnswer(data.transcript); setSelected(null); setShowType(true); }
         else setError("We couldn't hear that. Try again, or tap an answer.");
       } catch { setError("Recording failed; tap an answer instead."); }
       finally { setBusy(false); }
@@ -156,6 +169,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
               <button className="btn gold" data-testid="recall-submit" onClick={submit} disabled={busy || (selected === null && !answer.trim())}>{busy ? "Checking…" : "Check my answer"}</button>
             </div>
             <label className="check-label recall-preview"><input type="checkbox" checked={preview} data-testid="recall-preview" onChange={(e) => setPreview(e.target.checked)} /> Just trying it — don&rsquo;t change my schedule</label>
+            <p className="privacy-line" data-testid="recall-privacy-sentence">{PRIVACY_SENTENCE}</p>
           </div>
         )}
         {result && item && (

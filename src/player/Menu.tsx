@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { COPY, PRIVACY_SENTENCE } from "./copy";
 import type { PageArtifact } from "../shared/contracts";
 import { READER_LEVELS, type ReaderLevel } from "../reading/follow";
@@ -22,10 +23,28 @@ const LEVEL_LABEL: Record<ReaderLevel, string> = {
 
 export function Menu(props: MenuProps) {
   const { open, onClose, artifact, level, onLevel, meaning, onMeaning, onRecall, onNavigate } = props;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
+      if (e.key === "Tab" && dialogRef.current) {
+        const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button, [href], input, textarea, select, [tabindex]:not([tabindex='-1'])")).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); if (previous && document.contains(previous)) previous.focus(); };
+  }, [open, onClose]);
   if (!open) return null;
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
-      <div className="modal-card menu-card" role="dialog" aria-modal="true" aria-label="Menu" data-testid="menu" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card menu-card" role="dialog" aria-modal="true" aria-label="Menu" data-testid="menu" ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <div>
             <p className="eyebrow">{artifact.title}</p>

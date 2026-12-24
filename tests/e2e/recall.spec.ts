@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { installFakeMic, tap } from "./util";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
@@ -31,6 +32,19 @@ test.describe("recall and due card", () => {
     await page.getByRole("button", { name: "Back to the page" }).click();
     await page.goto("/");
     await expect(page.getByTestId("due-card")).toHaveCount(0);
+  });
+
+  test("voice answer shows its transcript and the privacy notice before the mic", async ({ page }) => {
+    await installFakeMic(page);
+    await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "चिमटा" }) }));
+    await page.goto("/read/idgah");
+    await tap(page, "menu-button");
+    await tap(page, "menu-recall");
+    await expect(page.getByTestId("recall-privacy-sentence")).toContainText("When you read aloud");
+    await tap(page, "recall-voice");
+    await tap(page, "recall-voice");
+    await expect(page.getByTestId("recall-answer")).toBeVisible();
+    await expect(page.getByTestId("recall-answer")).toHaveValue("चिमटा");
   });
 
   test("preview writes nothing; a real answer saves a date that survives reload", async ({ page }) => {

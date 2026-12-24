@@ -35,6 +35,7 @@ export type Lease = {
   generation: number;
   replay?: boolean;
   cached?: unknown;
+  explicitIdemKey?: boolean;
 };
 
 type ReservationRow = {
@@ -124,7 +125,7 @@ export async function reserveBudget(env: Env, req: ReserveRequest): Promise<Leas
           try { cached = JSON.parse(raw); } catch { cached = raw; }
         }
       }
-      return { idemKey, estimatePaise: prior.est_paise, scopeNames: [], generation: prior.generation, replay: true, cached };
+      return { idemKey, estimatePaise: prior.est_paise, scopeNames: [], generation: prior.generation, replay: true, cached, explicitIdemKey: true };
     }
     if (prior.state === "pending") {
       if (prior.expires_at >= now) throw new SpendError(ERR.IN_PROGRESS, "An identical request is already running.", 409);
@@ -135,7 +136,7 @@ export async function reserveBudget(env: Env, req: ReserveRequest): Promise<Leas
           "UPDATE reservation SET generation = ?, expires_at = ? WHERE idem_key = ? AND generation = ? AND state = 'pending'",
         ).bind(generation, now + (req.ttlMs ?? DEFAULT_LEASE_MS), idemKey, prior.generation).run();
         if (res.meta.changes === 1) {
-          return { idemKey, estimatePaise: prior.est_paise, scopeNames: prior.scopes ? JSON.parse(prior.scopes) : [], generation };
+          return { idemKey, estimatePaise: prior.est_paise, scopeNames: prior.scopes ? JSON.parse(prior.scopes) : [], generation, explicitIdemKey: Boolean(req.idemKey) };
         }
         throw new SpendError(ERR.IN_PROGRESS, "An identical request is already running.", 409);
       }
@@ -160,7 +161,7 @@ export async function reserveBudget(env: Env, req: ReserveRequest): Promise<Leas
   await env.DB.prepare(
     "INSERT INTO reservation(idem_key, scope, est_paise, actual_paise, state, generation, called_at, expires_at, scopes) VALUES(?,?,?,?,?,?,?,?,?)",
   ).bind(idemKey, names[names.length - 1], estimate, null, "pending", 1, null, now + (req.ttlMs ?? DEFAULT_LEASE_MS), JSON.stringify(names)).run();
-  return { idemKey, estimatePaise: estimate, scopeNames: names, generation: 1 };
+  return { idemKey, estimatePaise: estimate, scopeNames: names, generation: 1, explicitIdemKey: Boolean(req.idemKey) };
 }
 
 export async function markProviderCalled(env: Env, lease: Lease, nowMs = Date.now()): Promise<void> {
@@ -183,10 +184,16 @@ export async function beginAttempt(env: Env, lease: Lease, nowMs = Date.now()): 
 export async function settleReservation<T>(env: Env, lease: Lease, actualPaise: number | undefined, value: T, nowMs = Date.now()): Promise<void> {
   const actual = Math.max(1, Math.floor(actualPaise ?? lease.estimatePaise));
   if (actual > lease.estimatePaise && lease.scopeNames.length) await addOverrun(env, lease.scopeNames, actual - lease.estimatePaise, nowMs);
+  if (actual < lease.estimatePaise && lease.scopeNames.length) {
+    for (const name of lease.scopeNames) {
+      await env.DB.prepare("UPDATE budget SET spent_paise = MAX(0, spent_paise - ?), updated_at = ? WHERE scope = ?")
+        .bind(lease.estimatePaise - actual, nowMs, name).run();
+    }
+  }
   await env.DB.prepare(
     "UPDATE reservation SET state = 'committed', actual_paise = ? WHERE idem_key = ? AND generation = ? AND state = 'pending'",
   ).bind(actual, lease.idemKey, lease.generation).run();
-  if (env.AUDIO_CACHE) {
+  if (env.AUDIO_CACHE && lease.explicitIdemKey) {
     await env.AUDIO_CACHE.put(idemKvKey(lease.idemKey), JSON.stringify(value ?? null), { expirationTtl: IDEM_TTL_SECONDS });
   }
 }

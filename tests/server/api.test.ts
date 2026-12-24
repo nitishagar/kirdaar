@@ -16,6 +16,7 @@ describe("profile and progress API", () => {
     expect(((await again.json()) as { id: string }).id).toBe(body.id);
     const resumed = await call(`/api/profile?resume=${encodeURIComponent(body.resumeToken)}`);
     expect(((await resumed.json()) as { id: string }).id).toBe(body.id);
+    expect(resumed.headers.get("set-cookie") || "").toContain(`kirdaar_id=${body.id}`);
     const save = await call("/api/progress", { method: "POST", headers: { cookie: cookie.split(";")[0], "content-type": "application/json" }, body: JSON.stringify({ storyId: "idgah", level: 1, linesRead: 3, wordsRead: 25, completed: false }) });
     expect(save.status).toBe(200);
     const read = await call("/api/profile", { headers: { cookie: cookie.split(";")[0] } });

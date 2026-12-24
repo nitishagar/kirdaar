@@ -65,7 +65,7 @@ export async function purgeRetention(env: Env, nowMs: number): Promise<void> {
 
 /** Drop duplicated fragments at soft line breaks from Vision output. */
 export function cleanVisionText(raw: string): string {
-  const lines = raw.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const lines = raw.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim().replace(/^#{1,6}\s*/, "")).filter(Boolean);
   const uniqueLines: string[] = [];
   for (const line of lines) {
     if (uniqueLines[uniqueLines.length - 1] === line) continue;
@@ -440,16 +440,19 @@ export async function lineForSegment(
   const segment = cast.segments[index];
   const speaker = speakerOverride?.trim() || segment.speaker;
   if (speaker !== "narrator" && !cast.speakers.includes(speaker)) throw fail(ERR.INVALID_INPUT, "Unknown speaker for this page.", 400);
-  if (!(await reservePaidCallForIp(env, ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
   const language = payload.language;
   const voice = cast.voices[speaker] ?? cast.voices.narrator ?? LIVE_VOICES[language][0];
   const model = LIVE_V3_VOICES.has(voice) ? "bulbul:v3" : "bulbul:v4-flash";
   const text = segment.text;
+  if (Array.from(text).length > LIMITS.segmentChars) throw fail(ERR.INVALID_INPUT, "Line is too long.", 400);
   const textHash = await digestHex(text);
   const lineKey = await digestHex(`${payload.imageHash}:${language}:${index}:${speaker}:${voice}:${model}:${textHash}`);
-  if (Array.from(text).length > LIMITS.segmentChars) throw fail(ERR.INVALID_INPUT, "Line is too long.", 400);
+  const alreadyCached = Boolean(env.AUDIO_CACHE && (await env.AUDIO_CACHE.get(`audio:${lineKey}`)));
+  if (!alreadyCached && !(await reservePaidCallForIp(env, ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
+  const ttsRate = model === "bulbul:v3" ? 300 : 200;
+  const ttsEst = Math.max(1, Math.ceil((Array.from(text).length / 1000) * ttsRate));
   const tts = await cached(env, { key: `live:tts:${lineKey}`, kind: "tts", ttlSeconds: PAGE_TTL_SECONDS, nowMs, metadataOnly: true }, () =>
-    withReservation(env, { op: "tts", estimatePaise: upperBoundPaise("tts", { chars: Array.from(text).length }), visitorId: profileId, nowMs }, async () => {
+    withReservation(env, { op: "tts", estimatePaise: ttsEst, visitorId: profileId, nowMs }, async () => {
       const res = await client.tts({ text, languageCode: language, speaker: voice, model });
       return { audioB64: toBase64(res.audio), mime: res.mime || "audio/wav" };
     }),

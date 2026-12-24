@@ -71,7 +71,7 @@ export async function loadOrCreateProfile(
     if (row) {
       await env.DB.prepare("UPDATE profile SET last_seen = ?, expires_at = ? WHERE id = ?")
         .bind(nowMs, nowMs + PROFILE_TTL_MS, row.id).run();
-      return { profileId: row.id, resumeToken: row.resume_token, created: false };
+      return { profileId: row.id, resumeToken: row.resume_token, created: false, setCookie: cookie(PROFILE_COOKIE, row.id, secure) };
     }
   }
   const cookieId = readCookies(request.headers.get("cookie"))[PROFILE_COOKIE];

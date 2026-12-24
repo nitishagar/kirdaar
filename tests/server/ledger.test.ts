@@ -82,6 +82,18 @@ describe("spend ledger", () => {
     expect(row2?.state).toBe("expired");
   });
 
+  it("settling below the estimate credits the difference and only explicit idem keys write KV", async () => {
+    const lease = await reserveBudget(env, { op: "stt", estimatePaise: 4, nowMs: NOW });
+    await markProviderCalled(env, lease, NOW);
+    await settleReservation(env, lease, 2, { ok: true }, NOW);
+    expect(await spent("day:2026-12-25")).toBe(2);
+    expect(env.kv.data.size).toBe(0);
+    const explicit = await reserveBudget(env, { op: "stt", estimatePaise: 5, idemKey: "keep", nowMs: NOW });
+    await markProviderCalled(env, explicit, NOW);
+    await settleReservation(env, explicit, 5, { ok: 1 }, NOW);
+    expect(Array.from(env.kv.data.keys())).toEqual(["idempotency:keep"]);
+  });
+
   it("reservation rows store no result payload", async () => {
     const cols = await db.prepare("PRAGMA table_info(reservation)").all<{ name: string }>();
     const names = cols.results.map((c) => c.name);

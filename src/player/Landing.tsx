@@ -13,12 +13,14 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
 
   useEffect(() => {
     let cancelled = false;
+    const resumeToken = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("resume") : null;
+    const ready = resumeToken ? fetch(`/api/profile?resume=${encodeURIComponent(resumeToken)}`).catch(() => undefined) : Promise.resolve();
+    void ready.then(() => fetch("/api/due")).then((r) => (r.ok ? r.json() : { items: [] })).then((d: { items: DueItem[] }) => { if (!cancelled) setDue(d.items ?? []); }).catch(() => undefined);
     fetch("/pages/index.json").then((r) => (r.ok ? r.json() : [])).then((list: IndexEntry[]) => {
       if (cancelled) return;
       setIndex(list);
       if (list[0]) fetch(`/pages/${list[0].id}/manifest.json`).then((r) => (r.ok ? r.json() : null)).then((m: PageArtifact | null) => { if (!cancelled) setFirst(m); }).catch(() => undefined);
     }).catch(() => undefined);
-    fetch("/api/due").then((r) => (r.ok ? r.json() : { items: [] })).then((d: { items: DueItem[] }) => { if (!cancelled) setDue(d.items ?? []); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
 
