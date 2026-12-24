@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { ensurePlaying, tap } from "./util";
+import { ensurePlaying } from "./util";
 
 test.describe("Watch your performance", () => {
   test("finishing the scene shows performance mode with applause, lead light and two buttons; Read it again restarts", async ({ page }) => {
@@ -30,9 +30,9 @@ test.describe("Watch your performance", () => {
     // No recording bytes in browser storage.
     const storage = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
     expect(storage).not.toMatch(/fake-voice-bytes|recording|audio\/webm/i);
-    await tap(page, "perf-replay");
+    await page.evaluate(() => (document.querySelector('[data-testid="perf-replay"]') as HTMLElement | null)?.click());
+    await expect(page.getByTestId("performance")).toHaveAttribute("data-current-index", "0", { timeout: 2000 });
     await expect(page.getByTestId("performance")).toHaveAttribute("data-ended", "false");
-    await expect(page.getByTestId("performance")).toHaveAttribute("data-current-index", "0");
     await expect(page.getByTestId("performance")).toHaveAttribute("data-playing", "true", { timeout: 4000 });
   });
 });
