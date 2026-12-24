@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**", ".wrangler/**", "public/**", "thoughts/**", "playwright-report/**", "test-results/**", "tests/fixtures/**"] },
+  { ignores: ["dist/**", "node_modules/**", ".wrangler/**", ".cache/**", "public/**", "thoughts/**", "playwright-report/**", "test-results/**", "tests/fixtures/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

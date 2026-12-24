@@ -45,11 +45,12 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
   }, [item?.id, item?.promptAudio]);
 
   useEffect(() => {
-    if (result && item?.nextAskAudio && nextAudioRef.current) {
-      nextAudioRef.current.src = item.nextAskAudio;
-      nextAudioRef.current.play().catch(() => undefined);
+    if (result && item && nextAudioRef.current) {
+      const days = result.intervalDays >= 7 ? "7" : result.intervalDays >= 3 ? "3" : "1";
+      const src = item.nextAskAudios?.[days] || item.nextAskAudio;
+      if (src) { nextAudioRef.current.src = src; nextAudioRef.current.play().catch(() => undefined); }
     }
-  }, [result, item?.nextAskAudio]);
+  }, [result, item]);
 
   async function submit() {
     if (!item) return;

@@ -1,0 +1,4 @@
+- 2026-12-24T19:12:06.785Z build-pages idgah,kabuliwala,kalki spend ₹15.61 ≤ ₹27: 213 paid calls
+- 2026-12-24T19:28:41.286Z live-upload-check spend ₹10.78 ≤ ₹8.00: 5 segments
+- 2026-12-24T19:29:20.986Z live-upload-check spend ₹7.31 ≤ ₹8.00: 4 segments
+- 2026-12-24T19:29:46.787Z live-upload-check spend ₹5.23 ≤ ₹8.00: 3 segments

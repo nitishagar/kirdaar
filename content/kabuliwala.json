@@ -1,0 +1,388 @@
+{
+  "storyId": "kabuliwala",
+  "title": "কাবুলিওয়ালা",
+  "titleEn": "Kabuliwala",
+  "language": "Bengali",
+  "langCode": "bn-IN",
+  "readerRole": "মিনি",
+  "cast": [
+    "মিনি",
+    "মা",
+    "কাবুলিওয়ালা",
+    "বাবা"
+  ],
+  "source": {
+    "pageTitle": "গল্পগুচ্ছ (প্রথম খণ্ড)/কাবুলিওয়ালা",
+    "url": "https://bn.wikisource.org/wiki/গল্পগুচ্ছ_(প্রথম_খণ্ড)/কাবুলিওয়ালা",
+    "revisionId": 1990818,
+    "revisionTimestamp": "2026-07-28T14:42:13Z",
+    "revisionUser": "Bodhisattwa",
+    "fetchedAt": "2026-12-24",
+    "work": "কাবুলিওয়ালা (Kabuliwala)",
+    "author": "রবীন্দ্রনাথ ঠাকুর (Rabindranath Tagore)",
+    "authorDeathYear": 1941,
+    "publicDomainIndia": "Public domain in India: Tagore died in 1941; life + 60 years from the following calendar year ended on 31 December 2001, so the work is in the public domain in India from 1 January 2002. The Wikisource transcription is available under CC BY-SA.",
+    "sourceFile": "sources/kabuliwala.txt",
+    "extraction": {
+      "renderedText": "MediaWiki action=parse rendered HTML → plain text; non-empty paragraph indices 0-based",
+      "passages": {
+        "P1": "paragraphs 25-28",
+        "P2": "paragraph 31",
+        "P3": "paragraph 32",
+        "P4": "sentence 1 of paragraph 33",
+        "P5": "paragraph 34 from “রহমত মিনিকে বলিত”, then paragraphs 35-37"
+      },
+      "cuts": [
+        {
+          "afterPassage": "P1",
+          "skipped": "Wikisource paragraphs 29-30 (father rescues Mini; Kabuliwala’s daily visits)",
+          "skippedWikisourceParagraphs": [
+            29,
+            30
+          ],
+          "afterLine": "kabuliwala-008",
+          "beforeLine": "kabuliwala-009",
+          "note": "cut between selected passages; see [[CUT]] marker in sources/kabuliwala.txt"
+        },
+        {
+          "afterPassage": "P4",
+          "skipped": "rest of paragraph 33 (two sentences explaining the joke) and first sentence of paragraph 34 (“উহাদের মধ্যে আরো একটা কথা প্রচলিত ছিল।”)",
+          "skippedWikisourceParagraphs": [
+            33,
+            34
+          ],
+          "afterLine": "kabuliwala-013",
+          "beforeLine": "kabuliwala-014",
+          "note": "cut between selected passages; see [[CUT]] marker in sources/kabuliwala.txt"
+        }
+      ]
+    },
+    "scanCheck": {
+      "why": "Round 2 review: check হাঁঁতি (chandrabindu count) and the unmatched opening quote in paragraph 31 against the scan or another edition",
+      "scanPages": [
+        {
+          "pageTitle": "পাতা:গল্পগুচ্ছ (প্রথম খণ্ড).djvu/১৯০",
+          "url": "https://bn.wikisource.org/wiki/পাতা:গল্পগুচ্ছ_(প্রথম_খণ্ড).djvu/১৯০",
+          "bookPage": "186",
+          "finding": "The scan prints an opening quotation mark before “কাবুলিওয়ালা, ও কাবুলিওয়ালা, তোমার ও ঝুলির ভিতর কী।” — the Wikisource wikitext omitted it."
+        },
+        {
+          "pageTitle": "পাতা:গল্পগুচ্ছ (প্রথম খণ্ড).djvu/১৯১",
+          "url": "https://bn.wikisource.org/wiki/পাতা:গল্পগুচ্ছ_(প্রথম_খণ্ড).djvu/১৯১",
+          "bookPage": "187",
+          "finding": "The scan prints “হাঁতি।” with ONE chandrabindu — the Wikisource wikitext has হাঁঁতি (two)."
+        }
+      ],
+      "correctionsApplied": "Per the scanned page, sources/kabuliwala.txt and kabuliwala.json now have the opening “ in paragraph 31 and হাঁতি with one chandrabindu in paragraph 32. Credits note for the build: these two Wikisource transcription slips were corrected against the scan pages 190/191 of গল্পগুচ্ছ (প্রথম খণ্ড)."
+    }
+  },
+  "lines": [
+    {
+      "id": "kabuliwala-001",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "মিনির মা একটা শ্বেত চক্‌চকে গোলকার পদার্থ লইয়া ভর্ৎসনার স্বরে মিনিকে জিজ্ঞাসা করিতেছেন,",
+      "meaning_en": "Mini’s mother, holding a round, shiny white object, asked Mini in a scolding voice,",
+      "emotion": "stern"
+    },
+    {
+      "id": "kabuliwala-002",
+      "speaker": "মা",
+      "kind": "speech",
+      "text": "“তুই এ আধুলি কোথায় পেলি।”",
+      "meaning_en": "“Where did you get this half-rupee (eight-anna) coin?”",
+      "emotion": "stern"
+    },
+    {
+      "id": "kabuliwala-003",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "মিনি বলিতেছে,",
+      "meaning_en": "Mini said,",
+      "emotion": "neutral"
+    },
+    {
+      "id": "kabuliwala-004",
+      "speaker": "মিনি",
+      "kind": "speech",
+      "text": "“কাবুলিওয়ালা দিয়েছে।”",
+      "meaning_en": "“The Kabuliwala gave it.”",
+      "emotion": "innocent"
+    },
+    {
+      "id": "kabuliwala-005",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "তাহার মা বলিতেছেন,",
+      "meaning_en": "Her mother said,",
+      "emotion": "stern"
+    },
+    {
+      "id": "kabuliwala-006",
+      "speaker": "মা",
+      "kind": "speech",
+      "text": "“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।”",
+      "meaning_en": "“Why did you go to take a half-rupee (eight-anna) coin from the Kabuliwala?”",
+      "emotion": "stern"
+    },
+    {
+      "id": "kabuliwala-007",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "মিনি ক্রন্দনের উপক্রম করিয়া কহিল,",
+      "meaning_en": "Mini, on the verge of tears, said,",
+      "emotion": "upset"
+    },
+    {
+      "id": "kabuliwala-008",
+      "speaker": "মিনি",
+      "kind": "speech",
+      "text": "“আমি চাই নি, সে আপনি দিলে।”",
+      "meaning_en": "“I didn’t ask for it; he gave it to me himself.”",
+      "emotion": "earnest"
+    },
+    {
+      "id": "kabuliwala-009",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "দেখিলাম, এই দুটি বন্ধুর মধ্যে গুটিকতক বাঁধা, কথা এবং ঠাট্টা প্রচলিত আছে— যথা, রহমতকে দেখিবামাত্র আমার কন্যা হাসিতে হাসিতে জিজ্ঞাসা করিত,",
+      "meaning_en": "I saw that between these two friends certain fixed words, remarks and banter were current—for instance, at the mere sight of Rahmat my daughter would ask, laughing,",
+      "emotion": "amused"
+    },
+    {
+      "id": "kabuliwala-010",
+      "speaker": "মিনি",
+      "kind": "speech",
+      "text": "“কাবুলিওয়ালা, ও কাবুলিওয়ালা, তোমার ও ঝুলির ভিতর কী।”",
+      "meaning_en": "“Kabuliwala, oh Kabuliwala, what is inside your bag?”",
+      "emotion": "playful"
+    },
+    {
+      "id": "kabuliwala-011",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "​ রহমত একটা অনাবশ্যক চন্দ্রবিন্দু যোগ করিয়া হাসিতে হাসিতে উত্তর করিত,",
+      "meaning_en": "Rahmat would add an unnecessary nasal twang and laughingly reply,",
+      "emotion": "amused"
+    },
+    {
+      "id": "kabuliwala-012",
+      "speaker": "কাবুলিওয়ালা",
+      "kind": "speech",
+      "text": "“হাঁতি।”",
+      "meaning_en": "“An elephant.”",
+      "emotion": "playful"
+    },
+    {
+      "id": "kabuliwala-013",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "অর্থাৎ তাহার ঝুলির ভিতরে যে একটা হস্তী আছে এইটেই, তাহার পরিহাসের সূক্ষ্ম মর্ম।",
+      "meaning_en": "That is, the subtle point of his joke was that there was an elephant inside his bag.",
+      "emotion": "warm"
+    },
+    {
+      "id": "kabuliwala-014",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "রহমত মিনিকে বলিত",
+      "meaning_en": "Rahmat would say to Mini,",
+      "emotion": "amused"
+    },
+    {
+      "id": "kabuliwala-015",
+      "speaker": "কাবুলিওয়ালা",
+      "kind": "speech",
+      "text": "“খোখী, তোমি সসুরবাড়ি কখুনু যাবে না!”",
+      "meaning_en": "“Khokhi, you will never go to your in-laws’ house!”",
+      "emotion": "teasing"
+    },
+    {
+      "id": "kabuliwala-016",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "বাঙালির ঘরের মেয়ে আজন্মকাল ‘শ্বশুরবাড়ি’ শব্দটার সহিত পরিচিত, কিন্তু আমরা কিছু একেলে ধরনের লোক হওয়াতে শিশু মেয়েকে শ্বশুরবাড়ি সম্বন্ধে সজ্ঞান করিয়া তোলা হয় নাই।",
+      "meaning_en": "Bengali girls grow up familiar with the word “in-laws’ house”, but we were somewhat modern-minded people and had not made our little girl understand what it meant.",
+      "emotion": "tender",
+      "delivery": "read faster"
+    },
+    {
+      "id": "kabuliwala-017",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "এইজন্য রহমতের অনুরোধটা সে পরিষ্কার বুঝিতে পারিত না, অথচ কথাটার একটা-কোনো জবাব না দিয়া চুপ করিয়া থাকা নিতান্ত তাহার স্বভাববিরুদ্ধ—সে উল্‌টিয়া জিজ্ঞাসা করিত,",
+      "meaning_en": "Therefore she did not clearly understand Rahmat’s request, and since it was quite against her nature to stay silent without any reply, she would turn the question back:",
+      "emotion": "playful",
+      "delivery": "read faster"
+    },
+    {
+      "id": "kabuliwala-018",
+      "speaker": "মিনি",
+      "kind": "speech",
+      "text": "“তুমি শ্বশুরবাড়ি যাবে?”",
+      "meaning_en": "“Will you go to your in-laws’ house?”",
+      "emotion": "curious"
+    },
+    {
+      "id": "kabuliwala-019",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "রহমত কাল্পনিক শ্বশুরের প্রতি প্রকাণ্ড মোটা মুষ্টি আস্ফালন করিয়া বলিত,",
+      "meaning_en": "Rahmat would brandish a huge fat fist at this imaginary father-in-law and say,",
+      "emotion": "amused"
+    },
+    {
+      "id": "kabuliwala-020",
+      "speaker": "কাবুলিওয়ালা",
+      "kind": "speech",
+      "text": "“হামি সসুরকে মারবে।”",
+      "meaning_en": "“I will beat the father-in-law.”",
+      "emotion": "playful"
+    },
+    {
+      "id": "kabuliwala-021",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "শুনিয়া মিনি শ্বশুর-নামক কোনো-এক অপরিচিত জীবের দুরবস্থা কল্পনা করিয়া অত্যন্ত হাসিত।",
+      "meaning_en": "Hearing this, Mini would imagine the plight of some unknown creature called a father-in-law and laugh heartily.",
+      "emotion": "warm"
+    }
+  ],
+  "cuts": [
+    {
+      "afterPassage": "P1",
+      "skipped": "Wikisource paragraphs 29-30 (father rescues Mini; Kabuliwala’s daily visits)",
+      "skippedWikisourceParagraphs": [
+        29,
+        30
+      ],
+      "afterLine": "kabuliwala-008",
+      "beforeLine": "kabuliwala-009",
+      "note": "cut between selected passages; see [[CUT]] marker in sources/kabuliwala.txt"
+    },
+    {
+      "afterPassage": "P4",
+      "skipped": "rest of paragraph 33 (two sentences explaining the joke) and first sentence of paragraph 34 (“উহাদের মধ্যে আরো একটা কথা প্রচলিত ছিল।”)",
+      "skippedWikisourceParagraphs": [
+        33,
+        34
+      ],
+      "afterLine": "kabuliwala-013",
+      "beforeLine": "kabuliwala-014",
+      "note": "cut between selected passages; see [[CUT]] marker in sources/kabuliwala.txt"
+    }
+  ],
+  "recall": [
+    {
+      "id": "kabuliwala-q1",
+      "askedBy": "মা",
+      "question": "মিনি কাঁদিতে চাহিয়াছিল কেন?",
+      "question_en": "Why was Mini on the verge of tears?",
+      "options": [
+        {
+          "text": "মা আধুলি নেওয়ার জন্য তাকে দোষ দিতেছিলেন, অথচ সে নিজে চায় নি",
+          "text_en": "Her mother scolded her about taking the half-rupee coin, though she had not asked for it herself",
+          "grade": 3
+        },
+        {
+          "text": "কাবুলিওয়ালা তাকে মারিয়াছিলেন",
+          "text_en": "The Kabuliwala had beaten her",
+          "grade": 0
+        },
+        {
+          "text": "সে খেলনা না পাওয়ায় কাঁদিতেছিল",
+          "text_en": "She was crying because she had not got a toy",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "মিনি",
+        "মা",
+        "আধুলি",
+        "দোষ",
+        "চাই নি"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "kabuliwala-005",
+          "kabuliwala-006",
+          "kabuliwala-007",
+          "kabuliwala-008"
+        ],
+        "quote": "“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।” … “আমি চাই নি, সে আপনি দিলে।”"
+      }
+    },
+    {
+      "id": "kabuliwala-q2",
+      "askedBy": "মিনি",
+      "question": "রহমত বলিত সসুরবাড়ি গেলে সে কী করিবে?",
+      "question_en": "What did Rahmat say he would do about the father-in-law?",
+      "options": [
+        {
+          "text": "সসুরকে মারিবে",
+          "text_en": "He would beat the father-in-law",
+          "grade": 3
+        },
+        {
+          "text": "সসুরবাড়ি যাইবে না",
+          "text_en": "He would not go to the in-laws’ house",
+          "grade": 0
+        },
+        {
+          "text": "মিনিকে সঙ্গে নিয়া যাইবে",
+          "text_en": "He would take Mini along",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "রহমত",
+        "সসুর",
+        "মারবে"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "kabuliwala-020"
+        ],
+        "quote": "“হামি সসুরকে মারবে।”"
+      }
+    },
+    {
+      "id": "kabuliwala-q3",
+      "askedBy": "কাবুলিওয়ালা",
+      "question": "মিনি জিজ্ঞাসা করিলে রহমত তাহার ঝুলির ভিতর কী আছে বলিয়া ঠাট্টা করিত?",
+      "question_en": "When Mini asked, what did Rahmat jokingly say was inside his bag?",
+      "options": [
+        {
+          "text": "হাঁতি",
+          "text_en": "An elephant",
+          "grade": 3
+        },
+        {
+          "text": "আঙুরের বাক্স",
+          "text_en": "Boxes of grapes",
+          "grade": 0
+        },
+        {
+          "text": "পেস্তাবাদাম",
+          "text_en": "Pistachios",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "মিনি",
+        "ঝুলি",
+        "হাঁতি"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "kabuliwala-010",
+          "kabuliwala-012"
+        ],
+        "quote": "“…তোমার ও ঝুলির ভিতর কী।” … “হাঁঁতি।”"
+      }
+    }
+  ]
+}

@@ -19,8 +19,9 @@ export function App() {
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (to !== window.location.pathname) window.history.pushState({}, "", to);
-    setPath(to);
+    const url = new URL(to, window.location.origin);
+    if (url.pathname + url.search !== window.location.pathname + window.location.search) window.history.pushState({}, "", url.pathname + url.search);
+    setPath(url.pathname);
     window.scrollTo({ top: 0 });
   }, []);
 

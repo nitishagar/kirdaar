@@ -1,0 +1,356 @@
+{
+  "storyId": "idgah",
+  "title": "ईदगाह",
+  "titleEn": "Idgah",
+  "language": "Hindi",
+  "langCode": "hi-IN",
+  "readerRole": "हामिद",
+  "cast": [
+    "हामिद",
+    "दुकानदार",
+    "मोहसिन",
+    "अमीना"
+  ],
+  "source": {
+    "pageTitle": "प्रेमचंद की सर्वश्रेष्ठ कहानियां/ईदगाह",
+    "url": "https://hi.wikisource.org/wiki/प्रेमचंद_की_सर्वश्रेष्ठ_कहानियां/ईदगाह",
+    "revisionId": 388240,
+    "revisionTimestamp": "2020-07-17T09:09:14Z",
+    "revisionUser": "रोहित साव27",
+    "fetchedAt": "2026-12-24",
+    "work": "ईदगाह (Idgah)",
+    "author": "प्रेमचंद (Premchand)",
+    "authorDeathYear": 1936,
+    "publicDomainIndia": "Public domain in India: Premchand died in 1936; under the Indian Copyright Act (life + 60 years counted from the calendar year after death) the work entered the public domain in India on 1 January 1997. The Wikisource transcription is available under CC BY-SA.",
+    "sourceFile": "sources/idgah.txt",
+    "extraction": {
+      "renderedText": "MediaWiki action=parse rendered HTML → plain text (script/style/sup removed); non-empty paragraph indices 0-based",
+      "sceneParagraphs": "52-61",
+      "readOnBlocks": "paragraphs 62-67; paragraph 88; paragraph 93 from “अब मियाँ हामिद का हाल सुनिए।” to its end, then paragraphs 94-98 (gaps marked with a line … in sources/idgah-readon.txt)"
+    }
+  },
+  "lines": [
+    {
+      "id": "idgah-001",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "दुकानदार ने उसकी ओर देखा और कोई आदमी साथ न देखकर कहा—",
+      "meaning_en": "The shopkeeper looked at him, saw no grown-up with him, and said—",
+      "emotion": "neutral"
+    },
+    {
+      "id": "idgah-002",
+      "speaker": "दुकानदार",
+      "kind": "speech",
+      "text": "वह तुम्हारे काम का नहीं है जी!",
+      "meaning_en": "“That’s no use to you, little one!”",
+      "emotion": "dismissive"
+    },
+    {
+      "id": "idgah-003",
+      "speaker": "हामिद",
+      "kind": "speech",
+      "text": "'बिकाऊ है कि नहीं?",
+      "meaning_en": "“Is it for sale or not?”",
+      "emotion": "eager"
+    },
+    {
+      "id": "idgah-004",
+      "speaker": "दुकानदार",
+      "kind": "speech",
+      "text": "'बिकाऊ क्यों नहीं है।",
+      "meaning_en": "“Why would it not be for sale?”",
+      "emotion": "dry"
+    },
+    {
+      "id": "idgah-005",
+      "speaker": "दुकानदार",
+      "kind": "speech",
+      "text": "और यहाँ क्यों लाद लाये हैं?’",
+      "meaning_en": "“And why have you lugged it here?”",
+      "emotion": "puzzled"
+    },
+    {
+      "id": "idgah-006",
+      "speaker": "हामिद",
+      "kind": "speech",
+      "text": "'तो बताते क्यों नहीं, के पैसे का है?\"",
+      "meaning_en": "“Then why don’t you tell me what it costs?”",
+      "emotion": "bold"
+    },
+    {
+      "id": "idgah-007",
+      "speaker": "दुकानदार",
+      "kind": "speech",
+      "text": "'छः पैसे लगेंगे।'",
+      "meaning_en": "“It will cost six paise.”",
+      "emotion": "flat"
+    },
+    {
+      "id": "idgah-008",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "हामिद का दिल बैठ गया। ​",
+      "meaning_en": "Hamid’s heart sank.",
+      "emotion": "anxious"
+    },
+    {
+      "id": "idgah-009",
+      "speaker": "हामिद",
+      "kind": "speech",
+      "text": "'ठीक ठीक बताओ!'",
+      "meaning_en": "“Tell me the exact price!”",
+      "emotion": "insistent"
+    },
+    {
+      "id": "idgah-010",
+      "speaker": "दुकानदार",
+      "kind": "speech",
+      "text": "'ठीक-ठीक पाँच पैसे लगेंगे, लेना हो लो, नहीं चलते बनो।'",
+      "meaning_en": "“Exactly five paise, take it or go away.”",
+      "emotion": "brusque"
+    },
+    {
+      "id": "idgah-011",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "हामिद ने कलेजा मजबूत करके कहा-",
+      "meaning_en": "Hamid plucked up courage and said—",
+      "emotion": "nervous"
+    },
+    {
+      "id": "idgah-012",
+      "speaker": "हामिद",
+      "kind": "speech",
+      "text": "तीन पैसे लोगे?",
+      "meaning_en": "“Will you take three paise?”",
+      "emotion": "hopeful"
+    },
+    {
+      "id": "idgah-013",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "यह कहता हुआ वह आगे बढ़ गया कि दूकानदार की घुड़कियाँ न सुने।",
+      "meaning_en": "Saying this he walked on so that he would not hear the shopkeeper’s scolding.",
+      "emotion": "braced"
+    },
+    {
+      "id": "idgah-014",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "लेकिन दूकानदार ने घुड़कियाँ नहीं दीं।",
+      "meaning_en": "But the shopkeeper did not scold him.",
+      "emotion": "surprised"
+    },
+    {
+      "id": "idgah-015",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "बुलाकर चिमटा दे दिया।",
+      "meaning_en": "He called him back and gave him the tongs.",
+      "emotion": "warm"
+    },
+    {
+      "id": "idgah-016",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "हामिद ने उसे इस तरह कन्धे पर रखा, मानों बन्दूक है और शान से अकड़ता हुआ संगियों के पास आया।",
+      "meaning_en": "Hamid slung them on his shoulder as though it were a gun, and swaggered over to his comrades.",
+      "emotion": "proud"
+    },
+    {
+      "id": "idgah-017",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "जरा सुनें, सब-के-सब क्या क्या आलोचनाएँ करते हैं।",
+      "meaning_en": "Just listen to all the things they are saying about it!",
+      "emotion": "amused"
+    },
+    {
+      "id": "idgah-018",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "मोहसिन ने हँसकर कहा—",
+      "meaning_en": "Mohsin laughed and said—",
+      "emotion": "amused"
+    },
+    {
+      "id": "idgah-019",
+      "speaker": "मोहसिन",
+      "kind": "speech",
+      "text": "यह चिमटा क्यों लाया पगले! इसे क्या करेगा?",
+      "meaning_en": "“Why did you bring these tongs, you fool! What will you do with them?”",
+      "emotion": "mocking"
+    }
+  ],
+  "cuts": [],
+  "readOn": {
+    "sourceFile": "sources/idgah-readon.txt",
+    "paragraphs": [
+      "हामिद ने चिमटे को जमीन पर पटककर कहा—जरा अपना भिश्ती जमीन पर गिरा दो। सारी पसलियाँ चूर-चूर हो जाय बच्चा की।",
+      "महमूद बोला—यह चिमटा कोई खिलौना है!",
+      "हामिद—खिलौना क्यों नहीं है? अभी कन्धे पर रखा, बन्दूक हो गयी। हाथ में ले लिया, फकीरों का चिमटा हो गया। चाहूँ तो इससे मजीरे का काम ले सकता हूँ। एक चिमटा जमा दूंँ तो तुम लोगों के सारे खिलौनों की जान निकल जाय। तुम्हारे खिलौने कितना ही जोर लगाये, मेरे चिमटे का बाल भी बांका नहीं कर सकते। मेरा बहादुर शेर है—चिमटा।",
+      "सम्मी ने खंजरी ली थी। प्रभावित होकर बोला—मेरी खंँजरी से बदलोगे? दो आने की है।",
+      "हामिद ने खँजरी की ओर उपेक्षा से देखा—मेरा चिमटा चाहे तो तुम्हारी खँजरी का पेट फाड़ डाले। बस, एक चमड़े की झिल्ली लगा दी, ढब-ढब बोलने लगी। जरा-सा पानी लग जाय तो खतम हो जाय। ​मेरा बहादुर चिमटा आग में, पानी में, आँधी में, तूफान में बराबर डटा खड़ा रहेगा।",
+      "चिमटे ने सभी को मोहित कर लिया, लेकिन अब पैसे किसके पास धरे हैं! फिर मेले से दूर निकल आये हैं, नौ कब के बज गये, धूप तेज हो रही है। घर पहुँचने की जल्दी हो रही है। बाप से जिद भी करें, तो चिमटा नहीं मिल सकता। हामिद है बड़ा चालाक। इसलिए बदमाश ने अपने पैसे बचा रखे थे।",
+      "हामिद को स्वीकार करना पड़ा कि खिलौनों को देखकर किसी की मांँ इतनी खुश न होगी, जितनी दादी चिमटे को देखकर होंगी। तीन ​पैसों ही में तो उसे सब कुछ करना था, और उन पैसों के इस उपयोग पर पछतावे की बिलकुल जरूरत न थी। फिर अब तो चिमटा रुस्तमे-हिन्द है और सभी खिलौनों का बादशाह।",
+      "अब मियाँ हामिद का हाल सुनिए। अमीना उसकी आवाज सुनते ही दौड़ी और उसे गोद में उठाकर प्यार करने लगी। सहसा उसके हाथ में चिमटा देखकर वह चौंकी।",
+      "'यह चिमटा कहाँ था?'",
+      "'मैंने मोल लिया है।' ​'कै पैसे में?",
+      "'तीन पैसे दिये।'",
+      "अमीना ने छाती पीट ली। यह कैसा बेसमझ लड़का है कि दोपहर हुआ, कुछ खाया न पिया। लाया क्या, चिमटा! सारे मेले में तुझे और कोई चीज न मिली, जो यह लोहे का चिमटा उठा लाया?",
+      "हामिद ने अपराधी-भाव से कहा—तुम्हारी उँगलियाँ तवे से जल जाती थीं; इसलिए मैंने इसे लिया।"
+    ],
+    "gaps": [
+      {
+        "afterParagraph": 5,
+        "marker": "…",
+        "skippedWikisourceParagraphs": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87
+        ]
+      },
+      {
+        "afterParagraph": 6,
+        "marker": "…",
+        "skippedWikisourceParagraphs": [
+          89,
+          90,
+          91,
+          92
+        ],
+        "note": "paragraph 93 is included only from “अब मियाँ हामिद का हाल सुनिए।” onwards"
+      }
+    ],
+    "sourceUrl": "https://hi.wikisource.org/wiki/प्रेमचंद_की_सर्वश्रेष्ठ_कहानियां/ईदगाह",
+    "revisionId": 388240
+  },
+  "recall": [
+    {
+      "id": "idgah-q1",
+      "askedBy": "अमीना",
+      "question": "हामिद ने खिलौना न लेकर चिमटा क्यों लिया?",
+      "question_en": "Why did Hamid buy the tongs instead of a toy?",
+      "options": [
+        {
+          "text": "दादी की उँगलियाँ तवे से जल जाती थीं, इसलिए",
+          "text_en": "Because his grandmother’s fingers got burnt on the griddle, he bought it for her",
+          "grade": 3
+        },
+        {
+          "text": "वह उसे बन्दूक बनाकर खेलना चाहता था",
+          "text_en": "He wanted to play at making it into a gun",
+          "grade": 0
+        },
+        {
+          "text": "उसे मिठाइयाँ खरीदनी थीं",
+          "text_en": "He wanted to buy sweets",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "चिमटा",
+        "दादी",
+        "उँगलियाँ",
+        "तवा",
+        "जलना"
+      ],
+      "where": {
+        "source": "readOn",
+        "paragraphs": [
+          12
+        ],
+        "quote": "हामिद ने अपराधी-भाव से कहा—तुम्हारी उँगलियाँ तवे से जल जाती थीं; इसलिए मैंने इसे लिया।"
+      }
+    },
+    {
+      "id": "idgah-q2",
+      "askedBy": "मोहसिन",
+      "question": "हामिद ने चिमटे को कंधे पर कैसे रखकर चला?",
+      "question_en": "How did Hamid carry the tongs on his shoulder as he walked back?",
+      "options": [
+        {
+          "text": "मानो बन्दूक है",
+          "text_en": "As though it were a gun",
+          "grade": 3
+        },
+        {
+          "text": "मानो भिश्ती है",
+          "text_en": "As though it were a water-carrier",
+          "grade": 0
+        },
+        {
+          "text": "मानो खंजरी है",
+          "text_en": "As though it were a tambourine",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "चिमटा",
+        "कंधा",
+        "बन्दूक"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "idgah-016"
+        ],
+        "quote": "हामिद ने उसे इस तरह कन्धे पर रखा, मानों बन्दूक है"
+      }
+    },
+    {
+      "id": "idgah-q3",
+      "askedBy": "दुकानदार",
+      "question": "दुकानदार ने चिमटे का दाम क्या बताया?",
+      "question_en": "What price did the shopkeeper ask for the tongs?",
+      "options": [
+        {
+          "text": "पहले छः पैसे, फिर पाँच पैसे",
+          "text_en": "First six paise, then five paise",
+          "grade": 3
+        },
+        {
+          "text": "पहले पाँच पैसे, फिर तीन पैसे",
+          "text_en": "First five paise, then three paise",
+          "grade": 0
+        },
+        {
+          "text": "पहले दो आने, फिर एक रुपया",
+          "text_en": "First two annas, then one rupee",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "दुकानदार",
+        "छः पैसे",
+        "पाँच पैसे"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "idgah-007",
+          "idgah-010"
+        ],
+        "quote": "'छः पैसे लगेंगे।' … 'ठीक-ठीक पाँच पैसे लगेंगे…'"
+      }
+    }
+  ]
+}

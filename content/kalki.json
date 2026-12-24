@@ -1,0 +1,453 @@
+{
+  "storyId": "kalki",
+  "title": "பொன்னியின் செல்வன் — கொலை வாள், அத்தியாயம் 22",
+  "titleEn": "Ponniyin Selvan — The Killer Sword, Chapter 22",
+  "language": "Tamil",
+  "langCode": "ta-IN",
+  "readerRole": "வந்தியத்தேவன்",
+  "cast": [
+    "வந்தியத்தேவன்",
+    "இளவரசி",
+    "ஆழ்வார்க்கடியான்",
+    "குந்தவை"
+  ],
+  "source": {
+    "pageTitle": "பொன்னியின் செல்வன்/கொலை வாள்/அது என்ன சத்தம்?",
+    "url": "https://ta.wikisource.org/wiki/பொன்னியின்_செல்வன்/கொலை_வாள்/அது_என்ன_சத்தம்%3F",
+    "revisionId": 1007,
+    "revisionTimestamp": "2007-10-13T09:46:33Z",
+    "revisionUser": "122.164.1.161",
+    "fetchedAt": "2026-12-24",
+    "work": "பொன்னியின் செல்வன் — கொலை வாள், அத்தியாயம் 22: \"அது என்ன சத்தம்?\" (Ponniyin Selvan, Part 1, Chapter 22)",
+    "author": "கல்கி (Kalki)",
+    "authorDeathYear": 1954,
+    "publicDomainIndia": "Public domain in India: Kalki died in 1954; life + 60 years from the following calendar year ended on 31 December 2014, so the work is in the public domain in India from 1 January 2015. The Wikisource transcription is available under CC BY-SA.",
+    "sourceFile": "sources/kalki.txt",
+    "extraction": {
+      "renderedText": "MediaWiki action=parse rendered HTML → plain text; non-empty paragraph indices 0-based",
+      "passages": {
+        "K1": "paragraph 9, sentences 1-4 of Azhwarkadiyan’s speech",
+        "K2": "paragraph 9, last sentence of speech + narration tag",
+        "K3": "paragraph 14, sentences 1-4 of Ilavarasi’s speech",
+        "K4": "paragraph 14 sentences 7-10 + tag, paragraph 15 (Vandiyathevan’s reply split into 4 short lines)",
+        "K5": "paragraphs 23-25"
+      },
+      "cuts": [
+        {
+          "afterPassage": "K1",
+          "skipped": "middle of Azhwarkadiyan’s speech in paragraph 9 (sentences 5-8)",
+          "skippedWikisourceParagraphs": [
+            9
+          ],
+          "afterLine": "kalki-004",
+          "beforeLine": "kalki-005",
+          "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+        },
+        {
+          "afterPassage": "K2",
+          "skipped": "Wikisource paragraphs 10-13 (Vandiyathevan’s reflections; boat approach)",
+          "skippedWikisourceParagraphs": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "afterLine": "kalki-006",
+          "beforeLine": "kalki-007",
+          "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+        },
+        {
+          "afterPassage": "K3",
+          "skipped": "two sentences in the middle of Ilavarasi’s speech in paragraph 14 (astrology by planets/crows)",
+          "skippedWikisourceParagraphs": [
+            14
+          ],
+          "afterLine": "kalki-010",
+          "beforeLine": "kalki-011",
+          "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+        },
+        {
+          "afterPassage": "K4",
+          "skipped": "Wikisource paragraphs 16-22",
+          "skippedWikisourceParagraphs": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "afterLine": "kalki-019",
+          "beforeLine": "kalki-020",
+          "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+        }
+      ]
+    }
+  },
+  "lines": [
+    {
+      "id": "kalki-001",
+      "speaker": "ஆழ்வார்க்கடியான்",
+      "kind": "speech",
+      "text": "\"அப்பனே!",
+      "meaning_en": "“My boy!",
+      "emotion": "sharp"
+    },
+    {
+      "id": "kalki-002",
+      "speaker": "ஆழ்வார்க்கடியான்",
+      "kind": "speech",
+      "text": "ஏன் நிற்கிறாய்!",
+      "meaning_en": "Why are you standing here!",
+      "emotion": "sharp"
+    },
+    {
+      "id": "kalki-003",
+      "speaker": "ஆழ்வார்க்கடியான்",
+      "kind": "speech",
+      "text": "இளைய பிராட்டி வெகு நேரமாய் உனக்காகக் காத்திருக்கிறார்.",
+      "meaning_en": "The younger princess has been waiting for you for a long time.",
+      "emotion": "urgent"
+    },
+    {
+      "id": "kalki-004",
+      "speaker": "ஆழ்வார்க்கடியான்",
+      "kind": "speech",
+      "text": "படகில் ஏறியதும் 'இளவரசர் வந்து விட்டார்; பத்திரமாய் இருக்கிறார்' என்ற நல்ல சமாசாரத்தை முதலில் சொல்!",
+      "meaning_en": "As soon as you board the boat, first tell the good news: “The prince has arrived; he is safe!”",
+      "emotion": "urgent"
+    },
+    {
+      "id": "kalki-005",
+      "speaker": "ஆழ்வார்க்கடியான்",
+      "kind": "speech",
+      "text": "உன்னுடைய தடபுடல் சாகஸங்களினால் எத்தனை தொந்தரவுகள் நேரிடுகின்றன?\"",
+      "meaning_en": "How many troubles arise from your rash, headlong escapades?”",
+      "emotion": "reproachful"
+    },
+    {
+      "id": "kalki-006",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "என்று ஆழ்வார்க்கடியான் சொல்லிவிட்டு, வந்தவழியாக விரைந்து திரும்பிச் சென்றான்.",
+      "meaning_en": "So saying, Azhwarkadiyan hurried back the way he had come.",
+      "emotion": "brisk"
+    },
+    {
+      "id": "kalki-007",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "\"நிமித்தக்காரா!",
+      "meaning_en": "“O soothsayer!",
+      "emotion": "haughty"
+    },
+    {
+      "id": "kalki-008",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "இளவரசர்களுக்கு மட்டுந்தான் நீ நிமித்தம் சொல்வாயா?",
+      "meaning_en": "Is it only to princes that you tell omens?",
+      "emotion": "teasing"
+    },
+    {
+      "id": "kalki-009",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "எனக்கும் சொல்வாயா?",
+      "meaning_en": "Will you tell me one too?",
+      "emotion": "teasing"
+    },
+    {
+      "id": "kalki-010",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "நிமித்தம் எப்படிச் சொல்வாய்?",
+      "meaning_en": "How do you read an omen?",
+      "emotion": "teasing"
+    },
+    {
+      "id": "kalki-011",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "கை ரேகை பார்த்துச் சொல்வாயா?..",
+      "meaning_en": "Will you tell by looking at the lines of the hand?..",
+      "emotion": "playful"
+    },
+    {
+      "id": "kalki-012",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "முகக்குறி பார்த்துத்தான் சொல்வாய் போலிருக்கிறது.",
+      "meaning_en": "It seems you read them only by looking at facial features.",
+      "emotion": "mocking"
+    },
+    {
+      "id": "kalki-013",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "இல்லாவிட்டால், ஏன் என் முகத்தையே வெறித்துப் பார்த்துக் கொண்டிருக்கிறாய்?",
+      "meaning_en": "Otherwise, why are you staring fixedly at my face?",
+      "emotion": "imperious"
+    },
+    {
+      "id": "kalki-014",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "இப்படிச் செய்தாயானால் உயர்குலத்துப் பெண்கள் யாரும் உன்னிடம் நிமித்தம் கேட்க முன்வர மாட்டார்கள்!\"",
+      "meaning_en": "If you behave like this, no woman of noble birth will come forward to ask you for omens!”",
+      "emotion": "scolding"
+    },
+    {
+      "id": "kalki-015",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "என்று அரசிளங்குமரி கூறியது வந்தியத்தேவன் செவிகளில் இனிய கிண்கிணி நாதமாகக் கேட்டது.",
+      "meaning_en": "What the royal princess said fell on Vandiyathevan’s ears like sweet anklet-tinkling.",
+      "emotion": "charmed"
+    },
+    {
+      "id": "kalki-016",
+      "speaker": "வந்தியத்தேவன்",
+      "kind": "speech",
+      "text": "\"அம்மணி!",
+      "meaning_en": "“My lady!",
+      "emotion": "respectful"
+    },
+    {
+      "id": "kalki-017",
+      "speaker": "வந்தியத்தேவன்",
+      "kind": "speech",
+      "text": "நிமித்தம் பார்ப்பதற்காகத் தங்கள் முகத்தைப் பார்க்கவில்லை.",
+      "meaning_en": "I was not looking at your face in order to read omens.",
+      "emotion": "earnest"
+    },
+    {
+      "id": "kalki-018",
+      "speaker": "வந்தியத்தேவன்",
+      "kind": "speech",
+      "text": "எங்கேயோ, எப்போதோ பார்த்த முகம்போல் இருக்கிறதே",
+      "meaning_en": "It seems like a face I have seen somewhere, sometime.",
+      "emotion": "wistful"
+    },
+    {
+      "id": "kalki-019",
+      "speaker": "வந்தியத்தேவன்",
+      "kind": "speech",
+      "text": "என்று ஞாபகப்படுத்திக்கொள்ள முயன்றேன்...\"",
+      "meaning_en": "I was trying to recollect...”",
+      "emotion": "wistful"
+    },
+    {
+      "id": "kalki-020",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "அச்சமயம் தூரத்தில் பயங்கரமான, குழப்பமான, அநேகாயிரம் குரல்களின் ஒருமித்த ஓலம்போன்ற சத்தம் எழுந்தது.",
+      "meaning_en": "At that moment a terrible, confused sound arose in the distance, like the wailing of many thousands of voices together.",
+      "emotion": "foreboding"
+    },
+    {
+      "id": "kalki-021",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "சத்தம் வந்த திசையை அரசிளங்குமரியும், வந்தியத்தேவனும் பயத்தோடும் கவலையோடும் நோக்கினார்கள்.",
+      "meaning_en": "The royal princess and Vandiyathevan looked towards the direction the sound came from, with fear and anxiety.",
+      "emotion": "alarmed"
+    },
+    {
+      "id": "kalki-022",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "\"அது என்ன ஆரவாரம்?",
+      "meaning_en": "“What is that clamour?",
+      "emotion": "startled"
+    },
+    {
+      "id": "kalki-023",
+      "speaker": "இளவரசி",
+      "kind": "speech",
+      "text": "கோபங்கொண்ட ஜனத்திரளின் கூக்குரல் போல் அல்லவா இருக்கிறது?\"",
+      "meaning_en": "Doesn’t it sound like the shouts of an angry crowd?”",
+      "emotion": "anxious"
+    },
+    {
+      "id": "kalki-024",
+      "speaker": "வந்தியத்தேவன்",
+      "kind": "speech",
+      "text": "\"ஆம்; அப்படித்தான் தோன்றுகிறது!\"",
+      "meaning_en": "“Yes; that is just how it seems!”",
+      "emotion": "tense"
+    },
+    {
+      "id": "kalki-025",
+      "speaker": "narrator",
+      "kind": "narration",
+      "text": "என்றான் வந்தியத்தேவன்.",
+      "meaning_en": "said Vandiyathevan.",
+      "emotion": "neutral"
+    }
+  ],
+  "cuts": [
+    {
+      "afterPassage": "K1",
+      "skipped": "middle of Azhwarkadiyan’s speech in paragraph 9 (sentences 5-8)",
+      "skippedWikisourceParagraphs": [
+        9
+      ],
+      "afterLine": "kalki-004",
+      "beforeLine": "kalki-005",
+      "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+    },
+    {
+      "afterPassage": "K2",
+      "skipped": "Wikisource paragraphs 10-13 (Vandiyathevan’s reflections; boat approach)",
+      "skippedWikisourceParagraphs": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "afterLine": "kalki-006",
+      "beforeLine": "kalki-007",
+      "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+    },
+    {
+      "afterPassage": "K3",
+      "skipped": "two sentences in the middle of Ilavarasi’s speech in paragraph 14 (astrology by planets/crows)",
+      "skippedWikisourceParagraphs": [
+        14
+      ],
+      "afterLine": "kalki-010",
+      "beforeLine": "kalki-011",
+      "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+    },
+    {
+      "afterPassage": "K4",
+      "skipped": "Wikisource paragraphs 16-22",
+      "skippedWikisourceParagraphs": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "afterLine": "kalki-019",
+      "beforeLine": "kalki-020",
+      "note": "cut between selected passages; see [[CUT]] marker in sources/kalki.txt"
+    }
+  ],
+  "recall": [
+    {
+      "id": "kalki-q1",
+      "askedBy": "ஆழ்வார்க்கடியான்",
+      "question": "வந்தியத்தேவன் படகில் ஏறியதும் முதலில் என்ன நல்ல சமாசாரம் சொல்ல வேண்டும்?",
+      "question_en": "What good news must Vandiyathevan tell first as soon as he gets into the boat?",
+      "options": [
+        {
+          "text": "இளவரசர் வந்து விட்டார்; பத்திரமாய் இருக்கிறார்",
+          "text_en": "That the prince has arrived and is safe",
+          "grade": 3
+        },
+        {
+          "text": "பழையாறையில் கலவரம் முடிந்தது",
+          "text_en": "That the riot in Pazhaiyarai is over",
+          "grade": 0
+        },
+        {
+          "text": "வந்தியத்தேவன் திரும்பி வந்து விட்டான்",
+          "text_en": "That Vandiyathevan has come back",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "இளவரசர்",
+        "வந்து விட்டார்",
+        "பத்திரமாய்"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "kalki-004"
+        ],
+        "quote": "'இளவரசர் வந்து விட்டார்; பத்திரமாய் இருக்கிறார்' என்ற நல்ல சமாசாரத்தை முதலில் சொல்!"
+      }
+    },
+    {
+      "id": "kalki-q2",
+      "askedBy": "இளவரசி",
+      "question": "தன் முகத்தைப் பார்த்ததற்கு வந்தியத்தேவன் என்ன காரணம் சொன்னான்?",
+      "question_en": "Why did Vandiyathevan say he had looked at her face?",
+      "options": [
+        {
+          "text": "எங்கேயோ, எப்போதோ பார்த்த முகம்போல் இருந்ததால்",
+          "text_en": "Because her face seemed like one he had seen somewhere, sometime",
+          "grade": 3
+        },
+        {
+          "text": "நிமித்தம் பார்ப்பதற்காக",
+          "text_en": "In order to read an omen",
+          "grade": 0
+        },
+        {
+          "text": "கை ரேகை பார்க்க",
+          "text_en": "In order to read her palm lines",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "முகம்",
+        "ஞாபகம்",
+        "பார்த்த முகம்போல்"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "kalki-016",
+          "kalki-017",
+          "kalki-018",
+          "kalki-019"
+        ],
+        "quote": "நிமித்தம் பார்ப்பதற்காகத் தங்கள் முகத்தைப் பார்க்கவில்லை. எங்கேயோ, எப்போதோ பார்த்த முகம்போல் இருக்கிறதே …"
+      }
+    },
+    {
+      "id": "kalki-q3",
+      "askedBy": "ஆழ்வார்க்கடியான்",
+      "question": "தூரத்தில் எழுந்த ஆரவாரத்தைப் பற்றி இளவரசி என்ன சொன்னாள்?",
+      "question_en": "What did the princess say about the commotion in the distance?",
+      "options": [
+        {
+          "text": "கோபங்கொண்ட ஜனத்திரளின் கூக்குரல் போல் இருக்கிறது",
+          "text_en": "It sounds like the cry of an angry mob",
+          "grade": 3
+        },
+        {
+          "text": "இனிய கிண்கிணி நாதம் போல் இருக்கிறது",
+          "text_en": "It sounds like sweet anklets tinkling",
+          "grade": 0
+        },
+        {
+          "text": "கடல் அலைகளின் சத்தம் போல் இருக்கிறது",
+          "text_en": "It sounds like the sound of sea waves",
+          "grade": 0
+        }
+      ],
+      "keyPoints": [
+        "ஆரவாரம்",
+        "கோபம்",
+        "ஜனத்திரள்",
+        "கூக்குரல்"
+      ],
+      "where": {
+        "source": "lines",
+        "lines": [
+          "kalki-023",
+          "kalki-024"
+        ],
+        "quote": "“அது என்ன ஆரவாரம்? கோபங்கொண்ட ஜனத்திரளின் கூக்குரல் போல் அல்லவா இருக்கிறது?”"
+      }
+    }
+  ]
+}

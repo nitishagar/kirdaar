@@ -56,6 +56,7 @@ export type RecallQuestion = {
   options: RecallChoice[];
   promptAudio?: string;
   nextAskAudio?: string;
+  nextAskAudios?: Record<string, string>;
 };
 
 export type SourceCredit = {

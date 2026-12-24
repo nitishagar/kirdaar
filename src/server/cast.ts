@@ -1,0 +1,213 @@
+// Code splits narration from quoted speech; the model only names who speaks each quote.
+import { collapseSpace } from "../shared/artifact";
+import type { SarvamClient } from "../shared/sarvam";
+
+export type CastSpan = { id: number; text: string; charStart: number; charEnd: number; kind: "quote" | "narration" };
+export type CastLabel = { id: number; speaker: string; emotion: string };
+export type CastSegment = CastSpan & { speaker: string; emotion: string };
+export type CastResult = {
+  segments: CastSegment[];
+  speakers: string[];
+  readerRole: string;
+  mode: "play" | "narration";
+  castNote: string;
+  attempts: number;
+  labels: CastLabel[];
+};
+
+const QUOTE_PAIRS: Record<string, string> = { "“": "”", '"': '"', "‘": "’" };
+
+/** Split exact source into narration and quote spans with code-point offsets. */
+export function splitQuoteSpans(text: string): CastSpan[] {
+  const chars = Array.from(text);
+  const raw: Array<{ start: number; end: number; quote: boolean }> = [];
+  let cursor = 0;
+  let i = 0;
+  while (i < chars.length) {
+    const opener = QUOTE_PAIRS[chars[i]];
+    if (opener) {
+      let close = -1;
+      for (let j = i + 1; j < chars.length; j++) {
+        if (chars[j] === opener) { close = j; break; }
+      }
+      if (close > i) {
+        if (i > cursor) raw.push({ start: cursor, end: i, quote: false });
+        raw.push({ start: i, end: close + 1, quote: true });
+        i = close + 1;
+        cursor = i;
+        continue;
+      }
+    }
+    i++;
+  }
+  if (cursor < chars.length) raw.push({ start: cursor, end: chars.length, quote: false });
+  const trimmed: CastSpan[] = [];
+  for (const piece of raw) {
+    let start = piece.start;
+    let end = piece.end;
+    while (start < end && /\s/.test(chars[start])) start++;
+    while (end > start && /\s/.test(chars[end - 1])) end--;
+    if (end <= start) continue;
+    trimmed.push({ id: trimmed.length, text: chars.slice(start, end).join(""), charStart: start, charEnd: end, kind: piece.quote ? "quote" : "narration" });
+  }
+  return trimmed;
+}
+
+function splitLongSpan(span: CastSpan, maxChars: number): CastSpan[] {
+  const chars = Array.from(span.text);
+  if (chars.length <= maxChars) return [span];
+  const pieces: CastSpan[] = [];
+  let at = 0;
+  while (at < chars.length) {
+    let end = Math.min(chars.length, at + maxChars);
+    if (end < chars.length) {
+      let cut = end;
+      while (cut > at && !/\s/.test(chars[cut - 1])) cut--;
+      if (cut > at) end = cut;
+    }
+    let s = at;
+    let e = end;
+    while (s < e && /\s/.test(chars[s])) s++;
+    while (e > s && /\s/.test(chars[e - 1])) e--;
+    if (e > s) pieces.push({ id: 0, text: chars.slice(s, e).join(""), charStart: span.charStart + s, charEnd: span.charStart + e, kind: span.kind });
+    at = end;
+  }
+  return pieces;
+}
+
+function fallbackChunkSpans(text: string, maxSegments: number, maxChars: number): CastSpan[] {
+  const chars = Array.from(text);
+  const target = Math.max(1, Math.min(maxChars, Math.ceil(chars.length / maxSegments) + 8));
+  const spans: CastSpan[] = [];
+  let at = 0;
+  while (at < chars.length) {
+    let end = Math.min(chars.length, at + target);
+    if (end < chars.length) {
+      let cut = end;
+      while (cut > at && !/\s/.test(chars[cut - 1])) cut--;
+      if (cut > at + target / 2) end = cut;
+    }
+    let s = at, e = end;
+    while (s < e && /\s/.test(chars[s])) s++;
+    while (e > s && /\s/.test(chars[e - 1])) e--;
+    if (e > s) spans.push({ id: 0, text: chars.slice(s, e).join(""), charStart: s, charEnd: e, kind: "narration" });
+    at = end;
+  }
+  return spans;
+}
+
+/** Cover the source with at most maxSegments spans, each at most maxChars code points. */
+export function buildCastSpans(text: string, maxSegments = 20, maxChars = 450): CastSpan[] {
+  let spans = splitQuoteSpans(text).flatMap((s) => splitLongSpan(s, maxChars));
+  if (spans.length > maxSegments) spans = fallbackChunkSpans(text, maxSegments, maxChars);
+  if (!spans.length) spans = fallbackChunkSpans(text, maxSegments, maxChars);
+  const chars = Array.from(text);
+  let cursor = 0;
+  let covers = true;
+  for (const span of spans) {
+    if (span.charStart < cursor || span.charEnd > chars.length || span.charEnd <= span.charStart) { covers = false; break; }
+    if (chars.slice(span.charStart, span.charEnd).join("") !== span.text) { covers = false; break; }
+    for (let k = cursor; k < span.charStart; k++) if (!/\s/.test(chars[k])) { covers = false; break; }
+    if (!covers) break;
+    cursor = span.charEnd;
+  }
+  for (let k = cursor; k < chars.length && covers; k++) if (!/\s/.test(chars[k])) covers = false;
+  if (!covers) spans = fallbackChunkSpans(text, maxSegments, maxChars);
+  return spans.map((s, id) => ({ ...s, id }));
+}
+
+export function validLabels(labels: unknown, ids: number[]): labels is CastLabel[] {
+  if (!Array.isArray(labels)) return false;
+  if (labels.length !== ids.length) return false;
+  const wanted = new Set(ids);
+  const seen = new Set<number>();
+  for (const item of labels) {
+    if (!item || typeof item !== "object") return false;
+    const rec = item as Record<string, unknown>;
+    if (!Number.isInteger(rec.id) || !wanted.has(rec.id as number) || seen.has(rec.id as number)) return false;
+    seen.add(rec.id as number);
+    if (typeof rec.speaker !== "string" || !rec.speaker.trim() || rec.speaker.length > 60) return false;
+    if (typeof rec.emotion !== "string" || !rec.emotion.trim() || rec.emotion.length > 40) return false;
+  }
+  return seen.size === ids.length;
+}
+
+export function buildCastRequest(language: string, spans: CastSpan[]) {
+  return [
+    {
+      role: "system" as const,
+      content:
+        "You are casting a story page as a voice play. Narration is already labelled narrator. " +
+        "Return ONLY JSON {\"labels\":[{\"id\":number,\"speaker\":string,\"emotion\":string}]} covering every quote span id exactly once. " +
+        "Use one stable name per character; consecutive quotes are dialogue turns and usually alternate. " +
+        "Emotion is one word (calm, warm, surprised, angry, shy, sad, playful, stern). Never rewrite or translate the text.",
+    },
+    {
+      role: "user" as const,
+      content: JSON.stringify({
+        language,
+        spans: spans.map((s) => ({ id: s.id, kind: s.kind, text: s.text })),
+      }),
+    },
+  ];
+}
+
+/** Assemble cast segments from spans and validated quote labels; narration stays narrator. */
+export function assembleCast(spans: CastSpan[], labels: CastLabel[], language: string): CastResult {
+  const byId = new Map(labels.map((l) => [l.id, l]));
+  const segments: CastSegment[] = spans.map((span) => {
+    if (span.kind === "narration") return { ...span, speaker: "narrator", emotion: "calm" };
+    const label = byId.get(span.id);
+    return { ...span, speaker: (label?.speaker ?? "narrator").trim(), emotion: (label?.emotion ?? "calm").trim() };
+  });
+  const speakers: string[] = [];
+  for (const seg of segments) if (!speakers.includes(seg.speaker)) speakers.push(seg.speaker);
+  const named = speakers.filter((s) => s !== "narrator");
+  const mode: "play" | "narration" = named.length ? "play" : "narration";
+  const readerRole = mode === "play" ? named[0] : "narrator";
+  return {
+    segments, speakers, readerRole, mode,
+    castNote: mode === "play"
+      ? "Casting may be wrong — tap a line to change who says it."
+      : "Read as narration — no speakers were clear on this page.",
+    attempts: 0, labels,
+  };
+}
+
+export type CastPageRunner = (req: { language: string; text: string; callChat: (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<string> }) => Promise<CastResult>;
+
+/** One model call for quote labels, one retry on invalid output, then honest all-narrator fallback. */
+export async function castPage(
+  client: SarvamClient,
+  text: string,
+  language: string,
+  callChat: (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<string>,
+): Promise<CastResult> {
+  const spans = buildCastSpans(text);
+  const quoteIds = spans.filter((s) => s.kind === "quote").map((s) => s.id);
+  if (!quoteIds.length) {
+    const result = assembleCast(spans, [], language);
+    result.attempts = 0;
+    return result;
+  }
+  let attempts = 0;
+  let labels: CastLabel[] = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    attempts++;
+    const raw = await callChat(buildCastRequest(language, spans));
+    try {
+      const parsed = JSON.parse(raw) as { labels?: unknown };
+      if (validLabels(parsed.labels, quoteIds)) {
+        labels = parsed.labels;
+        break;
+      }
+    } catch {
+      // invalid JSON counts as an invalid attempt
+    }
+  }
+  const result = assembleCast(spans, labels, language);
+  result.attempts = attempts;
+  return result;
+}
+
+export { collapseSpace };

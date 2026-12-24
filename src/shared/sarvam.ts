@@ -44,7 +44,7 @@ function synthWav(ms: number, tone = 240): Uint8Array {
 export class FakeSarvamClient implements SarvamClient {
   calls: RecordedCall[] = [];
   failures: Partial<Record<"visionSubmit" | "visionStatus" | "visionResult" | "tts" | "stt" | "translate" | "chat", SarvamFailure>> = {};
-  pageText = "दुकानदार ने कहा। हामिद चुप रहा।";
+  pageText = "दुकानदार ने कहा—“यह कितना है?” हामिद ने कहा—“तीन पैसे।”";
   transcriptText = "";
   translationText = "This is a test page.";
   sttTimedWords: TimedWord[] | null = null;
@@ -90,9 +90,13 @@ export class FakeSarvamClient implements SarvamClient {
     this.log("chat", { messages: req.messages, maxTokens: req.maxTokens, responseFormat: req.responseFormat });
     const last = req.messages.at(-1)?.content ?? "";
     try {
-      const payload = JSON.parse(last) as { quotes?: { id: number }[] };
+      const payload = JSON.parse(last) as { quotes?: { id: number }[]; spans?: { id: number; kind: string }[] };
       if (Array.isArray(payload.quotes)) {
         return JSON.stringify({ labels: payload.quotes.map((q, n) => ({ id: q.id, speaker: n % 2 ? "second" : "reader", emotion: "calm" })) });
+      }
+      if (Array.isArray(payload.spans)) {
+        const quotes = payload.spans.filter((sp) => sp.kind === "quote");
+        return JSON.stringify({ labels: quotes.map((q, n) => ({ id: q.id, speaker: n % 2 ? "second" : "reader", emotion: "calm" })) });
       }
     } catch { /* plain chat is fine */ }
     return "{}";

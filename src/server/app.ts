@@ -32,6 +32,7 @@ import { SpendError, reserveBudget, releaseReservation, settleReservation, markP
 import { upperBoundPaise } from "./pricing";
 import { parseAudioDurationMs } from "../reading/follow";
 import { loadBundledArtifacts } from "./pages-data";
+import { audioResponse, castJob, lineForSegment, pollParseJob, startParseJob } from "./page";
 
 export type HandlerOptions = { sarvam?: SarvamClient; now?: () => number };
 
@@ -153,7 +154,7 @@ export async function handleRequest(
         optionIndex: body.optionIndex === undefined ? undefined : Number(body.optionIndex),
         answer: typeof body.answer === "string" ? body.answer.slice(0, 2000) : undefined,
         preview: !!body.preview,
-        expectedUpdatedAt: body.expectedUpdatedAt === undefined ? null : (body.expectedUpdatedAt as number | null),
+        expectedUpdatedAt: body.expectedUpdatedAt === undefined ? undefined : Number(body.expectedUpdatedAt),
       }, now());
       return finish(attachCookie(respondJson(result), profile));
     }
@@ -201,8 +202,69 @@ export async function handleRequest(
       }
     }
 
-    if (path === "/api/audio" || path.startsWith("/api/audio/")) {
-      return finish(respondError(ERR.NOT_FOUND, "Not found.", 404));
+    if (path === "/api/page/parse" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now());
+      if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
+      const contentType = request.headers.get("content-type") || "";
+      if (!contentType.includes("multipart/form-data")) {
+        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Send the page as a photo.", 400), profile));
+      }
+      let form: FormData;
+      try { form = await request.formData(); } catch { return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Could not read the photo.", 400), profile)); }
+      const file = form.get("image");
+      if (!(file instanceof File)) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "A page photo is required.", 400), profile));
+      if (file.size === 0) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The photo is empty.", 400), profile));
+      if (file.size > LIMITS.imageBytes) return finish(attachCookie(respondError(ERR.INVALID_INPUT, "The photo is larger than 10 MiB.", 400), profile));
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Send a PNG, JPEG or WebP photo.", 400), profile));
+      }
+      const language = String(form.get("language") || "");
+      if (!isLanguageCode(language)) {
+        return finish(attachCookie(respondError(ERR.INVALID_INPUT, "Choose Hindi, Bengali or Tamil.", 400), profile));
+      }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const ipHash = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
+      const result = await startParseJob(env, provideClient, profile.profileId, { bytes, mime: file.type, language, ipHash }, now());
+      return finish(attachCookie(respondJson(result), profile));
+    }
+
+    if (path.startsWith("/api/page/parse/") && request.method === "GET") {
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
+      const jobId = decodeURIComponent(path.slice("/api/page/parse/".length));
+      const result = await pollParseJob(env, provideClient, profile.profileId, jobId, now());
+      return finish(respondJson(result));
+    }
+
+    if (path === "/api/page/cast" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
+      const jobId = typeof body.jobId === "string" ? body.jobId : "";
+      if (!jobId) return finish(respondError(ERR.INVALID_INPUT, "jobId is required.", 400));
+      const ipHash = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
+      const result = await castJob(env, provideClient, profile.profileId, jobId, ipHash, now());
+      return finish(respondJson(result));
+    }
+
+    if (path === "/api/page/line" && request.method === "POST") {
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
+      const jobId = typeof body.jobId === "string" ? body.jobId : "";
+      const index = Number(body.index);
+      if (!jobId || !Number.isInteger(index)) return finish(respondError(ERR.INVALID_INPUT, "jobId and index are required.", 400));
+      const ipHash = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
+      const speaker = typeof body.speaker === "string" ? body.speaker : undefined;
+      const result = await lineForSegment(env, provideClient, profile.profileId, jobId, index, speaker, ipHash, now());
+      return finish(respondJson(result));
+    }
+
+    if (path.startsWith("/api/audio/") && request.method === "GET") {
+      const key = decodeURIComponent(path.slice("/api/audio/".length));
+      return finish(await audioResponse(env, key));
     }
 
     if (path.startsWith("/api/")) return finish(respondError(ERR.NOT_FOUND, "Not found.", 404));

@@ -30,7 +30,7 @@ export class SqliteD1 implements D1Database {
   db: DatabaseSync;
   constructor() {
     this.db = new DatabaseSync(":memory:");
-    const dir = path.resolve(import.meta.dirname, "../../migrations");
+    const dir = path.resolve(process.cwd(), "migrations");
     for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
       this.db.exec(fs.readFileSync(path.join(dir, file), "utf8"));
     }

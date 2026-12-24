@@ -1,0 +1,62 @@
+import { test, expect } from "./fixtures";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+
+test.describe("recall and due card", () => {
+  test("first visit has no due card; a due item greets on landing and answering shows the next date", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("app-title")).toBeVisible();
+    await expect(page.getByTestId("due-card")).toHaveCount(0);
+    const profile = await page.evaluate(async () => (await fetch("/api/profile")).json() as Promise<{ id: string }>);
+    const answer = await page.evaluate(async () => (await fetch("/api/recall/answer", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ storyId: "idgah", itemId: "idgah-q1", optionIndex: 0, preview: false }),
+    })).json());
+    expect(answer.written).toBe(true);
+    const root = path.resolve(import.meta.dirname, "../..");
+    execFileSync(path.join(root, "node_modules/.bin/wrangler"), [
+      "d1", "execute", "DB", "--local", "--config", "wrangler.jsonc", "--persist-to", ".wrangler/state",
+      "--command", `UPDATE recall SET due_at = 0 WHERE profile_id = '${profile.id}'`,
+    ], { cwd: root, stdio: "ignore" });
+    await page.goto("/");
+    await expect(page.getByTestId("due-card")).toBeVisible();
+    await expect(page.getByTestId("due-card")).toContainText("चिमटा");
+    await page.getByTestId("due-answer").click();
+    await expect(page).toHaveURL(/\/read\/idgah\?recall=1$/);
+    await expect(page.getByTestId("recall-modal")).toBeVisible();
+    await page.getByTestId("recall-option-0").click();
+    await page.getByTestId("recall-submit").click();
+    await expect(page.getByTestId("recall-next-date")).toContainText(/\d{4}-\d{2}-\d{2}/);
+    await expect(page.getByTestId("recall-next-audio")).toHaveCount(1);
+    await page.getByRole("button", { name: "Back to the page" }).click();
+    await page.goto("/");
+    await expect(page.getByTestId("due-card")).toHaveCount(0);
+  });
+
+  test("preview writes nothing; a real answer saves a date that survives reload", async ({ page }) => {
+    await page.goto("/read/idgah");
+    await page.getByTestId("menu-button").click();
+    await page.getByTestId("menu-recall").click();
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    await expect(page.getByTestId("recall-preview")).not.toBeChecked();
+    await page.getByTestId("recall-option-0").click();
+    await page.getByTestId("recall-preview").check();
+    await page.getByTestId("recall-submit").click();
+    await expect(page.getByTestId("recall-result")).toContainText("Preview only");
+    await expect(page.getByTestId("recall-result")).toContainText("Grade 3 / 3");
+    await page.getByRole("button", { name: "Back to the page" }).click();
+    await page.reload();
+    await page.getByTestId("menu-button").click();
+    await page.getByTestId("menu-recall").click();
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    await expect(page.getByTestId("recall-scheduled")).toHaveCount(0);
+    await page.getByTestId("recall-option-0").click();
+    await page.getByTestId("recall-submit").click();
+    await expect(page.getByTestId("recall-result")).toContainText("Saved to your reading schedule");
+    await page.getByRole("button", { name: "Back to the page" }).click();
+    await page.reload();
+    await page.getByTestId("menu-button").click();
+    await page.getByTestId("menu-recall").click();
+    await expect(page.getByTestId("recall-scheduled")).toContainText(/\d{4}-\d{2}-\d{2}/);
+  });
+});

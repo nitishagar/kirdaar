@@ -38,7 +38,7 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
               <p className="eyebrow">A question from yesterday</p>
               <strong>{due[0].askedBy ? `${due[0].askedBy} asks:` : "A character asks:"} {due[0].question}</strong>
             </div>
-            <button className="btn primary small" data-testid="due-answer" onClick={() => navigate(`/read/${due[0].storyId ?? hero?.id ?? "idgah"}`)}>Answer</button>
+            <button className="btn primary small" data-testid="due-answer" onClick={() => navigate(`/read/${due[0].storyId ?? hero?.id ?? "idgah"}?recall=1`)}>Answer</button>
           </section>
         )}
         {hero && (

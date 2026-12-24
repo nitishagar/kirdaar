@@ -47,7 +47,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const [feedback, setFeedback] = useState("");
   const [heard, setHeard] = useState<{ tokens: string[]; matched: Set<number> } | null>(null);
   const [verifiedCount, setVerifiedCount] = useState(0);
-  const [showRecall, setShowRecall] = useState(false);
+  const [showRecall, setShowRecall] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("recall") === "1");
   const [performance, setPerformance] = useState(false);
   const [recordingsVersion, setRecordingsVersion] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -119,9 +119,9 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
 
   const words = segment?.words ?? [];
 
-  const saveProgress = useCallback((linesRead: number) => {
+  const saveProgress = useCallback(async (linesRead: number) => {
     if (!artifact) return;
-    fetch("/api/progress", {
+    await fetch("/api/progress", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ storyId: artifact.storyId, level: Math.max(0, READER_LEVELS.indexOf(level)), linesRead, wordsRead: linesRead * 10, completed: performance }),
@@ -131,7 +131,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const finishScene = useCallback(() => {
     setPlaying(false); setPlayIntent(false); setStarted(true);
     setPerformance(true);
-    saveProgress(verifiedCount);
+    void saveProgress(verifiedCount);
   }, [saveProgress, verifiedCount]);
 
   const goTo = useCallback((index: number, autoPlay: boolean) => {
@@ -241,12 +241,12 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           setRecordingsVersion((v) => v + 1);
           const matched = new Set<number>();
           for (const pair of outcome.comparison.pairs) if (pair.weight >= 0.5) matched.add(pair.heardIndex);
-          setHeard({ tokens: outcome.comparison.heardWords, matched });
           setAwaitingTurn(false);
           setFeedback(COPY.cheerAdvance);
           const nextVerified = verifiedCount + 1;
           setVerifiedCount(nextVerified);
-          saveProgress(nextVerified);
+          await saveProgress(nextVerified);
+          setHeard({ tokens: outcome.comparison.heardWords, matched });
           setChecking(false);
           if (timerRef.current !== null) window.clearTimeout(timerRef.current);
           timerRef.current = window.setTimeout(() => {
@@ -431,7 +431,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           onLevel={(l) => { setLevel(l); setMenuOpen(false); }}
           meaning={showMeaning}
           onMeaning={setShowMeaning}
-          onRecall={() => { setShowRecall(true); saveProgress(verifiedCount); }}
+          onRecall={() => { setShowRecall(true); void saveProgress(verifiedCount); }}
           onNavigate={(to) => { setMenuOpen(false); navigate(to); }}
         />
       )}

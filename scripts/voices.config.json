@@ -1,0 +1,51 @@
+{
+  "note": "One config for every bundled voice. Swap a voice here and re-run build-pages --live for that story.",
+  "stories": {
+    "idgah": {
+      "langCode": "hi-IN",
+      "voices": {
+        "narrator": { "voice": "tanya_hi_narration", "model": "bulbul:v4-flash" },
+        "हामिद": { "voice": "chhavi_hi_kids", "model": "bulbul:v4-flash" },
+        "दुकानदार": { "voice": "shubh_hi_customer", "model": "bulbul:v4-flash" },
+        "मोहसिन": { "voice": "kunal_hi_kids", "model": "bulbul:v4-flash" },
+        "अमीना": { "voice": "ritu_hi_customer_warm", "model": "bulbul:v4-flash" }
+      }
+    },
+    "kabuliwala": {
+      "langCode": "bn-IN",
+      "voices": {
+        "narrator": { "voice": "arnab_bn_conversation", "model": "bulbul:v4-flash" },
+        "মিনি": { "voice": "roopa_bn_conversational", "model": "bulbul:v4-flash" },
+        "মা": { "voice": "priya", "model": "bulbul:v3" },
+        "কাবুলিওয়ালা": { "voice": "bimal_bn_suspense", "model": "bulbul:v4-flash" },
+        "বাবা": { "voice": "arnab_bn_conversation", "model": "bulbul:v4-flash" }
+      }
+    },
+    "kalki": {
+      "langCode": "ta-IN",
+      "voices": {
+        "narrator": { "voice": "aravind_ta_ads", "model": "bulbul:v4-flash" },
+        "வந்தியத்தேவன்": { "voice": "arun_ta_customer", "model": "bulbul:v4-flash" },
+        "இளவரசி": { "voice": "meenakshi_ta_narration", "model": "bulbul:v4-flash" },
+        "ஆழ்வார்க்கடியான்": { "voice": "aravind_ta_suspense", "model": "bulbul:v4-flash" }
+      }
+    }
+  },
+  "nextAsk": {
+    "hi-IN": {
+      "1": "मैं कल फिर पूछूँगा।",
+      "3": "तीन दिन बाद फिर पूछूँगा।",
+      "7": "एक हफ़्ते बाद फिर पूछूँगा।"
+    },
+    "bn-IN": {
+      "1": "আমি কাল আবার জিজ্ঞাসা করব।",
+      "3": "তিন দিন পরে আবার জিজ্ঞাসা করব।",
+      "7": "এক সপ্তাহ পরে আবার জিজ্ঞাসা করব।"
+    },
+    "ta-IN": {
+      "1": "நான் நாளை மீண்டும் கேட்பேன்.",
+      "3": "மூன்று நாட்கள் கழித்து மீண்டும் கேட்பேன்.",
+      "7": "ஒரு வாரம் கழித்து மீண்டும் கேட்பேன்."
+    }
+  }
+}

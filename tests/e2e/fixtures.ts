@@ -78,7 +78,11 @@ const MEDIA_CLOCK = () => {
 };
 
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, testInfo) => {
+    let h = 0;
+    for (const ch of testInfo.testId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const ip = `10.${(h % 200) + 1}.${((h >> 8) % 250) + 1}.${((h >> 16) % 250) + 2}`;
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": ip, "cf-connecting-ip": ip });
     await page.addInitScript(MEDIA_CLOCK);
     await use(page);
   },

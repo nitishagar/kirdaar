@@ -61,13 +61,15 @@ function toWordTimings(raw: unknown): TimedWord[] | undefined {
 
 export class HttpSarvamClient implements SarvamClient {
   private readonly key: string;
-  constructor(key: string) {
+  private readonly timeoutMs: number;
+  constructor(key: string, timeoutMs = CALL_TIMEOUT_MS) {
     this.key = key;
+    this.timeoutMs = timeoutMs;
   }
 
   private async request(path: string, init: RequestInit = {}): Promise<Response> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), CALL_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const headers = new Headers(init.headers);
     headers.set("api-subscription-key", this.key);
     try {
@@ -118,7 +120,7 @@ export class HttpSarvamClient implements SarvamClient {
     const target = link.download_url || link.url;
     if (!target) throw new SarvamFailure(ERR.PROVIDER_ERROR, "Vision returned no download URL.");
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), CALL_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
       const zipRes = await fetch(target, { signal: controller.signal });
       if (!zipRes.ok) throw new SarvamFailure(ERR.PROVIDER_ERROR, "Could not download the Vision result.", 502);
