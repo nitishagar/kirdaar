@@ -81,9 +81,16 @@ export function cleanVisionText(raw: string): string {
 }
 
 const LIVE_VOICES: Record<LanguageCode, string[]> = {
-  "hi-IN": ["tanya_hi_narration", "chhavi_hi_kids", "shubh_hi_customer", "kunal_hi_kids", "ritu_hi_customer_warm"],
+  "hi-IN": [
+    "tanya_hi_narration", "chhavi_hi_kids", "shubh_hi_customer", "kunal_hi_kids",
+    "ritu_hi_customer_warm", "ratan_hi_documentary", "aarti_hi_customer",
+    "roopa_hi_narration", "shreya_hi_conversational", "mani_hi_conversational",
+  ],
   "bn-IN": ["arnab_bn_conversation", "roopa_bn_conversational", "bimal_bn_suspense"],
-  "ta-IN": ["aravind_ta_ads", "arun_ta_customer", "meenakshi_ta_narration", "aravind_ta_suspense"],
+  "ta-IN": [
+    "aravind_ta_ads", "arun_ta_customer", "meenakshi_ta_narration", "aravind_ta_suspense",
+    "gokul_ta_narration", "vijay_ta_narration", "thenmozhi_ta_customer", "nila_ta_customer",
+  ],
 };
 
 export function assignVoices(speakers: string[], language: LanguageCode): Record<string, string> {
