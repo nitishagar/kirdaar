@@ -1,27 +1,6 @@
 import { test, expect } from "./fixtures";
 import { PRIVACY_SENTENCE } from "../../src/player/copy";
-
-async function installFakeMic(page: import("@playwright/test").Page) {
-  await page.addInitScript(() => {
-    const stream = { getTracks: () => [{ stop() {} }] };
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: async () => stream } });
-    class FakeRecorder {
-      static isTypeSupported() { return true; }
-      state = "inactive";
-      mimeType = "audio/webm";
-      ondataavailable: ((ev: { data: Blob }) => void) | null = null;
-      onstop: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      start() { this.state = "recording"; }
-      stop() {
-        this.state = "inactive";
-        this.ondataavailable?.({ data: new Blob(["fake-voice-bytes"], { type: "audio/webm" }) });
-        this.onstop?.();
-      }
-    }
-    Object.defineProperty(window, "MediaRecorder", { configurable: true, writable: true, value: FakeRecorder });
-  });
-}
+import { installFakeMic, tap } from "./util";
 
 async function readerLineText(page: import("@playwright/test").Page): Promise<string> {
   const res = await page.request.get("/fixture/idgah/manifest.json");
@@ -34,7 +13,7 @@ test.describe("the reader's turn", () => {
     let sttCalls = 0;
     page.on("request", (req) => { if (req.url().includes("/api/stt")) sttCalls++; });
     await page.goto("/read/fixture");
-    await page.getByTestId("my-turn").click();
+    await tap(page, "my-turn");
     await expect(page.getByTestId("your-turn")).toBeVisible();
     await expect(page.getByTestId("privacy-sentence")).toHaveText(PRIVACY_SENTENCE);
     const readerIndex = Number(await page.locator(".line.current").getAttribute("data-line"));
@@ -62,10 +41,10 @@ test.describe("the reader's turn", () => {
     const line = await readerLineText(page);
     await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: line }) }));
     await page.goto("/read/fixture");
-    await page.getByTestId("my-turn").click();
+    await tap(page, "my-turn");
     const readerIndex = Number(await page.locator(".line.current").getAttribute("data-line"));
-    await page.getByTestId("read-aloud").click();
-    await page.getByTestId("read-aloud").click();
+    await tap(page, "read-aloud");
+    await tap(page, "read-aloud");
     await expect(page.getByTestId("heard-words")).toBeVisible();
     await expect(page.locator(".heard-word.matched").first()).toBeVisible();
     await expect(page.getByRole("button", { name: /continue/i })).toHaveCount(0);
@@ -76,10 +55,10 @@ test.describe("the reader's turn", () => {
     await installFakeMic(page);
     await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "zzzz qqqq" }) }));
     await page.goto("/read/fixture");
-    await page.getByTestId("my-turn").click();
+    await tap(page, "my-turn");
     const readerIndex = await page.locator(".line.current").getAttribute("data-line");
-    await page.getByTestId("read-aloud").click();
-    await page.getByTestId("read-aloud").click();
+    await tap(page, "read-aloud");
+    await tap(page, "read-aloud");
     await expect(page.getByTestId("your-turn")).toContainText(/Try/);
     await expect(page.locator(".line.current")).toHaveAttribute("data-line", readerIndex ?? "");
     await expect(page.getByTestId("your-turn")).toBeVisible();
