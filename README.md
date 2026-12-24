@@ -39,7 +39,7 @@ Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run 
 | Matched indices include the first word | `tests/reading/policy.test.ts::follow policy outcomes exact match advances and matched indices include the first word (0)` |
 | STT rejects over-limit and bad-language input before the provider | `tests/server/stt.test.ts::POST /api/stt validation and product rules rejects 31 s WAV, 31 s WebM, 1 MiB+1 and en-IN with 400 before any provider call` |
 | STT 402 refunds the quota hold and cap refusal makes no call | `tests/server/stt.test.ts::POST /api/stt validation and product rules a 402 refunds the quota hold; a cap refusal leaves quota unchanged and makes no call` |
-| Quota caps hold 10 read-aloud/day and 1 upload/day with concurrency safety | `tests/server/quota.test.ts::profile quotas and holds concurrent holds at cap-1 allow exactly one` |
+| Quota caps hold 60 read-aloud/day and 1 upload/day with concurrency safety | `tests/server/quota.test.ts::profile quotas and holds concurrent holds at cap-1 allow exactly one` |
 | Salted IP-day caps 10 new profiles and 30 paid calls and purges after 2 days | `tests/server/quota.test.ts::salted ip_day caps caps 10 new profiles and 30 paid calls per salted IP per day` |
 | Recall schedule uses 09:00 IST and 1/3/7 day intervals | `tests/reading/schedule.test.ts::schedule due at exactly 09:00 IST on target day, before/at/after boundary` |
 | Recall preview writes nothing and a real answer writes the next date | `tests/server/recall.test.ts::recall API first-visit due list is empty; preview writes nothing; a real answer writes the next 09:00 IST date; double submit writes once` |
@@ -71,4 +71,10 @@ Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run 
 | Real-time performance replay advances, plays the recorded blob, reaches the last line, then applause (all three stories) | `tests/e2e/replay-real.spec.ts::idgah: real-time scene -> read one line -> replay advances, plays recorded blob, reaches last line, then applause` |
 | Claims check fails on a missing or failing test | `tests/scripts/claims.test.ts::claims check fails when the named test is absent` |
 | Local submission check passes on the repo | `tests/scripts/submission.test.ts::submission check passes the local check on the actual repo` |
+| Speech check outcomes (good, wrong, provider error, quota limit) flow through to the performance and keep the latest recording | `tests/e2e/speech.spec.ts::speech check outcomes through the performance good read counts once, replays the recorded blob, and Read it again keeps the count and resets the replay` |
+| A failed read keeps the recording and shows heard words/help without counting | `tests/e2e/speech.spec.ts::speech check outcomes through the performance wrong read keeps the line, shows heard words and help, and keeps the latest recording for the performance` |
+| Provider errors and quota limits show friendly copy with no provider names/codes | `tests/e2e/speech.spec.ts::speech check outcomes through the performance provider error and quota limit show friendly copy without provider names/codes, and keep the recording` |
+| Puppet drawings (getBBox) fill the stage scale, feet align, labels sit under feet, You badge above the reader's head | `tests/e2e/stage.spec.ts::stage at 390 puppets fill 45-55% of the stage, one lit figure, You badge, meaning default hides in one tap, three controls` |
+| Longest line of every story fits at 390x844 with nothing overlapping | `tests/e2e/layout.spec.ts::layout and targets the longest line of every story fits at 390x844 with nothing overlapping` |
+| Recorder auto-stops at the 15 s UI cap | `tests/reading/mic.test.ts::recorder 15 s cap auto-stops after the requested 15000 ms limit and resolves the blob` |
 | Health exposes only ok/version/public and /api/budget is gone | `tests/server/hygiene.test.ts::surface hygiene health exposes only ok/version/public; /api/budget is gone` |

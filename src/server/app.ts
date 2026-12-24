@@ -171,21 +171,25 @@ export async function handleRequest(
       const mime = (request.headers.get("content-type") || "audio/webm").split(";")[0].trim();
       const bytes = new Uint8Array(await request.arrayBuffer());
       const language = url.searchParams.get("language") || request.headers.get("x-language") || "";
-      if (!isLanguageCode(language)) return finish(respondError(ERR.INVALID_INPUT, "That story language is not supported.", 400));
-      if (bytes.length < 16) return finish(respondError(ERR.INVALID_INPUT, "The recording is empty.", 400));
-      if (bytes.length > LIMITS.utteranceBytes) return finish(respondError(ERR.INVALID_INPUT, "The recording is too large.", 400));
       const declared = Number(request.headers.get("x-duration-ms") || url.searchParams.get("duration_ms") || "");
+      const refuse = (message: string) => {
+        console.warn(`stt refused: bytes=${bytes.length} type=${mime} declaredMs=${Number.isFinite(declared) ? declared : "none"}`);
+        return finish(respondError(ERR.INVALID_INPUT, message, 400));
+      };
+      if (!isLanguageCode(language)) return refuse("That story language is not supported.");
+      if (bytes.length < 256) return refuse("We couldn't hear that. Try again, or tap to continue.");
+      if (bytes.length > LIMITS.utteranceBytes) return refuse("The recording is too long. Try again, or tap to continue.");
       let measured: number | null = null;
       if (mime.includes("wav")) {
         const wav = parseWav(bytes);
-        if (!wav) return finish(respondError(ERR.INVALID_INPUT, "That WAV recording is not readable.", 400));
+        if (!wav) return refuse("We couldn't hear that. Try again, or tap to continue.");
         if (wav.sampleRate < 4000 || wav.sampleRate > 96000 || wav.channels < 1 || wav.channels > 2 || ![8, 16, 24, 32].includes(wav.bitsPerSample)) {
-          return finish(respondError(ERR.INVALID_INPUT, "That WAV recording has an unsupported format.", 400));
+          return refuse("We couldn't hear that. Try again, or tap to continue.");
         }
         const expectedBlock = (wav.channels * wav.bitsPerSample) / 8;
         const headerRate = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(28, true);
         if (wav.blockAlign !== expectedBlock || headerRate !== wav.sampleRate * expectedBlock) {
-          return finish(respondError(ERR.INVALID_INPUT, "That WAV recording has an invalid header.", 400));
+          return refuse("We couldn't hear that. Try again, or tap to continue.");
         }
         measured = wav.durationMs;
       } else {
@@ -194,7 +198,7 @@ export async function handleRequest(
       const durationMs = measured ?? (Number.isFinite(declared) && declared > 0 ? declared : null);
       const estimated = durationMs ?? estimateUtteranceMs(bytes.length, mime);
       if (estimated > LIMITS.utteranceMs || (measured !== null && measured > LIMITS.utteranceMs)) {
-        return finish(respondError(ERR.INVALID_INPUT, "Keep each recording to 30 seconds or less.", 400));
+        return refuse("Keep each recording to 30 seconds or less.");
       }
       const profile = await loadOrCreateProfile(env, request, url, now());
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
@@ -203,7 +207,7 @@ export async function handleRequest(
       if (!(await reservePaidCallForIp(env, saltedIp, now()))) {
         return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
       }
-      const estimate = upperBoundPaise("stt", { seconds: 30 });
+      const estimate = upperBoundPaise("stt", { seconds: Math.max(0.5, estimated / 1000) });
       const lease = await reserveBudget(env, { op: "stt", estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
       if (lease.replay && lease.cached) return finish(attachCookie(respondJson(lease.cached), profile));
       await markProviderCalled(env, lease, now());

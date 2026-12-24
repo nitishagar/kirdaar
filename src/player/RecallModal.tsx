@@ -84,9 +84,11 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
         const { audio, mime } = await rec.finish();
         const res = await fetch(`/api/stt?language=${encodeURIComponent(langCode)}`, { method: "POST", headers: { "content-type": mime || "audio/webm" }, body: audio });
         const data = (await res.json()) as { transcript?: string; message?: string };
-        if (!res.ok) setError(data.message || "Voice answer is unavailable; tap an answer instead.");
-        else if (data.transcript) { setAnswer(data.transcript); setSelected(null); }
-        else setError("I could not hear words. Try again or tap an answer.");
+        if (!res.ok) {
+          const code = (data as { error?: string }).error || "";
+          setError(code === "QUOTA_REACHED" ? "You've reached today's read-aloud limit. Tap an answer instead." : "We couldn't hear that. Try again, or tap an answer.");
+        } else if (data.transcript) { setAnswer(data.transcript); setSelected(null); }
+        else setError("We couldn't hear that. Try again, or tap an answer.");
       } catch { setError("Recording failed; tap an answer instead."); }
       finally { setBusy(false); }
       return;

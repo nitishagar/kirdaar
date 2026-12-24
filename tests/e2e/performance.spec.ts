@@ -20,6 +20,7 @@ test.describe("Watch your performance", () => {
     }
     await expect(page.getByTestId("performance")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".puppet.lead-light")).toHaveCount(1);
+    await expect(page.locator(".puppet.speaking")).toHaveCount(1, { timeout: 5000 });
     await expect(page.getByTestId("perf-replay")).toBeVisible();
     await expect(page.getByTestId("perf-readon")).toBeVisible();
     // Applause comes at the end, not at the start.

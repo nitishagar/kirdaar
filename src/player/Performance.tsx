@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PageArtifact } from "../shared/contracts";
 import { COPY } from "./copy";
 import { PuppetFigure, figuresForSpeakers } from "./Puppets";
+import { PUPPET_META } from "./puppetMeta";
+import type { CSSProperties } from "react";
 
 export type PerformanceProps = {
   artifact: PageArtifact;
@@ -98,7 +100,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
     : segment.text;
 
   return (
-    <div className={`performance-shell${ended ? " ended" : ""}`} data-testid="performance" data-playing={playing ? "true" : "false"} data-current-index={index} data-last-index={total - 1} data-recorded-voice={isReader && clip ? "true" : "false"} data-ended={ended ? "true" : "false"}>
+    <div className={`performance-shell${ended ? " ended" : ""}`} data-testid="performance" data-playing={playing ? "true" : "false"} data-current-index={index} data-last-index={total - 1} data-recorded-voice={isReader && clip ? "true" : "false"} data-ended={ended ? "true" : "false"} data-lines-read-aloud={linesReadAloud} data-lang={artifact.langCode}>
       <header className="topbar">
         <button className="toplink" onClick={onShelf}>← {COPY.shelf}</button>
         <div className="brand">{COPY.performanceTitle}</div>
@@ -108,13 +110,17 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
       <section className="stage performance-stage" aria-label="Your performance">
         <div className="stage-curtain-top" aria-hidden="true" />
         <div className="puppets" data-testid="puppets">
-          {figures.map((f) => (
-            <div key={f.speaker} className={`puppet${segment?.speaker === f.speaker ? " speaking" : ""}${f.isReader ? " lead-light" : ""}`} data-speaker={f.speaker}>
-              {f.isReader && <span className="you-badge">You</span>}
-              <PuppetFigure figure={f.figure} lit={segment?.speaker === f.speaker} busy={playing && segment?.speaker === f.speaker} />
-              <span className="name">{f.label}</span>
-            </div>
-          ))}
+          {figures.map((f) => {
+            const meta = PUPPET_META[f.figure] ?? { headTop: 0.3, feet: 0.975, headX: 0.5 };
+            return (
+              <div key={f.speaker} className={`puppet${segment?.speaker === f.speaker ? " speaking" : ""}${f.isReader ? " lead-light" : ""}`} data-speaker={f.speaker}
+                style={{ "--head-top": `${meta.headTop * 100}%`, "--feet-top": `${meta.feet * 100}%`, "--head-x": `${meta.headX * 100}%` } as CSSProperties}>
+                {f.isReader && <span className="you-badge">You</span>}
+                <PuppetFigure figure={f.figure} lit={segment?.speaker === f.speaker} busy={playing && segment?.speaker === f.speaker} />
+                <span className="name">{f.label}</span>
+              </div>
+            );
+          })}
         </div>
         <div className="lines performance-lines">
           <p className="line active" data-testid="perf-line">
@@ -127,6 +133,13 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
           {recordings.size === 0 && (
             <p className="perf-note" data-testid="perf-no-recordings">You did not record your lines this time, so the cast voice plays them.</p>
           )}
+          {ended && (
+            <div className="applause" data-testid="applause">
+              <strong>{COPY.applause}</strong>
+              <span data-testid="applause-count">{linesReadAloud} line{linesReadAloud === 1 ? "" : "s"} read aloud</span>
+              <span className="applause-note">gone when this tab closes</span>
+            </div>
+          )}
         </div>
       </section>
       {blocked && !playing && !ended && (
@@ -134,12 +147,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
           <button className="btn primary" data-testid="perf-play" onClick={() => void startPlayback(index)}>▶ Play the scene</button>
         </div>
       )}
-      {ended && (
-        <div className="applause" data-testid="applause">
-          <strong>{COPY.applause}</strong>
-          <span>{linesReadAloud} line{linesReadAloud === 1 ? "" : "s"} read aloud · gone when this tab closes</span>
-        </div>
-      )}
+
       <div className="perf-actions">
         <button className="btn primary" data-testid="perf-replay" onClick={restart}>{COPY.readAgain}</button>
         <button className="btn ghost" data-testid="perf-readon" onClick={onReadOn}>{COPY.readOn} →</button>

@@ -17,7 +17,11 @@ const MEDIA_CLOCK = () => {
   Object.defineProperty(proto, "src", {
     configurable: true,
     get(this: object) { return sources.get(this) ?? ""; },
-    set(this: object, value: unknown) { sources.set(this, String(value)); },
+    set(this: object, value: unknown) {
+      sources.set(this, String(value));
+      const s = state.get(this);
+      if (s) s.t = 0;
+    },
   });
   Object.defineProperty(proto, "load", { configurable: true, writable: true, value() {} });
   Object.defineProperty(proto, "duration", { configurable: true, get() { return 2; } });

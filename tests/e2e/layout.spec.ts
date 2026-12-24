@@ -67,6 +67,54 @@ test.describe("layout and targets", () => {
     await check("/how-it-works");
   });
 
+  test("the longest line of every story fits at 390x844 with nothing overlapping", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const id of ["idgah", "kabuliwala", "kalki"]) {
+      const m = await (await page.request.get(`/pages/${id}/manifest.json`)).json() as { segments: Array<{ id: number; text: string }> };
+      let longest = m.segments[0];
+      for (const seg of m.segments) if (Array.from(seg.text).length > Array.from(longest.text).length) longest = seg;
+      await page.goto(`/read/${id}`);
+      await page.getByTestId("reader").waitFor();
+      for (let i = 0; i < m.segments.length * 4; i++) {
+        const current = Number(await page.locator(".line.current").getAttribute("data-line"));
+        if (current === longest.id) break;
+        const clicked = await page.evaluate(() => {
+          const turn = document.querySelector('[data-testid="tap-continue"]') as HTMLElement | null;
+          if (turn) { turn.click(); return true; }
+          document.querySelector('[data-testid="player-audio"]')?.dispatchEvent(new Event("ended"));
+          return false;
+        });
+        void clicked;
+        await page.waitForTimeout(25);
+      }
+      await expect(page.locator(".line.current")).toHaveAttribute("data-line", String(longest.id));
+      expect(await overflow(page), `overflow ${id}`).toBeLessThanOrEqual(1);
+      const boxes = await page.evaluate(() => {
+        const rect = (el: Element | null) => el ? el.getBoundingClientRect().toJSON() : null;
+        const cur = document.querySelector(".line.current");
+        const meaning = document.querySelector(".line.current .meaning");
+        const prev = document.querySelector(".line.past");
+        const next = document.querySelector(".line.next");
+        const stage = document.querySelector('[data-testid="stage"]');
+        const title = document.querySelector(".small-brand");
+        return { cur: rect(cur), meaning: rect(meaning), prev: rect(prev), next: rect(next), stage: rect(stage), titleOverflow: title ? title.scrollWidth - title.clientWidth : 0, textOverflow: cur ? (cur.querySelector(".line-text") as HTMLElement).scrollWidth - (cur.querySelector(".line-text") as HTMLElement).clientWidth : 0 };
+      });
+      const overlap = (a: DOMRect, b: DOMRect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      expect(boxes.cur && boxes.stage).toBeTruthy();
+      expect(boxes.textOverflow, `text overflow ${id}`).toBeLessThanOrEqual(1);
+      expect(boxes.titleOverflow, `title overflow ${id}`).toBeLessThanOrEqual(1);
+      expect(boxes.cur.top).toBeGreaterThanOrEqual(boxes.stage.top - 1);
+      expect(boxes.cur.bottom).toBeLessThanOrEqual(boxes.stage.bottom + 1);
+      if (boxes.meaning) {
+        expect(boxes.meaning.bottom).toBeLessThanOrEqual(boxes.stage.bottom + 1);
+        if (boxes.next) expect(overlap(boxes.meaning, boxes.next)).toBe(0);
+        if (boxes.prev) expect(overlap(boxes.meaning, boxes.prev)).toBe(0);
+      }
+      if (boxes.prev) expect(overlap(boxes.prev, boxes.cur)).toBe(0);
+      if (boxes.next) expect(overlap(boxes.cur, boxes.next)).toBe(0);
+    }
+  });
+
   test("Fraunces and script fonts load", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);

@@ -278,3 +278,45 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .recall-card .modal-head h2 { font-size: 1.22rem; }
 .stage-lines .line.dim { min-height: 44px; display: flex; align-items: center; justify-content: center; }
 @media (max-width: 520px) { .stage { height: 620px; } }
+
+/* REVIEW2: puppets true drawing scale, warm performance, applause on stage, Tamil fit */
+.puppets { height: 56%; padding: 18px 2px 16px; }
+.puppet { height: 100%; }
+.puppet-figure { height: 100%; }
+.puppet-svg { height: 100%; width: auto; max-width: none; transform: none; }
+.puppet .name { top: calc(var(--feet-top, 97.5%) + 3px); bottom: auto; transform: translateX(-50%); }
+.puppet .you-badge { top: calc(var(--head-top, 30%) - 22px); left: var(--head-x, 50%); transform: translateX(-50%); }
+.stage .lines.stage-lines { padding-top: 18px; }
+.hero-art .puppet-svg { transform: none; }
+.hero-art .puppet-figure { width: 112px; height: 220px; }
+.reader-shell[data-lang="ta-IN"] .line, .performance-shell[data-lang="ta-IN"] .line { font-family: "Noto Serif Tamil", var(--serif); line-height: 1.85; }
+.reader-shell[data-lang="ta-IN"] .line.current { font-size: clamp(0.98rem, 3.9vw, 1.22rem); }
+.stage-lines .line.current.long { font-size: clamp(0.94rem, 3.6vw, 1.14rem); line-height: 1.55; }
+.stage-lines .line.current.very-long { font-size: clamp(0.84rem, 3.2vw, 1rem); line-height: 1.5; }
+.stage-lines .line.current { max-height: none; overflow: visible; }
+.stage-lines { gap: 2px; }
+.performance-stage { background: radial-gradient(120% 90% at 50% 0%, #f9e7b6 0%, #e9be62 55%, #cf9a36 100%); color: #24120d; border: 3px solid #8a5a1c; }
+.performance-stage .stage-curtain-top { background: repeating-linear-gradient(90deg, #b8812f 0 20px, #8a5a1c 20px 40px); }
+.performance-stage .line, .performance-lines .line.active { color: #24120d; }
+.performance-stage .speaker-tag { color: #6f1f1a; }
+.performance-lines .perf-progress, .performance-lines .perf-note { color: #4a2b16; }
+.performance-stage .puppet:not(.lead-light):not(.speaking) .puppet-svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)) brightness(.55) saturate(.7); }
+.performance-stage .puppet.lead-light .puppet-svg, .performance-stage .puppet.speaking .puppet-svg { filter: drop-shadow(0 0 20px rgba(255,236,170,.95)) brightness(1.28) saturate(1.15); }
+.performance-stage .applause { margin: 8px auto 0; max-width: 92%; background: rgba(255, 247, 225, 0.72); border: 2px solid #7a1f2b; border-radius: 14px; padding: 10px 14px; color: #24120d; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.performance-stage .applause strong { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; color: #7a1f2b; }
+.performance-stage .applause span { font-size: 0.95rem; font-weight: 700; color: #24120d; }
+.performance-stage .applause .applause-note { font-size: 0.72rem; font-weight: 500; color: #4a2b16; }
+.performance-stage { height: 480px; }
+.stage-lines .line.dim.readonly { min-height: 20px; padding: 0 6px; cursor: default; }
+.stage-lines .line.current.long, .stage-lines .line.current.very-long { padding: 6px 8px; }
+.stage-lines .line.current.long .meaning, .stage-lines .line.current.very-long .meaning { font-size: 0.78rem; padding: 4px 8px; margin-top: 4px; line-height: 1.35; }
+.stage-lines .line.dim.readonly { min-height: 20px; padding: 0 6px; cursor: default; }
+.stage-lines .line.current.long, .stage-lines .line.current.very-long { padding: 6px 8px; }
+.stage-lines .line.current.long .meaning, .stage-lines .line.current.very-long .meaning { font-size: 0.78rem; padding: 4px 8px; margin-top: 4px; line-height: 1.35; }
+.header-tools { display: flex; align-items: center; gap: 6px; flex: none; }
+@media (max-width: 520px) {
+  .topbar { gap: 6px; }
+  .small-brand { font-size: 0.78rem; }
+  .header-tools { gap: 4px; }
+  .header-tools .level-chip { padding: 0 7px; font-size: 0.7rem; }
+}

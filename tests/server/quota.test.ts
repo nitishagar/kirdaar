@@ -11,28 +11,28 @@ const NOW = Date.UTC(2026, 11, 25, 6, 0, 0);
 beforeEach(() => { env = makeEnv(); });
 
 describe("profile quotas and holds", () => {
-  it("10 read-aloud holds per day succeed, the 11th is refused; refund releases, commit keeps", async () => {
+  it("60 read-aloud holds per day succeed, the 61st is refused; refund releases, commit keeps", async () => {
     const tokens: string[] = [];
-    for (let i = 0; i < 10; i++) tokens.push(await reserveQuota(env, "p1", "readaloud", NOW));
+    for (let i = 0; i < 60; i++) tokens.push(await reserveQuota(env, "p1", "readaloud", NOW));
     await expect(reserveQuota(env, "p1", "readaloud", NOW)).rejects.toBeInstanceOf(QuotaExceeded);
-    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(10);
+    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(60);
     expect(await refundQuota(env, tokens[0])).toBe(true);
     expect(await refundQuota(env, tokens[0])).toBe(false);
-    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(9);
+    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(59);
     expect(await commitQuota(env, tokens[1])).toBe(true);
     expect(await refundQuota(env, tokens[1])).toBe(false);
-    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(9);
+    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(59);
     await reserveQuota(env, "p1", "readaloud", NOW);
-    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(10);
+    expect((await quotaUsed(env, "p1", "readaloud", NOW)).used).toBe(60);
   });
 
   it("concurrent holds at cap-1 allow exactly one", async () => {
     const tokens: string[] = [];
-    for (let i = 0; i < 9; i++) tokens.push(await reserveQuota(env, "p2", "readaloud", NOW));
+    for (let i = 0; i < 59; i++) tokens.push(await reserveQuota(env, "p2", "readaloud", NOW));
     const results = await Promise.allSettled([reserveQuota(env, "p2", "readaloud", NOW), reserveQuota(env, "p2", "readaloud", NOW)]);
     expect(results.filter((r) => r.status === "fulfilled").length).toBe(1);
     expect(results.filter((r) => r.status === "rejected").length).toBe(1);
-    expect((await quotaUsed(env, "p2", "readaloud", NOW)).used).toBe(10);
+    expect((await quotaUsed(env, "p2", "readaloud", NOW)).used).toBe(60);
     void tokens;
   });
 

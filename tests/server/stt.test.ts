@@ -35,8 +35,8 @@ function webmWithDuration(ms: number): Uint8Array {
   new DataView(bytes.buffer).setFloat64(23, ms);
   return bytes;
 }
-function postStt(cookie: string, bytes: Uint8Array, lang = "hi-IN", mime = "audio/wav", client?: FakeSarvamClient, e = env) {
-  return call(`/api/stt?language=${lang}`, { method: "POST", headers: { cookie, "content-type": mime }, body: bytes as unknown as BodyInit }, client, e);
+function postStt(cookie: string, bytes: Uint8Array, lang = "hi-IN", mime = "audio/wav", client?: FakeSarvamClient, e = env, ip = "10.0.0.1") {
+  return call(`/api/stt?language=${lang}`, { method: "POST", headers: { cookie, "content-type": mime, "cf-connecting-ip": ip }, body: bytes as unknown as BodyInit }, client, e);
 }
 
 describe("POST /api/stt validation and product rules", () => {
@@ -57,19 +57,19 @@ describe("POST /api/stt validation and product rules", () => {
     expect(client.calls.length).toBe(0);
   });
 
-  it("accepts up to 30 s and returns transcript; quota 10/day stops the 11th with 429 and no provider call", async () => {
+  it("accepts up to 30 s and returns transcript; quota 60/day stops the 61st with 429 and no provider call", async () => {
     const cookie = await cookieFor();
     const client = new FakeSarvamClient();
     client.transcriptText = "हामिद";
-    for (let i = 0; i < 10; i++) {
-      const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+    for (let i = 0; i < 60; i++) {
+      const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client, env, `10.0.1.${i % 10}`);
       expect(res.status).toBe(200);
       expect((await res.json()).transcript).toBe("हामिद");
     }
     const before = client.calls.length;
-    const eleventh = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
-    expect(eleventh.status).toBe(429);
-    expect((await eleventh.json()).error).toBe(ERR.QUOTA_REACHED);
+    const sixtyFirst = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+    expect(sixtyFirst.status).toBe(429);
+    expect((await sixtyFirst.json()).error).toBe(ERR.QUOTA_REACHED);
     expect(client.calls.length).toBe(before);
   });
 
@@ -97,14 +97,14 @@ describe("POST /api/stt validation and product rules", () => {
   it("concurrent requests at quota-1 allow exactly one success", async () => {
     const cookie = await cookieFor();
     const client = new FakeSarvamClient();
-    for (let i = 0; i < 9; i++) {
-      const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+    for (let i = 0; i < 59; i++) {
+      const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client, env, `10.0.2.${i % 10}`);
       expect(res.status).toBe(200);
     }
     const callsBefore = client.calls.length;
     const results = await Promise.allSettled([
-      postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client),
-      postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client),
+      postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client, env, "10.0.2.20"),
+      postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client, env, "10.0.2.21"),
     ]);
     const statuses = results.map((r) => (r.status === "fulfilled" ? r.value.status : -1));
     expect(statuses.filter((s) => s === 200).length).toBe(1);

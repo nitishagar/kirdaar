@@ -13,3 +13,4 @@ These are estimated provider-billed costs at documented rates (Bulbul v4-flash �
 - 2026-12-25 live-upload-check accepted rerun with per-call breakdown: 3 segments, 1010 chars, ₹5.25 = Vision 0.50 + cast 0.07 + line1 TTS 0.89 + translate 0.89 + Saaras 0.29 (446 chars, 35.38 s) + line2 TTS 0.89 + translate 0.89 + Saaras 0.28 (445 chars, 34.82 s) + line3 TTS 0.23 + translate 0.23 + Saaras 0.08 (117 chars, 9.28 s). Estimated provider-billed cost at documented rates, not ledger reserve upper bound.
 - 2026-12-25 live-upload-check cap-stop proof (`--cap-paise 300`): STOPPED before voicing: preflight estimate ₹5.24 exceeds cap ₹3.00 (Vision ₹0.50 already spent); exit 1, no cast/line calls.
 - Updated total live test spend: ₹40.74 + ₹5.25 + ₹0.50 = ₹46.49, within the brief's ₹150 budget.
+- 2026-12-24T22:56:41.233Z build-pages idgah,kabuliwala,kalki spend ₹0.00 ≤ ₹27: 0 paid calls

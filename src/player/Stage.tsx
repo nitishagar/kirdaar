@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { PageArtifact, StorySegment } from "../shared/contracts";
 import { activeWordAt, timelineIndex } from "../shared/timings";
 import { evaluateAttempt, linesForLevel, READER_LEVELS, type ReaderLevel } from "../reading/follow";
@@ -7,6 +7,7 @@ import { recordUtterance, hasMicrophone, type LiveRecorder } from "../reading/mi
 import { COPY } from "./copy";
 import { Menu } from "./Menu";
 import { PuppetFigure, figuresForSpeakers } from "./Puppets";
+import { PUPPET_META } from "./puppetMeta";
 import { StoryLines } from "./Reader";
 import { YourTurn } from "./YourTurn";
 import { Performance } from "./Performance";
@@ -258,13 +259,27 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setChecking(true);
       try {
         const { audio, mime } = await rec.finish();
+        if (audio.size < 256) { setFeedback("We couldn't hear that. Try again, or tap to continue."); setChecking(false); setRecording(false); return; }
+        saveClip(artifact.storyId, segment.id, audio);
         const res = await fetch(`/api/stt?language=${encodeURIComponent(artifact.langCode)}`, {
           method: "POST",
           headers: { "content-type": mime || "audio/webm" },
           body: audio,
         });
-        const data = (await res.json()) as { transcript?: string; message?: string };
-        if (!res.ok) { setFeedback(data.message || "Could not check that line — tap to continue."); setChecking(false); return; }
+        const data = (await res.json()) as { transcript?: string; message?: string; error?: string };
+        if (!res.ok) {
+          const code = data.error || "";
+          const friendly = code === "QUOTA_REACHED"
+            ? "You've reached today's read-aloud limit. Tap to continue, or come back tomorrow."
+            : code === "CREDIT_EMPTY" || code === "CAP_REACHED"
+              ? "Read-aloud is resting for now. Tap to continue."
+              : code === "RATE_LIMITED"
+                ? "It's busy right now. Try again, or tap to continue."
+                : "We couldn't hear that. Try again, or tap to continue.";
+          setFeedback(friendly);
+          setChecking(false);
+          return;
+        }
         const outcome = evaluateAttempt(segment.text, data.transcript || "", "app");
         if (outcome.decision === "advance") {
           saveClip(artifact.storyId, segment.id, audio);
@@ -294,7 +309,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       } catch {
         setChecking(false);
         setAwaitingTurn(true);
-        setFeedback("Could not check that line — tap to continue.");
+        setFeedback("We couldn't hear that. Try again, or tap to continue.");
       }
       return;
     }
@@ -362,10 +377,10 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const total = order.length;
 
   return (
-    <div className={`reader-shell${awaitingTurn ? " turning" : ""}`} data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId}>
+    <div className={`reader-shell${awaitingTurn ? " turning" : ""}`} data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId} data-lang={artifact.langCode}>
       <header className="topbar">
         <button className="toplink" onClick={() => navigate("/")}>← {COPY.shelf}</button>
-        <div className="brand small-brand" data-testid="stage-title">{artifact.title} · {Math.max(1, visibleIndex + 1)} / {total}</div>
+        <div className="brand small-brand" data-testid="stage-title">{artifact.title}</div>
         <div className="header-tools">
           <button className="level-chip" data-testid="reading-level" onClick={() => setMenuOpen(true)}>{level === "one-role" ? "My lines" : level === "all-dialogue" ? "Dialogue" : "Whole page"}</button>
           <button className="icon-btn" onClick={() => setMenuOpen(true)} aria-label="Menu" data-testid="menu-button">≡</button>
@@ -380,13 +395,17 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             </div>
           )}
           <div className="puppets" data-testid="puppets">
-            {figures.map((f) => (
-              <div key={f.speaker} className={`puppet${segment?.speaker === f.speaker ? " speaking" : ""}${f.isReader ? " reader" : ""}`} data-speaker={f.speaker}>
-                {f.isReader && <span className="you-badge">You</span>}
-                <PuppetFigure figure={f.figure} lit={segment?.speaker === f.speaker} busy={playing && segment?.speaker === f.speaker} />
-                <span className="name">{f.label}</span>
-              </div>
-            ))}
+            {figures.map((f) => {
+              const meta = PUPPET_META[f.figure] ?? { headTop: 0.3, feet: 0.975, headX: 0.5 };
+              return (
+                <div key={f.speaker} className={`puppet${segment?.speaker === f.speaker ? " speaking" : ""}${f.isReader ? " reader" : ""}`} data-speaker={f.speaker}
+                  style={{ "--head-top": `${meta.headTop * 100}%`, "--feet-top": `${meta.feet * 100}%`, "--head-x": `${meta.headX * 100}%` } as CSSProperties}>
+                  {f.isReader && <span className="you-badge">You</span>}
+                  <PuppetFigure figure={f.figure} lit={segment?.speaker === f.speaker} busy={playing && segment?.speaker === f.speaker} />
+                  <span className="name">{f.label}</span>
+                </div>
+              );
+            })}
           </div>
           <StoryLines
             segments={order.map((i) => segments[i])}
@@ -446,7 +465,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
                 </button>
                 <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} aria-label="My turn">My turn</button>
               </div>
-              <p className="stage-time" aria-hidden="true"><span>Line {Math.max(1, visibleIndex + 1)} of {total}</span><span className="mid">Tap the line for its meaning</span><span>{Math.floor((segment?.durationMs ?? 0) / 1000)}s</span></p>
+              <p className="stage-time" aria-hidden="true"><span data-testid="line-progress">Line {Math.max(1, visibleIndex + 1)} of {total}</span><span className="mid">Tap the line for its meaning</span><span>{Math.floor((segment?.durationMs ?? 0) / 1000)}s</span></p>
             </>
           )}
         </div>

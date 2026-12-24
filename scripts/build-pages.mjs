@@ -18,6 +18,7 @@ const contentDir = path.join(root, "content");
 const pagesDir = path.join(root, "public/pages");
 const cacheDir = path.join(root, ".cache/pages-build");
 const voicesConfig = JSON.parse(fs.readFileSync(path.join(root, "scripts/voices.config.json"), "utf8"));
+const SHORT_TITLES = { kalki: "பொன்னியின் செல்வன்" };
 const HOOKS = {
   idgah: "A boy with three paise chooses a pair of tongs over toys.",
   kabuliwala: "A little girl and a travelling fruit-seller share a joke — and a hidden worry.",
@@ -331,7 +332,7 @@ for (const id of ids) {
   if (readOn) fs.writeFileSync(path.join(storyDir, "readon.json"), JSON.stringify(readOn, null, 2));
   const manifest = {
     version: 1, timingVersion: 2,
-    storyId: story.storyId, title: story.title, titleEn: story.titleEn,
+    storyId: story.storyId, title: SHORT_TITLES[id] || story.title, titleEn: story.titleEn,
     language: story.language, langCode: story.langCode, tone: "gold",
     blurb: HOOKS[id] || story.blurb || `${story.titleEn}`, 
     readerRole: story.readerRole, mode: "play",

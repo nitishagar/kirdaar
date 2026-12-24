@@ -8,14 +8,40 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await page.getByTestId("line-1").locator(".line-text").click();
       await expect(page.locator(".puppet.speaking")).toHaveCount(1);
       await expect(page.locator(".puppet .you-badge")).toHaveCount(1);
-      const ratios = await page.evaluate(() => {
+      const metrics = await page.evaluate(() => {
         const stage = document.querySelector('[data-testid="stage"]')!.getBoundingClientRect();
-        return Array.from(document.querySelectorAll(".puppet-figure")).map((el) => el.getBoundingClientRect().height / stage.height);
+        const puppets = Array.from(document.querySelectorAll(".puppet")).map((p) => {
+          const svg = p.querySelector("svg") as SVGSVGElement;
+          const box = svg.getBBox();
+          const rect = svg.getBoundingClientRect();
+          const vb = svg.viewBox.baseVal;
+          const scale = rect.height / vb.height;
+          const feetY = rect.top + (box.y + box.height) * scale;
+          const head = svg.querySelector('[id$="-head"]') as SVGGraphicsElement | null;
+          const hb = head ? head.getBBox() : box;
+          const headTopY = rect.top + hb.y * scale;
+          const label = p.querySelector(".name")!.getBoundingClientRect();
+          const badge = p.querySelector(".you-badge")?.getBoundingClientRect() ?? null;
+          return { ratio: (box.height * scale) / stage.height, feetY, headTopY, labelTop: label.top, labelCenter: (label.left + label.right) / 2, puppetCenter: (p.getBoundingClientRect().left + p.getBoundingClientRect().right) / 2, isReader: p.classList.contains("reader"), badgeBottom: badge ? badge.bottom : null };
+        });
+        return { stageTop: stage.top, stageBottom: stage.bottom, puppets };
       });
-      expect(ratios.length).toBeGreaterThan(0);
-      for (const r of ratios) {
-        expect(r).toBeGreaterThanOrEqual(0.45);
-        expect(r).toBeLessThanOrEqual(0.55);
+      expect(metrics.puppets.length).toBeGreaterThanOrEqual(3);
+      const maxRatio = Math.max(...metrics.puppets.map((p) => p.ratio));
+      expect(maxRatio).toBeGreaterThanOrEqual(0.45);
+      expect(maxRatio).toBeLessThanOrEqual(0.55);
+      for (const p of metrics.puppets) expect(p.ratio).toBeGreaterThanOrEqual(maxRatio * 0.6);
+      const feet = metrics.puppets.map((p) => p.feetY);
+      expect(Math.max(...feet) - Math.min(...feet)).toBeLessThanOrEqual(4);
+      for (const p of metrics.puppets) {
+        expect(p.labelTop - p.feetY).toBeGreaterThanOrEqual(0);
+        expect(p.labelTop - p.feetY).toBeLessThanOrEqual(22);
+        expect(Math.abs(p.labelCenter - p.puppetCenter)).toBeLessThanOrEqual(45);
+        if (p.isReader) {
+          expect(p.badgeBottom).not.toBeNull();
+          expect(p.headTopY - (p.badgeBottom as number)).toBeGreaterThanOrEqual(-3);
+          expect(p.headTopY - (p.badgeBottom as number)).toBeLessThanOrEqual(20);
+        }
       }
       await expect(page.getByTestId("meaning-panel")).toBeVisible();
       await page.getByTestId("meaning-panel").click();

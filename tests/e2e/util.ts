@@ -34,7 +34,7 @@ export async function installFakeMic(page: Page): Promise<void> {
       start() { this.state = "recording"; }
       stop() {
         this.state = "inactive";
-        this.ondataavailable?.({ data: new Blob(["fake-voice-bytes"], { type: "audio/webm" }) });
+        this.ondataavailable?.({ data: new Blob([new Uint8Array(2048).fill(65)], { type: "audio/webm" }) });
         this.onstop?.();
       }
     }

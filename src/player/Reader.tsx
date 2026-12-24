@@ -43,18 +43,22 @@ export function StoryLines(props: StoryLinesProps) {
   const cur = segments[current] ?? segments[0];
   const next = current + 1 < segments.length ? segments[current + 1] : null;
   const curIsReader = !!(cur.isReader || cur.speaker === readerRole);
+  const curLen = Array.from(cur.text).length;
+  const sizeClass = curLen > 120 ? " very-long" : curLen > 70 ? " long" : "";
+  const dimsClickable = curLen <= 70;
+  const showDims = curLen <= 70;
 
   const renderDim = (segment: StorySegment, visibleIndex: number, side: "prev" | "next") => (
     <div
       key={`dim-${side}-${visibleIndex}`}
-      className={`line ${side === "prev" ? "past" : "next"} dim`}
+      className={`line ${side === "prev" ? "past" : "next"} dim${dimsClickable ? "" : " readonly"}`}
       data-line={visibleIndex}
       data-speaker={segment.speaker}
       data-testid={`line-${visibleIndex}`}
-      onClick={() => onPick(visibleIndex)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPick(visibleIndex); }}
+      onClick={dimsClickable ? () => onPick(visibleIndex) : undefined}
+      role={dimsClickable ? "button" : undefined}
+      tabIndex={dimsClickable ? 0 : undefined}
+      onKeyDown={dimsClickable ? (e) => { if (e.key === "Enter" || e.key === " ") onPick(visibleIndex); } : undefined}
     >
       <span className="line-text">{segment.text}</span>
     </div>
@@ -62,10 +66,10 @@ export function StoryLines(props: StoryLinesProps) {
 
   return (
     <div className="lines stage-lines" role="group" aria-label="Story lines">
-      {prev && renderDim(prev, current - 1, "prev")}
+      {showDims && prev && renderDim(prev, current - 1, "prev")}
       <div
         key={`cur-${current}`}
-        className={`line current${curIsReader ? " reader-line" : ""}`}
+        className={`line current${curIsReader ? " reader-line" : ""}${sizeClass}`}
         data-line={current}
         data-speaker={cur.speaker}
         data-testid={`line-${current}`}
@@ -85,7 +89,7 @@ export function StoryLines(props: StoryLinesProps) {
           </span>
         )}
       </div>
-      {next && renderDim(next, current + 1, "next")}
+      {showDims && next && renderDim(next, current + 1, "next")}
     </div>
   );
 }
