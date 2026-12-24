@@ -44,7 +44,7 @@ const MEDIA_CLOCK = () => {
         this.dispatchEvent(new Event("play"));
         s.timer = window.setInterval(() => {
           if (!s.playing) return;
-          s.t = Math.min(2, s.t + 0.05);
+          s.t = Math.min(2, s.t + 0.1);
           this.dispatchEvent(new Event("timeupdate"));
           if (s.t >= 2) {
             s.playing = false;
