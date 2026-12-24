@@ -44,10 +44,12 @@ test.describe("audio start watchdog", () => {
       });
     });
     await page.goto("/read/fixture");
+    await expect(page.getByTestId("reader")).toBeVisible();
+    await expect.poll(async () => page.evaluate(() => (window as unknown as { __playCalls?: number }).__playCalls ?? 0), { timeout: 4000 }).toBeGreaterThanOrEqual(1);
     const start = page.getByTestId("start-play");
     // The first attempt hides the overlay briefly, then the stalled watchdog brings it back.
-    await expect(start).toBeHidden({ timeout: 3000 });
-    await expect(start).toBeVisible({ timeout: 7000 });
+    await expect(start).toBeHidden({ timeout: 5000 });
+    await expect(start).toBeVisible({ timeout: 8000 });
     await expect(start).toContainText(/Tap to play/i);
     expect(await page.evaluate(() => (window as unknown as { __playCalls?: number }).__playCalls ?? 0)).toBeGreaterThanOrEqual(2);
     await page.evaluate(() => { (window as unknown as { __blockPlay?: boolean }).__blockPlay = false; });

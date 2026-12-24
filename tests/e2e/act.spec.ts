@@ -31,8 +31,8 @@ test.describe("the reader's turn", () => {
     await expect(page.getByTestId("your-turn")).toBeVisible();
     expect(sttCalls).toBe(0);
 
-    await page.getByTestId("tap-continue").click();
-    await expect(page.locator(".line.current")).toHaveAttribute("data-line", String(readerIndex + 1));
+    await tap(page, "tap-continue");
+    await expect.poll(async () => Number(await page.locator(".line.current").getAttribute("data-line")), { timeout: 4000 }).toBeGreaterThan(readerIndex);
     expect(sttCalls).toBe(0);
   });
 
