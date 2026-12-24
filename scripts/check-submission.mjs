@@ -44,7 +44,7 @@ for (const script of ["build", "gate", "test:unit", "test:e2e", "test:live", "db
 }
 const git = (...a) => spawnSync("git", ["-C", root, ...a], { encoding: "utf8" });
 const trackedThoughts = git("ls-files", "thoughts");
-check("thoughts/ not committed", trackedThoughts.status === 0 && !(trackedThoughts.stdout || "").trim());
+check("thoughts/ not committed", trackedThoughts.status === 0 ? !(trackedThoughts.stdout || "").trim() : !fs.existsSync(path.join(root, "thoughts")));
 const secrets = spawnSync(process.execPath, [path.join(root, "scripts/check-secrets.mjs"), "--root", root], { encoding: "utf8" });
 check("secrets scan clean", secrets.status === 0 && secrets.stdout.includes("no secrets found"));
 if (local) {
