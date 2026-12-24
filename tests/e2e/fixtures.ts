@@ -11,8 +11,11 @@ const MEDIA_CLOCK = () => {
   const state = new WeakMap<object, { t: number; playing: boolean; timer: number | null }>();
   Object.defineProperty(proto, "src", {
     configurable: true,
-    get(this: object) { return sources.get(this) ?? ""; },
-    set(this: object, value: unknown) { sources.set(this, String(value)); },
+    get(this: object) { return (this as Element).hasAttribute("src") ? (sources.get(this) ?? "") : ""; },
+    set(this: object, value: unknown) {
+      sources.set(this, String(value));
+      try { Element.prototype.setAttribute.call(this, "src", String(value)); } catch { /* ignore */ }
+    },
   });
   Object.defineProperty(proto, "load", { configurable: true, writable: true, value() {} });
   Object.defineProperty(proto, "duration", { configurable: true, get() { return 2; } });
