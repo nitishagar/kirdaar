@@ -9,11 +9,12 @@ export type StoryLinesProps = {
   readerRole: string;
   awaitingTurn: boolean;
   onPick: (index: number) => void;
+  onMeaningClick?: () => void;
   spokenHeard?: { tokens: string[]; matched: Set<number> } | null;
 };
 
 export function StoryLines(props: StoryLinesProps) {
-  const { segments, current, activeWord, showMeaning, readerRole, awaitingTurn, onPick, spokenHeard } = props;
+  const { segments, current, activeWord, showMeaning, readerRole, awaitingTurn, onPick, onMeaningClick, spokenHeard } = props;
   return (
     <div className="lines" role="group" aria-label="Story lines">
       {segments.map((segment, index) => {
@@ -40,7 +41,7 @@ export function StoryLines(props: StoryLinesProps) {
           <div key={segment.id} className={cls} data-line={index} data-speaker={segment.speaker} data-testid={`line-${index}`} onClick={() => onPick(index)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPick(index); }}>
             <span className="speaker-tag">{segment.speaker}{isReader ? " · you" : ""}</span>
             <span className="line-text">{parts}</span>
-            {isCurrent && showMeaning && segment.meaning && <span className="meaning" data-testid="meaning-panel">{segment.meaning}</span>}
+            {isCurrent && showMeaning && segment.meaning && <span className="meaning" data-testid="meaning-panel" onClick={(e) => { e.stopPropagation(); onMeaningClick?.(); }}>{segment.meaning}</span>}
             {isCurrent && isReader && awaitingTurn && <span className="turn-flag" data-testid="your-turn-flag">Your turn</span>}
             {isCurrent && spokenHeard && (
               <span className="heard-card" data-testid="heard-words" aria-live="polite">

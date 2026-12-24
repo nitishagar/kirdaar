@@ -319,7 +319,12 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         artifact={artifact}
         recordings={new Map(artifact.segments.flatMap((s) => { const clip = loadClip(artifact.storyId, s.id); return clip ? [[s.id, clip] as [number, Blob]] : []; }))}
         linesReadAloud={verifiedCount}
-        onRestart={() => setPerformance(false)}
+        onRestart={() => {
+          setPerformance(false);
+          const first = order[0] ?? 0;
+          const firstSeg = artifact.segments[first];
+          goTo(first, !(firstSeg?.isReader || firstSeg?.speaker === artifact.readerRole));
+        }}
         onReadOn={() => navigate(`/readon/${artifact.storyId}`)}
         onShelf={() => navigate("/")}
       />
@@ -362,6 +367,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             readerRole={artifact.readerRole}
             awaitingTurn={awaitingTurn}
             spokenHeard={heard}
+            onMeaningClick={() => setShowMeaning(false)}
             onPick={(visibleIdx) => {
               const target = order[visibleIdx];
               if (target !== undefined && target !== current) goTo(target, !(segments[target].isReader || segments[target].speaker === artifact.readerRole));

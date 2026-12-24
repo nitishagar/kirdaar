@@ -1,0 +1,121 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { handleRequest } from "../../src/server/app";
+import { makeEnv } from "../helpers/env";
+import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
+import { ERR, LIMITS } from "../../src/shared/contracts";
+
+let env: ReturnType<typeof makeEnv>;
+beforeEach(() => { env = makeEnv(); });
+
+async function call(url: string, init: RequestInit = {}, client?: FakeSarvamClient, e = env) {
+  return handleRequest(new Request(`https://kirdaar.applair.in${url}`, init), e, undefined, client ? { sarvam: client } : {});
+}
+async function cookieFor(e = env): Promise<string> {
+  const res = await call("/api/profile", {}, undefined, e);
+  return (res.headers.get("set-cookie") || "").split(";")[0];
+}
+function wavOfMs(ms: number): Uint8Array {
+  const rate = 8000;
+  const frames = Math.round((rate * ms) / 1000);
+  const bytes = new Uint8Array(44 + frames);
+  bytes.set([82, 73, 70, 70], 0); bytes.set([87, 65, 86, 69], 8);
+  const dv = new DataView(bytes.buffer);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate, true);
+  return bytes;
+}
+function webmWithDuration(ms: number): Uint8Array {
+  const bytes = new Uint8Array(80);
+  bytes[0] = 0x1a; bytes[1] = 0x45;
+  // EBML Duration element id 0x4489, size 8, float64 milliseconds
+  bytes[20] = 0x44; bytes[21] = 0x89; bytes[22] = 0x88;
+  new DataView(bytes.buffer).setFloat64(23, ms);
+  return bytes;
+}
+function postStt(cookie: string, bytes: Uint8Array, lang = "hi-IN", mime = "audio/wav", client?: FakeSarvamClient, e = env) {
+  return call(`/api/stt?language=${lang}`, { method: "POST", headers: { cookie, "content-type": mime }, body: bytes as unknown as BodyInit }, client, e);
+}
+
+describe("POST /api/stt validation and product rules", () => {
+  it("rejects 31 s WAV, 31 s WebM, 1 MiB+1 and en-IN with 400 before any provider call", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    const cases: Array<[Uint8Array, string, string]> = [
+      [wavOfMs(31000), "audio/wav", "hi-IN"],
+      [webmWithDuration(31000), "audio/webm", "hi-IN"],
+      [new Uint8Array(LIMITS.utteranceBytes + 1), "audio/webm", "hi-IN"],
+      [wavOfMs(1000), "audio/wav", "en-IN"],
+      [new Uint8Array(0), "audio/wav", "hi-IN"],
+    ];
+    for (const [bytes, mime, lang] of cases) {
+      const res = await postStt(cookie, bytes, lang, mime, client);
+      expect(res.status, `${mime} ${lang} ${bytes.length}`).toBe(400);
+    }
+    expect(client.calls.length).toBe(0);
+  });
+
+  it("accepts up to 30 s and returns transcript; quota 10/day stops the 11th with 429 and no provider call", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    client.transcriptText = "हामिद";
+    for (let i = 0; i < 10; i++) {
+      const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+      expect(res.status).toBe(200);
+      expect((await res.json()).transcript).toBe("हामिद");
+    }
+    const before = client.calls.length;
+    const eleventh = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+    expect(eleventh.status).toBe(429);
+    expect((await eleventh.json()).error).toBe(ERR.QUOTA_REACHED);
+    expect(client.calls.length).toBe(before);
+  });
+
+  it("a 402 refunds the quota hold; a cap refusal leaves quota unchanged and makes no call", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    client.failures.stt = new SarvamFailure(ERR.CREDIT_EMPTY, "no credit", 402);
+    const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+    expect(res.status).toBe(402);
+    const quota = await env.db.prepare("SELECT used FROM quota WHERE kind = 'readaloud'").first<{ used: number }>();
+    expect(quota?.used ?? 0).toBe(0);
+    const hold = await env.db.prepare("SELECT state FROM quota_hold ORDER BY rowid DESC LIMIT 1").first<{ state: string }>();
+    expect(hold?.state).toBe("refunded");
+    const zero = makeEnv({ DAILY_CAP_PAISE: "0", TOTAL_CAP_PAISE: "0", VISITOR_CAP_PAISE: "0" });
+    const zeroCookie = await cookieFor(zero);
+    const zeroClient = new FakeSarvamClient();
+    const capped = await postStt(zeroCookie, wavOfMs(1000), "hi-IN", "audio/wav", zeroClient, zero);
+    expect(capped.status).toBe(402);
+    expect((await capped.json()).error).toBe(ERR.CAP_REACHED);
+    expect(zeroClient.calls.length).toBe(0);
+    const zeroQuota = await zero.db.prepare("SELECT used FROM quota WHERE kind = 'readaloud'").first<{ used: number }>();
+    expect(zeroQuota?.used ?? 0).toBe(0);
+  });
+
+  it("concurrent requests at quota-1 allow exactly one success", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    for (let i = 0; i < 9; i++) {
+      const res = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+      expect(res.status).toBe(200);
+    }
+    const callsBefore = client.calls.length;
+    const results = await Promise.allSettled([
+      postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client),
+      postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client),
+    ]);
+    const statuses = results.map((r) => (r.status === "fulfilled" ? r.value.status : -1));
+    expect(statuses.filter((s) => s === 200).length).toBe(1);
+    expect(statuses.filter((s) => s === 429).length).toBe(1);
+    expect(client.calls.length - callsBefore).toBe(1);
+  });
+
+  it("accepts every allowlisted story language (hi-IN, bn-IN, ta-IN)", async () => {
+    for (const lang of ["hi-IN", "bn-IN", "ta-IN"]) {
+      const e = makeEnv();
+      const cookie = await cookieFor(e);
+      const client = new FakeSarvamClient();
+      const res = await postStt(cookie, wavOfMs(1000), lang, "audio/wav", client, e);
+      expect(res.status, lang).toBe(200);
+      expect(client.calls[0].args.languageCode).toBe(lang);
+    }
+  });
+});

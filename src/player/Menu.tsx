@@ -34,7 +34,7 @@ export function Menu(props: MenuProps) {
           <button className="icon-btn" onClick={onClose} aria-label="Close menu" data-testid="menu-close">×</button>
         </div>
         <div className="menu-list">
-          <button className="menu-item" data-testid="meaning-menu-toggle" onClick={() => onMeaning(!meaning)}>
+          <button className="menu-item" data-testid="meaning-toggle" onClick={() => onMeaning(!meaning)}>
             <span>{meaning ? "Hide English meaning" : "Show English meaning"}</span><span className="arrow">›</span>
           </button>
           <div className="menu-section">

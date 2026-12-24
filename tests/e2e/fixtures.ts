@@ -9,13 +9,15 @@ const MEDIA_CLOCK = () => {
   const originalPause = proto.pause;
   const sources = new WeakMap<object, string>();
   const state = new WeakMap<object, { t: number; playing: boolean; timer: number | null }>();
+  const originalRemove = Element.prototype.removeAttribute;
+  Element.prototype.removeAttribute = function removeAttribute(name: string) {
+    if (name === "src" && this instanceof HTMLMediaElement) sources.delete(this);
+    return originalRemove.call(this, name);
+  };
   Object.defineProperty(proto, "src", {
     configurable: true,
-    get(this: object) { return (this as Element).hasAttribute("src") ? (sources.get(this) ?? "") : ""; },
-    set(this: object, value: unknown) {
-      sources.set(this, String(value));
-      try { Element.prototype.setAttribute.call(this, "src", String(value)); } catch { /* ignore */ }
-    },
+    get(this: object) { return sources.get(this) ?? ""; },
+    set(this: object, value: unknown) { sources.set(this, String(value)); },
   });
   Object.defineProperty(proto, "load", { configurable: true, writable: true, value() {} });
   Object.defineProperty(proto, "duration", { configurable: true, get() { return 2; } });
