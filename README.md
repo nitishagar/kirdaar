@@ -56,7 +56,7 @@ npm run gate      # types, lint, unit, browser (Chromium + WebKit), accessibilit
 
 ## Known limits
 
-- Hindi, Bengali and Tamil only; one photographed page per reader per day.
+- Hindi, Bengali and Tamil only; three photographed pages per reader per day.
 - A page without quoted speech is read out as narration, with no part for the reader.
 - Some lines light up as a whole because word timings were not reliable enough.
 - Browser tests run in Chromium and WebKit on a computer. Physical phones: see [docs/DEVICE_QA.md](docs/DEVICE_QA.md).
@@ -83,7 +83,7 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | Matched indices include the first word | `tests/reading/policy.test.ts::follow policy outcomes exact match advances and matched indices include the first word (0)` |
 | STT rejects over-limit and bad-language input before the provider | `tests/server/stt.test.ts::POST /api/stt validation and product rules rejects 31 s WAV, 31 s WebM, 1 MiB+1 and en-IN with 400 before any provider call` |
 | STT 402 refunds the quota hold and cap refusal makes no call | `tests/server/stt.test.ts::POST /api/stt validation and product rules a 402 refunds the quota hold; a cap refusal leaves quota unchanged and makes no call` |
-| Quota caps hold 60 read-aloud/day and 1 upload/day with concurrency safety | `tests/server/quota.test.ts::profile quotas and holds concurrent holds at cap-1 allow exactly one` |
+| Quota caps hold 60 read-aloud/day and 3 uploads/day with concurrency safety | `tests/server/quota.test.ts::profile quotas and holds concurrent holds at cap-1 allow exactly one` |
 | Salted IP-day caps 40 new profiles and 200 paid calls and purges after 2 days | `tests/server/quota.test.ts::salted ip_day caps caps 40 new profiles and 200 paid calls per salted IP per day` |
 | Recall schedule uses 09:00 IST and 1/3/7 day intervals | `tests/reading/schedule.test.ts::schedule due at exactly 09:00 IST on target day, before/at/after boundary` |
 | Recall preview writes nothing and a real answer writes the next date | `tests/server/recall.test.ts::recall API first-visit due list is empty; preview writes nothing; a real answer writes the next 09:00 IST date; double submit writes once` |
@@ -102,7 +102,7 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | Own page parse/poll/cast/line validate and refund quota on failure | `tests/server/page.test.ts::own-page parse validation, quota and Vision steps refunds the quota hold on provider 402 and on cap refusal with no provider call` |
 | Cast splits quotes, retries once on its own reservation, falls back honestly | `tests/server/page.test.ts::cast job: quote labels, retry, fallback and chunk limits invalid labels retry once as a separate reservation; two invalid responses fall back to honest narration` |
 | Line keys include segment index, speaker and language; lines are cached | `tests/server/line.test.ts::per-line voice, meaning and timings uses anchored Saaras timings when words match, and keeps audio keys unique per line and speaker` |
-| Upload is stepwise, first line plays early, URLs distinct, recast works, second upload refused | `tests/e2e/upload.spec.ts::own page upload stepwise progress, first line plays before last line is requested, distinct URLs, tap to recast, then second upload refused` |
+| Upload is stepwise, first line plays early, URLs distinct, recast works, the page count goes down | `tests/e2e/upload.spec.ts::own page upload stepwise progress, first line plays before last line is requested, distinct URLs, tap to recast, then the page count goes down` |
 | Privacy schema has expiry and no audio/photo column; KV/D1 7-day TTL and purge | `tests/server/privacy.test.ts::privacy and retention KV audio and D1 metadata use a 7-day TTL; no raw photo bytes in the job; purge removes expired rows` |
 | Approved privacy sentence on read-aloud panel and menu; no "never leave" | `tests/e2e/copy.spec.ts::copy discipline approved privacy sentence appears on the read-aloud panel and menu; 'never leave' is absent` |
 | Reading-flow copy has no builder talk or product names; How it works lists all five | `tests/player/copy.test.ts::reading-flow copy discipline has no banned builder phrases and no product names in the reading flow` |

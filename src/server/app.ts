@@ -258,6 +258,13 @@ export async function handleRequest(
       return finish(attachCookie(respondJson(result), profile));
     }
 
+    if (path === "/api/page/left" && request.method === "GET") {
+      // Asked before the reader takes a photo; looking must not create a profile.
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
+      const used = profile ? (await quotaUsed(env, profile.profileId, "upload", now())).used : 0;
+      return finish(respondJson({ left: Math.max(0, LIMITS.pagesPerDay - used), perDay: LIMITS.pagesPerDay }));
+    }
+
     if (path.startsWith("/api/page/parse/") && request.method === "GET") {
       const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));

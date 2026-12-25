@@ -5,6 +5,7 @@ export const TIMING_VERSION = 2;
 export const LIMITS = {
   imageBytes: 10 * 1024 * 1024,
   pageChars: 2500,
+  pagesPerDay: 3,
   segmentChars: 450,
   translateChars: 1000,
   segments: 20,

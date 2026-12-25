@@ -23,7 +23,7 @@ test.describe("own page upload", () => {
     await waitForOpen(page);
   });
 
-  test("stepwise progress, first line plays before last line is requested, distinct URLs, tap to recast, then second upload refused", async ({ page }) => {
+  test("stepwise progress, first line plays before last line is requested, distinct URLs, tap to recast, then the page count goes down", async ({ page }) => {
     const lineRequests: Array<{ index: number; playingBefore: boolean }> = [];
     await page.route("**/api/page/line", async (route) => {
       const body = JSON.parse(route.request().postData() || "{}") as { index: number };
@@ -59,11 +59,24 @@ test.describe("own page upload", () => {
     // Open the stage with the finished artifact.
     await page.getByTestId("upload-open-stage").click();
     await expect(page.getByTestId("reader")).toBeVisible();
-    // Second upload in the same day is refused with product copy and a way back.
     await page.goto("/upload");
-    await page.getByTestId("upload-file").setInputFiles({ name: "page2.png", mimeType: "image/png", buffer: Buffer.concat([PNG, Buffer.from([1, 2, 3])]) });
-    await expect(page.getByTestId("upload-error")).toBeVisible({ timeout: 15000 });
-    await expect(page.getByTestId("upload-error")).toContainText(/already used today's page/);
+    await expect(page.getByTestId("upload-pages-left")).toHaveText("2 pages left today.");
+  });
+
+  test("a reader with no pages left is told before taking a photo", async ({ page }) => {
+    await page.route("**/api/page/left", (route) => route.fulfill({ json: { left: 0, perDay: 3 } }));
+    await page.goto("/upload");
+    await expect(page.getByTestId("upload-pages-left")).toContainText("used all your pages for today");
+    await expect(page.getByTestId("upload-choose")).toBeDisabled();
+  });
+
+  test("a page refused by the server stops saying it is being read and offers one way back", async ({ page }) => {
+    await page.route("**/api/page/parse", (route) => route.fulfill({ status: 429, json: { error: "QUOTA_REACHED", message: "limit" } }));
+    await page.goto("/upload");
+    await page.getByTestId("upload-file").setInputFiles({ name: "page.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.getByTestId("upload-error")).toContainText("used all your pages for today");
+    await expect(page.getByTestId("upload-message")).not.toContainText("Reading your page");
+    await expect(page.getByRole("button", { name: "Back to the plays" })).toHaveCount(1);
     await page.getByTestId("upload-back").click();
     await expect(page).toHaveURL(/\/$/);
   });
@@ -79,7 +92,7 @@ test.describe("own page upload", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("two concurrent first uploads from the same reader allow only one", async ({ page }) => {
+  test("four concurrent uploads from the same reader allow only three", async ({ page }) => {
     await page.goto("/upload");
     const statuses = await page.evaluate(async () => {
       await fetch("/api/profile");
@@ -89,9 +102,9 @@ test.describe("own page upload", () => {
         form.set("language", "hi-IN");
         return fetch("/api/page/parse", { method: "POST", body: form });
       };
-      const responses = await Promise.all([make(), make()]);
+      const responses = await Promise.all([make(), make(), make(), make()]);
       return responses.map((r) => r.status).sort();
     });
-    expect(statuses).toEqual([200, 429]);
+    expect(statuses).toEqual([200, 200, 200, 429]);
   });
 });

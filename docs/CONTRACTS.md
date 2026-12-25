@@ -25,6 +25,7 @@ Fields are additive only within v1; changing the shape or meaning requires a ver
 - `GET /api/due`, `GET /api/recall/prompt?storyId=`, `POST /api/recall/answer` (preview writes nothing; optimistic `updatedAt` guard).
 - `POST /api/stt?language=hi-IN|bn-IN|ta-IN` — ≤30 s, ≤1 MiB, reject empty/bad language before provider; quota hold refunded on failure.
 - `POST /api/page/parse` (multipart image + language) → `{ jobId }`; `GET /api/page/parse/:jobId` → `{ status, text?, chars? }` (polls respect ≥5 s spacing, 90 s deadline, 7-day job TTL).
+- `GET /api/page/left` → `{ left, perDay }` (creates no profile).
 - `POST /api/page/cast` `{ jobId }` → `{ mode, readerRole, castNote, voices, speakers, sourceText, segments }` (code splits quotes/narration; one 105B label call; one retry as its own reservation; honest narration fallback).
 - `POST /api/page/line` `{ jobId, index, speaker? }` → `{ audio, audioUrl, durationMs, meaning, timings, words }` (cache keys include page hash, index, voice, language; lines ≤5 provider calls).
 - `GET /api/audio/:key` — 7-day cached WAV.
@@ -32,7 +33,7 @@ Fields are additive only within v1; changing the shape or meaning requires a ver
 
 ## Spend, quota and retention
 
-Caps: `DAILY_CAP_PAISE=6000`, `TOTAL_CAP_PAISE=50000`, `VISITOR_CAP_PAISE=1500`. Reservations are generation-guarded; only definite 4xx/402 refund; timeouts/5xx keep spend; reservation rows carry no result payload (idempotency result in KV ≤1 h). Quota holds: upload 1/day/profile, read-aloud 60/day/profile; holds refund by token on failure and commit on success. `ip_day` keys are salted IP hashes capping 10 new profiles and 30 paid calls per day, purged after 2 days. Profiles expire after 30 idle days. Cache/job metadata carry 7-day `expires_at` and are purged lazily.
+Caps: `DAILY_CAP_PAISE=6000`, `TOTAL_CAP_PAISE=50000`, `VISITOR_CAP_PAISE=1500`. Reservations are generation-guarded; only definite 4xx/402 refund; timeouts/5xx keep spend; reservation rows carry no result payload (idempotency result in KV ≤1 h). Quota holds: upload 3/day/profile, read-aloud 60/day/profile; holds refund by token on failure and commit on success. `ip_day` keys are salted IP hashes capping 10 new profiles and 30 paid calls per day, purged after 2 days. Profiles expire after 30 idle days. Cache/job metadata carry 7-day `expires_at` and are purged lazily.
 
 ## Own-page failure and concurrency
 

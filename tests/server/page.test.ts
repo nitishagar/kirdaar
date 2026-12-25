@@ -41,7 +41,26 @@ async function completedJob(client: FakeSarvamClient, cookie: string, e = env, l
   return { jobId, body };
 }
 
+async function useUpPages(): Promise<void> {
+  await env.db.prepare("UPDATE quota SET used = ? WHERE kind = 'upload'").bind(LIMITS.pagesPerDay).run();
+}
+
 describe("own-page parse validation, quota and Vision steps", () => {
+  it("tells a reader how many pages are left without creating a profile, and three uploads use them up", async () => {
+    const left = async (cookie = "") => (await call("/api/page/left", { headers: { cookie } })).json();
+    expect(await left()).toEqual({ left: 3, perDay: 3 });
+    expect((await env.db.prepare("SELECT COUNT(*) AS n FROM profile").first<{ n: number }>())?.n).toBe(0);
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    for (const expected of [2, 1, 0]) {
+      expect((await upload(cookie, PNG, "image/png", "hi-IN", client)).status).toBe(200);
+      expect(await left(cookie)).toEqual({ left: expected, perDay: 3 });
+    }
+    expect((await upload(cookie, PNG, "image/png", "hi-IN", client)).status).toBe(429);
+    nowMs += 24 * 60 * 60 * 1000;
+    expect(await left(cookie)).toEqual({ left: 3, perDay: 3 });
+  });
+
   it("rejects bad type, empty, >10 MiB and bad language before any provider call or quota use", async () => {
     const cookie = await cookieFor();
     const client = new FakeSarvamClient();
@@ -118,6 +137,7 @@ describe("own-page parse validation, quota and Vision steps", () => {
     expect(client.calls.map((c) => c.api)).toEqual(["visionSubmit", "visionStatus", "visionStatus", "visionResult"]);
     const hold = await env.db.prepare("SELECT state FROM quota_hold ORDER BY rowid DESC LIMIT 1").first<{ state: string }>();
     expect(hold?.state).toBe("committed");
+    await useUpPages();
     const second = await upload(cookie, new Uint8Array([137, 80, 78, 71, 9, 9, 9]), "image/png", "hi-IN", client);
     expect(second.status).toBe(429);
     expect((await second.json()).error).toBe(ERR.QUOTA_REACHED);
@@ -129,6 +149,7 @@ describe("own-page parse validation, quota and Vision steps", () => {
     const client = new FakeSarvamClient();
     const { jobId } = await completedJob(client, cookie);
     void jobId;
+    await useUpPages();
     const spentBefore = (await env.db.prepare("SELECT SUM(spent_paise) AS s FROM budget").first<{ s: number }>())?.s ?? 0;
     const refused = await upload(cookie, new Uint8Array([137, 80, 78, 71, 7, 7, 7]), "image/png", "hi-IN", client);
     expect(refused.status).toBe(429);

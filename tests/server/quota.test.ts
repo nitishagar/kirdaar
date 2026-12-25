@@ -36,9 +36,8 @@ describe("profile quotas and holds", () => {
     void tokens;
   });
 
-  it("upload quota is one per day per profile", async () => {
-    const first = await reserveQuota(env, "p3", "upload", NOW);
-    await commitQuota(env, first);
+  it("upload quota is three per day per profile", async () => {
+    for (let i = 0; i < 3; i++) await commitQuota(env, await reserveQuota(env, "p3", "upload", NOW));
     await expect(reserveQuota(env, "p3", "upload", NOW)).rejects.toBeInstanceOf(QuotaExceeded);
     const nextDay = NOW + 24 * 60 * 60 * 1000;
     const next = await reserveQuota(env, "p3", "upload", nextDay);

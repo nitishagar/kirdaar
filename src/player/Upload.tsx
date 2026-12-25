@@ -16,7 +16,7 @@ const LANG_CHOICES = [
 ] as const;
 
 function friendlyError(code: string, message: string): string {
-  if (code === "QUOTA_REACHED") return "You have already used today's page. The bundled plays are still here.";
+  if (code === "QUOTA_REACHED") return COPY.pagesUsedUp;
   if (code === "CAP_REACHED" || code === "CREDIT_EMPTY") return "Live voices are resting right now. The bundled plays are still here.";
   return message || "We could not turn that page into a play right now. The bundled plays are still here.";
 }
@@ -45,11 +45,23 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const [playing, setPlaying] = useState(false);
   const [firstPlaying, setFirstPlaying] = useState(false);
   const [quotaNote, setQuotaNote] = useState("");
+  const [pagesLeft, setPagesLeft] = useState<number | null>(null);
 
+  async function refreshPagesLeft() {
+    try {
+      const res = await fetch("/api/page/left");
+      if (!res.ok) return;
+      const { left } = (await res.json()) as { left?: number };
+      if (typeof left === "number") setPagesLeft(left);
+    } catch { /* the server still refuses a page over the limit */ }
+  }
+
+  useEffect(() => { void refreshPagesLeft(); }, []);
   useEffect(() => () => { cancelledRef.current = true; audioRef.current?.pause(); }, []);
 
   function reset() {
     cancelledRef.current = false;
+    audioRef.current?.pause();
     setError(""); setMessage(""); setCast(null); setLines([]); setOverrides({});
     setPlaying(false); setFirstPlaying(false); setQuotaNote(""); setPhase("idle"); setJobId("");
   }
@@ -57,7 +69,9 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   function fail(code: string, msg: string) {
     if (cancelledRef.current) return;
     setPhase("error");
+    setMessage("");
     setError(friendlyError(code, msg));
+    void refreshPagesLeft();
   }
 
   async function wait(ms: number) {
@@ -143,7 +157,8 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
       if (cancelledRef.current) return;
       setPhase("done");
       setMessage("Your page is ready");
-      setQuotaNote("One page a day. The photo was read once and not kept.");
+      setQuotaNote("The photo was read once and not kept.");
+      void refreshPagesLeft();
       const artifact = buildArtifact(castData, completed as LineResponse[], language, id);
       sessionStorage.setItem("kirdaar-live-artifact", JSON.stringify(artifact));
     } catch {
@@ -190,6 +205,12 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const voiced = lines.filter(Boolean).length;
   const doneAll = phase === "done";
   const working = phase === "reading" || phase === "casting" || phase === "voicing";
+  const usedUp = pagesLeft === 0;
+  const pick = (input: HTMLInputElement | null) => {
+    if (!input) return;
+    input.value = ""; // choosing the same photo again must still count as a change
+    input.click();
+  };
 
   return (
     <div className="phone-shell upload-page" data-testid="upload-page">
@@ -210,9 +231,12 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
           <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" data-testid="upload-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
           {/* Android opens a gallery without a camera for the input above, so the camera has its own. */}
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" data-testid="upload-camera-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
-          {hasTouch() && <button className="btn primary block" data-testid="upload-camera" disabled={working} onClick={() => cameraRef.current?.click()}>📷 Take a photo</button>}
-          <button className="btn ghost block" data-testid="upload-choose" disabled={working} onClick={() => inputRef.current?.click()}>Choose a photo</button>
+          {hasTouch() && <button className="btn primary block" data-testid="upload-camera" disabled={working || usedUp} onClick={() => pick(cameraRef.current)}>📷 Take a photo</button>}
+          <button className="btn ghost block" data-testid="upload-choose" disabled={working || usedUp} onClick={() => pick(inputRef.current)}>Choose a photo</button>
           <p className="small" data-testid="upload-message" role="status">{message || COPY.ownPagePrivacy}</p>
+          {pagesLeft !== null && !working && !error && (
+            <p className="small" data-testid="upload-pages-left">{usedUp ? COPY.pagesUsedUp : `${pagesLeft} ${pagesLeft === 1 ? "page" : "pages"} left today.`}</p>
+          )}
         </div>
         {fileName && <p className="small" data-testid="upload-file-name">{fileName} · {LANGUAGE_NAME[language] || "Hindi"}</p>}
         {(phase === "reading" || phase === "casting" || phase === "voicing" || phase === "done") && (
@@ -261,7 +285,6 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
             <button className="btn ghost" data-testid="upload-back-plays" onClick={() => navigate("/")}>{COPY.backToPlays}</button>
           </div>
         )}
-        {phase === "error" && <button className="btn ghost" onClick={() => navigate("/")}>{COPY.backToPlays}</button>}
       </main>
     </div>
   );

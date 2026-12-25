@@ -1,10 +1,10 @@
 // Daily per-profile quotas with hold/commit/refund tokens and salted IP-day caps.
-import { ERR } from "../shared/contracts";
+import { ERR, LIMITS } from "../shared/contracts";
 import type { Env } from "./types";
 import { istDayKey } from "./pricing";
 
 export type QuotaKind = "upload" | "readaloud";
-export const QUOTA_LIMIT: Record<QuotaKind, number> = { upload: 1, readaloud: 60 };
+export const QUOTA_LIMIT: Record<QuotaKind, number> = { upload: LIMITS.pagesPerDay, readaloud: 60 };
 export const IP_DAILY_LIMITS = { newProfiles: 40, paidCalls: 200 } as const;
 const IP_ROW_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 
@@ -42,7 +42,7 @@ export async function reserveQuota(env: Env, profileId: string, kind: QuotaKind,
   const res = await env.DB.prepare(
     "UPDATE quota SET used = used + 1 WHERE profile_id = ? AND kind = ? AND day = ? AND used < ?",
   ).bind(profileId, kind, day, cap).run();
-  if (res.meta.changes !== 1) throw new QuotaExceeded(kind === "readaloud" ? "You've reached today's read-aloud limit. Tap to continue, or come back tomorrow." : "You have already used today's page. The bundled plays are still here.");
+  if (res.meta.changes !== 1) throw new QuotaExceeded(kind === "readaloud" ? "You've reached today's read-aloud limit. Tap to continue, or come back tomorrow." : "You have used all your pages for today. The bundled plays are still here.");
   const token = crypto.randomUUID();
   await env.DB.prepare(
     "INSERT INTO quota_hold(token, profile_id, kind, day, state, created_at, expires_at) VALUES(?,?,?,?,?,?,?)",
