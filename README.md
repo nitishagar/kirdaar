@@ -1,25 +1,67 @@
-# Kirdaar — You're in the book
+# Kirdaar: you're in the book
 
-A photographed page or a public-domain story becomes a voiced play, and the reader becomes a character in it.
+**Read a story aloud and become one of its characters.** Kirdaar (किरदार, "character") turns a page of an Indian-language story into a small shadow-puppet play. Every character has their own voice. One character has none, because that one is you.
 
-A throwaway prototype built on 23 Dec informed this fresh build; no prototype application code is reused.
+Built for the Sarvam Year-End Hackathon, track *Read More Books: build something that helps people read more and remember it.*
 
-Voices, listening and reading by Sarvam AI (Bulbul, Saaras, Vision, 105B, Mayura).
+Live: https://kirdaar.applair.in (free, no account)
 
-## Setup (clean checkout)
+## What happens
+
+1. **The curtain opens.** The cast speaks, each word lights up as it is said, and the English meaning is one tap away.
+2. **Your line comes.** The stage goes quiet and waits. Read the line aloud; when your words are heard, the play moves on by itself. Stuck? Hear it first, or tap to continue.
+3. **You hear yourself in the play.** At the end the whole scene plays again with your recording in the cast.
+4. **A character comes back tomorrow.** They ask you what happened. Get it right and they wait 3 days, then 7.
+
+It works with three classics out of the box: Premchand's *Idgah* (Hindi), Tagore's *Kabuliwala* (Bengali) and Kalki's *Ponniyin Selvan* (Tamil). Or photograph a page of your own book, and it is read, cast and voiced in front of you.
+
+## Why this helps people read more and remember
+
+Reading aloud makes a reader do the work rather than listen to it, and a part in the story gives a reason to. The question the next day, and again after 3 and 7 days, is spaced recall. We have not measured results with readers yet.
+
+## How Sarvam is used
+
+| Step | Sarvam model |
+|---|---|
+| Read the photographed page | Vision (Document AI) |
+| Work out who says each quoted line | Sarvam 105B |
+| Give each character a voice | Bulbul v4-flash (v3 for some Bengali voices, so characters sound different) |
+| Hear the reader, and time each word for highlighting | Saaras v4 |
+| English meaning for a photographed page | Mayura |
+
+Voices, listening and reading by Sarvam AI. Code splits quotes from narration and the model only names the speaker, so it can never rewrite the author's words. Casting can still be wrong, so tapping a line changes who says it.
+
+The three classics are voiced in advance, so watching them costs nothing. Sarvam is called when you read aloud, answer a question by voice, or bring your own page. Each reader has a daily limit, and hard spending caps are checked before every paid call.
+
+## Privacy
+
+The line you read is sent to Sarvam to check the words, and we don't keep it. The recording for your replay stays in the browser tab. Photos are not stored; the text and voices made from them expire after 7 days. Details: [PRIVACY.md](PRIVACY.md).
+
+## What was made when
+
+A throwaway prototype on 23 Dec tried out the idea. The app was written again from 25 Dec; a few small setup files and helpers are still close to the prototype's. The puppet drawings, story scripts, screen designs and plan were prepared on 24 Dec. AI coding agents wrote most of the code.
+
+## Run it
 
 ```bash
 npm ci
 npm run db:migrate
 npm run build
-npm run gate
+npm run gate      # types, lint, unit, browser (Chromium + WebKit), accessibility, sources, claims, secrets
 ```
 
-Local development: `npm run dev` (Vite) and `node scripts/test-serve.mjs --port 8787 --public on`.
-Live checks (owner/autopilot): `npm run test:live`, `node scripts/build-pages.mjs --live`, `node scripts/live-upload-check.mjs --live --cap-paise 800`.
-Deploying is for the owner/autopilot only: `npm run deploy:gated` then `npm run smoke -- https://kirdaar.applair.in`. Production defaults ship `PUBLIC_ACCESS=off` and no default password.
+`node scripts/test-serve.mjs --port 8787 --public on` serves the app with a stand-in for Sarvam, so no key is needed. It runs on Cloudflare Workers with D1 and KV; the front end is React and Vite. Production needs `SARVAM_API_KEY` as a Worker secret and stays closed until `PUBLIC_ACCESS` is `on`.
+
+## Known limits
+
+- Hindi, Bengali and Tamil only; one photographed page per reader per day.
+- A page without quoted speech is read out as narration, with no part for the reader.
+- Some lines light up as a whole because word timings were not reliable enough.
+- Browser tests run in Chromium and WebKit on a computer. Physical phones: see [docs/DEVICE_QA.md](docs/DEVICE_QA.md).
 
 ## Claims
+
+Every promise above and below names the test that checks it; `npm run check:claims` fails if a test is missing or red.
 
 | Claim | Test |
 |---|---|

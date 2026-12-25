@@ -9,4 +9,4 @@ Owner/autopilot rows are not run by a worker. Mark each with date, build sha and
 | Desktop Chrome/Firefox | Bundled play + own-page upload with file picker | Automated Chromium/WebKit e2e only; Firefox not run |
 | Owner listen | All three plays: distinctness per character, every voice Sarvam, veto any persona | Not run (owner) |
 | Human read check | One real line per language read aloud and followed by Saaras | Not run (owner; synthetic TTS passed 10/10 in R6) |
-| Mock compare | Compare built landing/stage/your-turn/performance/recall/readon/upload/menu with `thoughts/shared/mocks/shots/*.png` | Not run (owner; styles follow mocks, no screenshot diff recorded) |
+| Mock compare | Compare built landing/stage/your-turn/performance/recall/readon/upload/menu with the approved designs | Compared by eye on 25 Dec; no automated screenshot diff |

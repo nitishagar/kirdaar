@@ -1,9 +1,24 @@
-# Social post drafts (not posted)
+# Social post drafts (not posted; each needs the video attached and the owner's OK)
 
-## Draft 1 — the experience
+## Draft 1: the experience
 
-You're in the book. Pick a public-domain story, hear the cast with Sarvam Bulbul voices, read your own line aloud, and the play follows you. At the end, hear the whole scene again with your own voice in it. Free, no account: kirdaar.applair.in #ReadMoreBooks #SarvamAI
+Every character in this story has a voice except one. That one is you.
 
-## Draft 2 — the making
+Kirdaar turns a page of Premchand, Tagore or Kalki into a shadow-puppet play. Read your line aloud and the play moves on. At the end, hear the whole scene with your own voice in the cast.
 
-Kirdaar turns a photographed page into a small voiced play: Vision reads the page, 105B casts the speakers, Bulbul voices each character, Mayura writes English meanings, Saaras checks your read-aloud and anchors word highlighting. No placeholders, tight spend caps, and recordings stay in your tab. kirdaar.applair.in #SarvamAI #BuildInPublic
+Free, no account: kirdaar.applair.in
+
+Built for the @SarvamAI Year-End Hackathon @SarvamForDevs
+
+## Draft 2: the making
+
+Photograph a story page and watch it become a play:
+
+Sarvam Vision reads it
+105B works out who is speaking
+Bulbul gives each character a voice
+Saaras hears you read your own line
+
+Code: github.com/nitishagar/kirdaar
+
+@SarvamAI @SarvamForDevs

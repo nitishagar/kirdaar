@@ -10,7 +10,7 @@ Story text is shown verbatim; cuts in Kabuliwala and Kalki are marked in `source
 
 ## Art and fonts
 
-- Shadow puppets (`src/assets/puppets/*.svg`) were drawn from scratch on 24 Dec 2026 from the designs in `thoughts/shared/mocks/puppets/`; no photograph was traced or embedded.
+- Shadow puppets (`src/assets/puppets/*.svg`) were drawn from scratch on 24 Dec 2026; no photograph was traced or embedded.
 - Fonts: Fraunces (SIL Open Font License) and Noto Serif Devanagari, Bengali, Tamil and Latin (SIL Open Font License), self-hosted in `public/fonts/`.
 
 ## Recording fixtures
@@ -19,4 +19,4 @@ Story text is shown verbatim; cuts in Kabuliwala and Kalki are marked in `source
 
 ## Code
 
-MIT licensed. The submission kit, prompts and scripts were written for this fresh build on 25 Dec 2026.
+MIT licensed. The story scripts in `content/` were prepared on 24 Dec 2026; see "What was made when" in the README.

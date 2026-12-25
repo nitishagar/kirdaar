@@ -1,10 +1,17 @@
-# Submission draft
+# Submission draft (not sent)
 
-**Kirdaar — You're in the book.**
+**Kirdaar: you're in the book**
 
-A photographed page or a public-domain story becomes a voiced play, and the reader becomes a character in it. Three bundled plays (Idgah, Kabuliwala, Ponniyin Selvan) are pre-voiced with distinct Sarvam Bulbul voices and zero runtime provider calls. Read your line aloud and Saaras checks it; the play moves on by itself. At the end, "Watch your performance" replays the scene with your recorded voice in the cast. Tomorrow, a character asks what happened in their own voice.
+Track: Read More Books
 
-Track: Read More Books.
-Tech: Cloudflare Workers + D1 + KV, React/Vite, Sarvam Bulbul, Saaras, Document AI, 105B and Mayura. Fail-closed access gate; server-side spend caps, quotas, and 7-day retention.
+**One line:** Read a story aloud and become one of its characters.
 
-Prepared as a draft; posting and deployment are owner actions.
+**What it does:** Kirdaar turns a page of an Indian-language story into a small shadow-puppet play. Every character has a Sarvam voice except one: you. When your line comes the stage waits, you read it aloud, and the play moves on when it hears you. At the end you watch the whole scene again with your own recording in the cast. The next day a character asks what happened, and again after 3 and 7 days, so you remember it.
+
+Start with Premchand's Idgah (Hindi), Tagore's Kabuliwala (Bengali) or Kalki's Ponniyin Selvan (Tamil), or photograph a page of your own book.
+
+**How it uses Sarvam:** Vision reads the photographed page. Sarvam 105B names who says each quoted line. Bulbul gives each character a voice. Saaras hears the reader and times each word for highlighting. Mayura gives the English meaning.
+
+**Links:** https://kirdaar.applair.in and https://github.com/nitishagar/kirdaar
+
+**Made when:** A throwaway prototype on 23 Dec tried the idea; the app was written again from 25 Dec. Drawings, story scripts, designs and the plan were prepared on 24 Dec. Built with AI coding agents.
