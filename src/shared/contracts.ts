@@ -67,6 +67,10 @@ export type SourceCredit = {
   licence: string;
 };
 
+/** Who a speaker is, so an uploaded page gets a fitting puppet and voice. */
+export const SPEAKER_KINDS = ["boy", "girl", "man", "woman", "old_man", "old_woman"] as const;
+export type SpeakerKind = (typeof SPEAKER_KINDS)[number];
+
 export type PageArtifact = {
   version: number;
   timingVersion: number;
@@ -83,6 +87,7 @@ export type PageArtifact = {
   provider?: string;
   model?: string;
   voices?: Record<string, string>;
+  kinds?: Record<string, SpeakerKind>;
   placeholderAudio?: boolean;
   castNote?: string;
   credits: SourceCredit;

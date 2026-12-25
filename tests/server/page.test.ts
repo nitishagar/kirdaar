@@ -3,8 +3,8 @@ import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
 import { ERR, LIMITS } from "../../src/shared/contracts";
-import { chunkForTranslate, purgeRetention } from "../../src/server/page";
-import { splitQuoteSpans } from "../../src/server/cast";
+import { assignVoices, chunkForTranslate, purgeRetention } from "../../src/server/page";
+import { readKinds, splitQuoteSpans } from "../../src/server/cast";
 import { HttpSarvamClient } from "../../src/server/sarvam/live";
 
 let env: ReturnType<typeof makeEnv>;
@@ -209,6 +209,23 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
     const calls = client.calls.length;
     await call("/api/page/cast", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ jobId }) }, client);
     expect(client.calls.length).toBe(calls);
+  });
+
+  it("gives each speaker a fitting voice, never the narrator's, and ignores unclear answers", () => {
+    const speakers = ["narrator", "मीरा", "माली", "राजू"];
+    const kinds = readKinds([{ speaker: "मीरा", kind: "Girl" }, { speaker: "माली", kind: "old man" }, { speaker: "राजू", kind: "robot" }, { speaker: "stranger", kind: "man" }, null], speakers);
+    expect(kinds).toEqual({ "मीरा": "girl", "माली": "old_man" });
+    expect(readKinds("nonsense", speakers)).toEqual({});
+    const voices = assignVoices(speakers, "hi-IN", kinds);
+    expect(voices["मीरा"]).toBe("chhavi_hi_kids");
+    expect(voices["माली"]).toBe("mani_hi_conversational");
+    expect(new Set(Object.values(voices)).size).toBe(4);
+    for (const language of ["hi-IN", "bn-IN", "ta-IN"] as const) {
+      for (const kind of ["boy", "girl", "man", "woman", "old_man", "old_woman"] as const) {
+        const pair = assignVoices(["narrator", "a", "b"], language, { a: kind, b: kind });
+        expect(new Set(Object.values(pair)).size, `${language} ${kind}`).toBe(3);
+      }
+    }
   });
 
   it("treats a mark between two letters as an apostrophe, not a quote", () => {

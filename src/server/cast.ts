@@ -1,5 +1,6 @@
 // Code splits narration from quoted speech; the model only names who speaks each quote.
 import { collapseSpace } from "../shared/artifact";
+import { SPEAKER_KINDS, type SpeakerKind } from "../shared/contracts";
 import type { SarvamClient } from "../shared/sarvam";
 
 export type CastSpan = { id: number; text: string; charStart: number; charEnd: number; kind: "quote" | "narration" };
@@ -13,6 +14,7 @@ export type CastResult = {
   castNote: string;
   attempts: number;
   labels: CastLabel[];
+  kinds: Record<string, SpeakerKind>;
 };
 
 const QUOTE_PAIRS: Record<string, string> = { "“": "”", '"': '"', "‘": "’", "'": "'" };
@@ -147,8 +149,12 @@ export function buildCastRequest(language: string, spans: CastSpan[]) {
       role: "system" as const,
       content:
         "You are casting a story page as a voice play. Narration is already labelled narrator. " +
-        "Return ONLY JSON {\"labels\":[{\"id\":number,\"speaker\":string,\"emotion\":string}]} covering every quote span id exactly once. " +
-        "Use one stable name per character; consecutive quotes are dialogue turns and usually alternate. " +
+        "Return ONLY JSON {\"cast\":[{\"speaker\":string,\"kind\":string}],\"labels\":[{\"id\":number,\"speaker\":string,\"emotion\":string}]}. " +
+        "First list in cast every person who speaks a quote, once each. The page may call one person by several names or descriptions; choose one short name in the page's own script and use only that. " +
+        "kind is one of boy, girl, man, woman, old_man, old_woman, judged from the whole page. " +
+        "Then labels covers every quote span id exactly once, using only names from cast. " +
+        "Decide who speaks from the narration just before and after the quote. A name called out inside a quote is usually the listener, not the speaker. " +
+        "Consecutive quotes are dialogue turns and usually alternate. " +
         "Emotion is one word (calm, warm, surprised, angry, shy, sad, playful, stern). Never rewrite or translate the text.",
     },
     {
@@ -159,6 +165,21 @@ export function buildCastRequest(language: string, spans: CastSpan[]) {
       }),
     },
   ];
+}
+
+/** Read who each speaker is. This only helps choose a puppet and voice, so anything unclear is left out, never an error. */
+export function readKinds(cast: unknown, speakers: string[]): Record<string, SpeakerKind> {
+  const kinds: Record<string, SpeakerKind> = {};
+  if (!Array.isArray(cast)) return kinds;
+  for (const item of cast) {
+    if (!item || typeof item !== "object") continue;
+    const { speaker, kind } = item as Record<string, unknown>;
+    if (typeof speaker !== "string" || typeof kind !== "string") continue;
+    const name = speaker.trim();
+    const known = SPEAKER_KINDS.find((k) => k === kind.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+    if (known && name !== "narrator" && speakers.includes(name)) kinds[name] = known;
+  }
+  return kinds;
 }
 
 /** Assemble cast segments from spans and validated quote labels; narration stays narrator. */
@@ -179,7 +200,7 @@ export function assembleCast(spans: CastSpan[], labels: CastLabel[], _language: 
     castNote: mode === "play"
       ? "Casting may be wrong — tap a line to change who says it."
       : "Read as narration — no speakers were clear on this page.",
-    attempts: 0, labels,
+    attempts: 0, labels, kinds: {},
   };
 }
 
@@ -202,13 +223,15 @@ export async function castPage(
   }
   let attempts = 0;
   let labels: CastLabel[] = [];
+  let castList: unknown = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     attempts++;
     const raw = await callChat(buildCastRequest(language, spans));
     try {
-      const parsed = JSON.parse(raw) as { labels?: unknown };
+      const parsed = JSON.parse(raw) as { labels?: unknown; cast?: unknown };
       if (validLabels(parsed.labels, allIds, quoteIds)) {
         labels = parsed.labels;
+        castList = parsed.cast;
         break;
       }
     } catch {
@@ -217,6 +240,7 @@ export async function castPage(
   }
   const result = assembleCast(spans, labels, language);
   result.attempts = attempts;
+  result.kinds = readKinds(castList, result.speakers);
   return result;
 }
 

@@ -1,8 +1,7 @@
 // Stepwise own-page job: Vision parse -> cast -> per-line TTS/translate/timings.
 import {
   ERR, LIMITS,
-  type LanguageCode, type WordTiming,
-} from "../shared/contracts";
+  type LanguageCode, type WordTiming, type SpeakerKind } from "../shared/contracts";
 import { fromBase64, toBase64 } from "../shared/base64";
 import { collapseSpace } from "../shared/artifact";
 import { parseWav, shiftTimings, splitWav } from "../shared/wav";
@@ -22,7 +21,7 @@ const POLL_SPACING_MS = LIMITS.visionPollMs;
 export type CastPayload = {
   segments: CastSegment[];
   speakers: string[];
-  voices: Record<string, string>;
+  voices: Record<string, string>; kinds?: Record<string, SpeakerKind>;
   readerRole: string;
   mode: "play" | "narration";
   castNote: string;
@@ -98,17 +97,40 @@ const LIVE_VOICES: Record<LanguageCode, string[]> = {
 };
 const LIVE_V3_VOICES = new Set(["priya", "neha", "pooja", "rohan", "aditya", "ashutosh", "rahul"]);
 
-export function assignVoices(speakers: string[], language: LanguageCode): Record<string, string> {
+// Chosen by measured pitch (one short line each, 25 Dec), not by the persona's name.
+const VOICES_BY_KIND: Record<LanguageCode, Record<SpeakerKind, string[]>> = {
+  "hi-IN": {
+    boy: ["chhavi_hi_kids", "kunal_hi_kids"], girl: ["chhavi_hi_kids", "aarti_hi_customer"],
+    man: ["shubh_hi_customer", "ratan_hi_documentary", "mani_hi_conversational"], woman: ["roopa_hi_narration", "shreya_hi_conversational", "aarti_hi_customer"],
+    old_man: ["mani_hi_conversational", "shubh_hi_customer"], old_woman: ["ritu_hi_customer_warm", "shreya_hi_conversational"],
+  },
+  "bn-IN": {
+    boy: ["roopa_bn_conversational", "rohan"], girl: ["roopa_bn_conversational", "pooja"],
+    man: ["rohan", "bimal_bn_suspense", "aditya"], woman: ["pooja", "priya", "roopa_bn_conversational"],
+    old_man: ["aditya", "bimal_bn_suspense"], old_woman: ["priya", "pooja"],
+  },
+  "ta-IN": {
+    boy: ["thenmozhi_ta_customer", "gokul_ta_narration"], girl: ["thenmozhi_ta_customer", "nila_ta_customer"],
+    man: ["arun_ta_customer", "gokul_ta_narration", "vijay_ta_narration"], woman: ["meenakshi_ta_narration", "nila_ta_customer", "thenmozhi_ta_customer"],
+    old_man: ["aravind_ta_suspense", "vijay_ta_narration"], old_woman: ["nila_ta_customer", "meenakshi_ta_narration"],
+  },
+};
+
+/** One voice each: a fitting one when we know who the speaker is, otherwise the next free one. */
+export function assignVoices(speakers: string[], language: LanguageCode, kinds: Record<string, SpeakerKind> = {}): Record<string, string> {
   const pool = LIVE_VOICES[language];
   const voices: Record<string, string> = {};
-  let next = 1;
-  for (const speaker of speakers) {
-    if (speaker === "narrator") voices[speaker] = pool[0];
-    else {
-      voices[speaker] = pool[next % pool.length];
-      next++;
-    }
+  const used = new Set([pool[0]]);
+  const people = speakers.filter((s) => s !== "narrator");
+  if (speakers.includes("narrator")) voices.narrator = pool[0];
+  const give = (speaker: string, voice: string) => { voices[speaker] = voice; used.add(voice); };
+  for (const speaker of people) {
+    const fitting = kinds[speaker] && VOICES_BY_KIND[language][kinds[speaker]].find((v) => !used.has(v));
+    if (fitting) give(speaker, fitting);
   }
+  people.forEach((speaker, i) => {
+    if (!voices[speaker]) give(speaker, pool.find((v) => !used.has(v)) ?? pool[(i + 1) % pool.length]);
+  });
   return voices;
 }
 
@@ -333,7 +355,7 @@ export async function castJob(
   jobId: string,
   ipHash: string,
   nowMs: number,
-): Promise<{ jobId: string; mode: "play" | "narration"; readerRole: string; castNote: string; voices: Record<string, string>; speakers: string[]; sourceText: string; segments: Array<CastSegment & { isReader: boolean }> }> {
+): Promise<{ jobId: string; mode: "play" | "narration"; readerRole: string; castNote: string; voices: Record<string, string>; kinds: Record<string, SpeakerKind>; speakers: string[]; sourceText: string; segments: Array<CastSegment & { isReader: boolean }> }> {
   const { row, payload } = await loadJob(env, jobId, profileId, nowMs);
   if (row.status !== "completed" || !payload.text) throw fail(ERR.INVALID_INPUT, "Read the page before casting it.", 400);
   if (!payload.cast) {
@@ -344,15 +366,15 @@ export async function castJob(
           client.chat({ messages, maxTokens: 1400, responseFormat: "json" }),
         );
       const result = await castPage(client, payload.text!, payload.language, callChat);
-      const voices = assignVoices(result.speakers, payload.language);
-      return { segments: result.segments, speakers: result.speakers, voices, readerRole: result.readerRole, mode: result.mode, castNote: result.castNote, attempts: result.attempts };
+      const voices = assignVoices(result.speakers, payload.language, result.kinds);
+      return { segments: result.segments, speakers: result.speakers, voices, kinds: result.kinds, readerRole: result.readerRole, mode: result.mode, castNote: result.castNote, attempts: result.attempts };
     });
     payload.cast = castResult;
     await saveJob(env, jobId, "completed", payload, nowMs);
   }
   const cast = payload.cast;
   return {
-    jobId, mode: cast.mode, readerRole: cast.readerRole, castNote: cast.castNote, voices: cast.voices, speakers: cast.speakers,
+    jobId, mode: cast.mode, readerRole: cast.readerRole, castNote: cast.castNote, voices: cast.voices, kinds: cast.kinds ?? {}, speakers: cast.speakers,
     sourceText: payload.text,
     segments: cast.segments.map((s) => ({ ...s, isReader: cast.mode === "play" && s.speaker === cast.readerRole })),
   };

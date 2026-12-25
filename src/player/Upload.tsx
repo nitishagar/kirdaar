@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ARTIFACT_VERSION, LIMITS, TIMING_VERSION, type PageArtifact, type StorySegment, type WordTiming } from "../shared/contracts";
+import { ARTIFACT_VERSION, LIMITS, TIMING_VERSION, type PageArtifact, type SpeakerKind, type StorySegment, type WordTiming } from "../shared/contracts";
 import { COPY } from "./copy";
 
 type CastSegment = { id: number; text: string; speaker: string; emotion: string; charStart: number; charEnd: number; kind: string; isReader?: boolean };
-type CastResponse = { jobId: string; mode: "play" | "narration"; readerRole: string; castNote: string; voices: Record<string, string>; speakers: string[]; sourceText: string; segments: CastSegment[] };
+type CastResponse = { jobId: string; mode: "play" | "narration"; readerRole: string; castNote: string; voices: Record<string, string>; kinds?: Record<string, SpeakerKind>; speakers: string[]; sourceText: string; segments: CastSegment[] };
 type LineResponse = { index: number; speaker: string; voice: string; audio: string; durationMs: number; meaning: string; timings: WordTiming[] | null; words: WordTiming[] };
 
 type Phase = "idle" | "reading" | "casting" | "voicing" | "done" | "error";
@@ -277,7 +277,7 @@ function buildArtifact(cast: CastResponse, lines: LineResponse[], langCode: stri
     storyId: `live-${jobId.slice(0, 8)}`, title: "Your page", titleEn: "Your page",
     language, langCode, tone: "gold", blurb: "A page you photographed, cast as a voice play.",
     readerRole: cast.readerRole, mode: cast.mode,
-    provider: "sarvam", model: "bulbul:v4-flash", voices: cast.voices,
+    provider: "sarvam", model: "bulbul:v4-flash", voices: cast.voices, kinds: cast.kinds,
     placeholderAudio: false, castNote: cast.castNote,
     credits: { author: "Your upload", authorDeathYear: 0, work: "Private upload", sourceUrl: "https://kirdaar.applair.in/", licence: "Private to this session; kept for up to 7 days." },
     sourceText: cast.sourceText, segments,

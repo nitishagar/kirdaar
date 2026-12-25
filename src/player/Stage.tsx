@@ -372,7 +372,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     );
   }
 
-  const figures = artifact.mode === "play" ? figuresForSpeakers(Array.from(new Set(segments.map((s) => s.speaker))), artifact.readerRole) : [];
+  const figures = artifact.mode === "play" ? figuresForSpeakers(Array.from(new Set(segments.map((s) => s.speaker))), artifact.readerRole, artifact.kinds) : [];
   const visibleIndex = order.indexOf(current);
   const total = order.length;
 

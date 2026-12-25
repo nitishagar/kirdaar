@@ -1,3 +1,4 @@
+import type { SpeakerKind } from "../shared/contracts";
 import amina from "../assets/puppets/amina.svg?raw";
 import azhwarkadiyan from "../assets/puppets/azhwarkadiyan.svg?raw";
 import father from "../assets/puppets/father.svg?raw";
@@ -49,24 +50,30 @@ const ROLE_HINTS: Array<[RegExp, string]> = [
   [/राजा|राजकुमार|सिपाही|রাজা|রাজপুত্র|ராஜா|இளவரசர்|வீரன்|king|prince|soldier/i, "vandiyathevan"],
   [/लड़की|बेटी|মেয়ে|খুকি|சிறுமி|மகள்|girl|daughter/i, "mini"],
 ];
+const KIND_FIGURES: Record<SpeakerKind, string[]> = {
+  boy: ["hamid", "mohsin", "mahmud", "sammi"], girl: ["mini", "ilavarasi"],
+  man: ["father", "rahmat", "vandiyathevan"], woman: ["mother", "ilavarasi", "amina"],
+  old_man: ["azhwarkadiyan", "rahmat"], old_woman: ["amina", "mother"],
+};
 const SPARE_FIGURES = ["hamid", "mother", "mohsin", "father", "mini", "rahmat", "mahmud", "ilavarasi", "sammi"];
 
-function pickFigure(speaker: string, used: Set<string>): string {
-  const wanted = figureForSpeaker(speaker) ?? ROLE_HINTS.find(([words]) => words.test(speaker))?.[1];
-  if (wanted && !used.has(wanted)) return wanted;
-  return SPARE_FIGURES.find((f) => !used.has(f)) ?? "hamid";
+function pickFigure(speaker: string, used: Set<string>, kind?: SpeakerKind): string {
+  const hint = ROLE_HINTS.find(([words]) => words.test(speaker))?.[1];
+  const shopkeeper = hint === "shopkeeper" && (!kind || kind === "man" || kind === "old_man") ? hint : undefined;
+  const wanted = [figureForSpeaker(speaker), shopkeeper, ...(kind ? KIND_FIGURES[kind] : [hint])];
+  return wanted.find((f): f is string => !!f && !used.has(f)) ?? SPARE_FIGURES.find((f) => !used.has(f)) ?? "hamid";
 }
 
 export type StageFigure = { speaker: string; figure: string; label: string; isReader: boolean };
 
-export function figuresForSpeakers(speakers: string[], readerRole: string): StageFigure[] {
+export function figuresForSpeakers(speakers: string[], readerRole: string, kinds: Record<string, SpeakerKind> = {}): StageFigure[] {
   const out: StageFigure[] = [];
   const seen = new Set<string>();
   const used = new Set<string>();
   const ordered = [readerRole, ...speakers];
   for (const speaker of ordered) {
     if (seen.has(speaker) || speaker === "narrator") continue;
-    const figure = pickFigure(speaker, used);
+    const figure = pickFigure(speaker, used, kinds[speaker]);
     used.add(figure);
     seen.add(speaker);
     out.push({ speaker, figure, label: speaker, isReader: speaker === readerRole });

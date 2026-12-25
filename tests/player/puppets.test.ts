@@ -39,4 +39,9 @@ describe("speaker to puppet figure mapping", () => {
     expect(three.find((f) => f.speaker === "बूढ़ी दादी")?.figure).toBe("amina");
     expect(figuresForSpeakers(["दुकानदार", "दूसरा दुकानदार"], "दुकानदार")).toHaveLength(2);
   });
+  it("who a speaker is decides the puppet when the name is new", () => {
+    const kinds = { "मीरा": "girl", "बूढ़ा माली": "old_man", "रानी": "woman" } as const;
+    expect(figuresForSpeakers(["मीरा", "बूढ़ा माली", "रानी"], "मीरा", kinds).map((f) => f.figure)).toEqual(["mini", "azhwarkadiyan", "mother"]);
+    expect(figuresForSpeakers(["दुकानदार की बेटी"], "दुकानदार की बेटी", { "दुकानदार की बेटी": "girl" })[0].figure).toBe("mini");
+  });
 });
