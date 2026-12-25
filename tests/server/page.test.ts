@@ -239,9 +239,11 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
     expect(client.calls.filter((c) => c.api === "chat").length).toBe(1);
   });
 
-  it("cleanVisionText strips markdown heading markers", async () => {
+  it("cleanVisionText leaves out the title above a story and strips other heading markers", async () => {
     const { cleanVisionText } = await import("../../src/server/page");
-    expect(cleanVisionText("## பொன்னியின் செல்வன்\n\n# बाजार\nपहली पंक्ति।")).toBe("பொன்னியின் செல்வன் बाजार पहली पंक्ति।");
+    expect(cleanVisionText("## பொன்னியின் செல்வன்\n\n# बाजार\nपहली पंक्ति।")).toBe("पहली पंक्ति।");
+    expect(cleanVisionText("पहली पंक्ति।\n## दूसरा भाग\nफिर।")).toBe("पहली पंक्ति। दूसरा भाग फिर।");
+    expect(cleanVisionText("# बाजार")).toBe("बाजार");
   });
 
   it("invalid labels retry once as a separate reservation; two invalid responses fall back to honest narration", async () => {

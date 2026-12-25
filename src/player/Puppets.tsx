@@ -39,16 +39,35 @@ export function figureForSpeaker(speaker: string): string | null {
   return SPEAKER_FIGURES[speaker] ?? null;
 }
 
+/** Names on a photographed page are new, so words inside the name pick a fitting puppet. */
+const ROLE_HINTS: Array<[RegExp, string]> = [
+  [/दुकानदार|दूकानदार|व्यापारी|দোকানদার|দোকানি|கடைக்கார|வணிக|shopkeeper|seller|merchant/i, "shopkeeper"],
+  [/दादी|नानी|बुढ़िया|ঠাকুমা|দিদিমা|বুড়ি|பாட்டி|கிழவி|grandm|old woman/i, "amina"],
+  [/माँ|मां|अम्मा|माता|মা$|அம்மா|தாய்|mother/i, "mother"],
+  [/पिता|बाप|बाबू|বাবা|পিতা|அப்பா|தந்தை|father/i, "father"],
+  [/राजकुमारी|रानी|রাজকন্যা|রানি|இளவரசி|ராணி|princess|queen/i, "ilavarasi"],
+  [/राजा|राजकुमार|सिपाही|রাজা|রাজপুত্র|ராஜா|இளவரசர்|வீரன்|king|prince|soldier/i, "vandiyathevan"],
+  [/लड़की|बेटी|মেয়ে|খুকি|சிறுமி|மகள்|girl|daughter/i, "mini"],
+];
+const SPARE_FIGURES = ["hamid", "mother", "mohsin", "father", "mini", "rahmat", "mahmud", "ilavarasi", "sammi"];
+
+function pickFigure(speaker: string, used: Set<string>): string {
+  const wanted = figureForSpeaker(speaker) ?? ROLE_HINTS.find(([words]) => words.test(speaker))?.[1];
+  if (wanted && !used.has(wanted)) return wanted;
+  return SPARE_FIGURES.find((f) => !used.has(f)) ?? "hamid";
+}
+
 export type StageFigure = { speaker: string; figure: string; label: string; isReader: boolean };
 
 export function figuresForSpeakers(speakers: string[], readerRole: string): StageFigure[] {
   const out: StageFigure[] = [];
   const seen = new Set<string>();
+  const used = new Set<string>();
   const ordered = [readerRole, ...speakers];
   for (const speaker of ordered) {
     if (seen.has(speaker) || speaker === "narrator") continue;
-    const figure = figureForSpeaker(speaker) ?? (out.length === 0 ? "amina" : out.length === 1 ? "shopkeeper" : "hamid");
-    if (out.some((o) => o.figure === figure)) continue;
+    const figure = pickFigure(speaker, used);
+    used.add(figure);
     seen.add(speaker);
     out.push({ speaker, figure, label: speaker, isReader: speaker === readerRole });
     if (out.length === 3) break;

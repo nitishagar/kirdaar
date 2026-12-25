@@ -31,4 +31,12 @@ describe("speaker to puppet figure mapping", () => {
     expect(figureForSpeaker("মিনি")).toBe("mini");
     expect(figureForSpeaker("কাবুলিওয়ালা")).toBe("rahmat");
   });
+  it("new names on a photographed page get a fitting puppet, and nobody loses theirs", () => {
+    expect(figuresForSpeakers(["narrator", "बाजार दुकानदार", "हामिद"], "बाजार दुकानदार").map((f) => f.figure)).toEqual(["shopkeeper", "hamid"]);
+    const three = figuresForSpeakers(["राम", "श्याम", "बूढ़ी दादी"], "राम");
+    expect(three).toHaveLength(3);
+    expect(new Set(three.map((f) => f.figure)).size).toBe(3);
+    expect(three.find((f) => f.speaker === "बूढ़ी दादी")?.figure).toBe("amina");
+    expect(figuresForSpeakers(["दुकानदार", "दूसरा दुकानदार"], "दुकानदार")).toHaveLength(2);
+  });
 });

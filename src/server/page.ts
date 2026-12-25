@@ -65,7 +65,11 @@ export async function purgeRetention(env: Env, nowMs: number): Promise<void> {
 
 /** Drop duplicated fragments at soft line breaks from Vision output. */
 export function cleanVisionText(raw: string): string {
-  const lines = raw.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim().replace(/^#{1,6}\s*/, "")).filter(Boolean);
+  const rawLines = raw.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  // A title printed above the story is not a spoken line; joined to the first sentence it changes its meaning.
+  let start = 0;
+  while (start < rawLines.length - 1 && /^#{1,6}\s/.test(rawLines[start]) && Array.from(rawLines[start]).length <= 80) start++;
+  const lines = rawLines.slice(start).map((l) => l.replace(/^#{1,6}\s*/, "")).filter(Boolean);
   const uniqueLines: string[] = [];
   for (const line of lines) {
     if (uniqueLines[uniqueLines.length - 1] === line) continue;
