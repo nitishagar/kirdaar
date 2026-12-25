@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon, track *Read More Books: build something that helps people read more and remember it.*
 
-Live: https://kirdaar.applair.in (free, no account) · [79-second demo video](https://github.com/nitishagar/kirdaar/releases/tag/demo) (the reader's voice in it is synthetic)
+Live: https://kirdaar.applair.in (free, no account) · [97-second demo video](https://github.com/nitishagar/kirdaar/releases/tag/demo) (the reader's voice in it is synthetic)
 
 ![Three phone screens: the shelf of plays, the stage waiting for Hamid's line, and the replay with the reader's own recording](docs/screens.png)
 
