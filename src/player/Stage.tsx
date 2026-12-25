@@ -153,9 +153,10 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     }
     if (audio.getAttribute("src") !== audioSrc) audio.src = audioSrc;
     setActiveWord(-1);
-    if (playIntent) requestPlay();
+    // The story waits while a character is asking a recall question, then carries on.
+    if (playIntent && !showRecall) requestPlay();
     else { clearWatchdog(); attemptRef.current++; audio.pause(); setPlaying(false); }
-  }, [audioSrc, playIntent, current, requestPlay, clearWatchdog]);
+  }, [audioSrc, playIntent, showRecall, current, requestPlay, clearWatchdog]);
 
   const words = segment?.words ?? [];
 

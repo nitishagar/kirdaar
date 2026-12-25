@@ -34,6 +34,20 @@ test.describe("recall and due card", () => {
     await expect(page.getByTestId("due-card")).toHaveCount(0);
   });
 
+  test("the story stays quiet behind the question and carries on when it closes", async ({ page }) => {
+    const storyPaused = () => page.getByTestId("player-audio").evaluate((a) => (a as HTMLAudioElement).paused);
+    await page.goto("/read/idgah?recall=1");
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    for (let i = 0; i < 12; i++) { expect(await storyPaused()).toBe(true); await page.waitForTimeout(100); }
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByTestId("recall-modal")).toHaveCount(0);
+    await expect.poll(storyPaused).toBe(false);
+    await page.getByTestId("menu-button").click();
+    await page.getByTestId("menu-recall").click();
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    await expect.poll(storyPaused).toBe(true);
+  });
+
   test("voice answer shows its transcript and the privacy notice before the mic", async ({ page }) => {
     await installFakeMic(page);
     await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "चिमटा" }) }));
