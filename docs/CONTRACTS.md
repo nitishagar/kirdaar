@@ -33,7 +33,7 @@ Fields are additive only within v1; changing the shape or meaning requires a ver
 
 ## Spend, quota and retention
 
-Caps: `DAILY_CAP_PAISE=6000`, `TOTAL_CAP_PAISE=50000`, `VISITOR_CAP_PAISE=1500`. Reservations are generation-guarded; only definite 4xx/402 refund; timeouts/5xx keep spend; reservation rows carry no result payload (idempotency result in KV ≤1 h). Quota holds: upload 3/day/profile, read-aloud 60/day/profile; holds refund by token on failure and commit on success. `ip_day` keys are salted IP hashes capping 10 new profiles and 30 paid calls per day, purged after 2 days. Profiles expire after 30 idle days. Cache/job metadata carry 7-day `expires_at` and are purged lazily.
+Caps: `DAILY_CAP_PAISE=15000`, `TOTAL_CAP_PAISE=50000`, `VISITOR_CAP_PAISE=1500`. Reservations are generation-guarded; only definite 4xx/402 refund; timeouts/5xx keep spend; reservation rows carry no result payload (idempotency result in KV ≤1 h). Quota holds: upload 3/day/profile, read-aloud 60/day/profile; holds refund by token on failure and commit on success. `ip_day` keys are salted IP hashes capping 10 new profiles and 30 paid calls per day, purged after 2 days. Profiles expire after 30 idle days. Cache/job metadata carry 7-day `expires_at` and are purged lazily.
 
 ## Own-page failure and concurrency
 

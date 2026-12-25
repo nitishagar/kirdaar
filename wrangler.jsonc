@@ -28,7 +28,7 @@
     "PUBLIC_ACCESS": "off",
     "SITE_USER": "kirdaar",
     "BUILD_VERSION": "dev",
-    "DAILY_CAP_PAISE": "6000",
+    "DAILY_CAP_PAISE": "15000",
     "TOTAL_CAP_PAISE": "50000",
     "VISITOR_CAP_PAISE": "1500"
   },
