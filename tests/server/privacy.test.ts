@@ -115,4 +115,15 @@ describe("privacy and retention", () => {
       expect(markup).not.toMatch(/never leave/i);
     }
   });
+  it("housekeeping is handed to the platform to finish after the reply, and still purges", async () => {
+    const e = makeEnv();
+    const t0 = Date.UTC(2026, 11, 25, 6, 0, 0);
+    await e.db.prepare("INSERT INTO ip_day(ip_hash, day, profiles, paid_calls, expires_at) VALUES('old','2026-12-20',1,1,?)").bind(t0 - 1).run();
+    const deferred: Promise<unknown>[] = [];
+    const res = await handleRequest(new Request("https://kirdaar.applair.in/api/profile"), e, { waitUntil: (p) => { deferred.push(p); } }, { now: () => t0 });
+    expect(res.status).toBe(200);
+    expect(deferred.length).toBeGreaterThan(0);
+    await Promise.all(deferred);
+    expect(await e.db.prepare("SELECT 1 AS x FROM ip_day WHERE ip_hash = 'old'").first()).toBeNull();
+  });
 });

@@ -1,5 +1,5 @@
 // Anonymous profile, resume token and progress. Only random ids and story state; no personal fields.
-import type { Env } from "./types";
+import type { Env, Later } from "./types";
 import { QuotaExceeded, purgeOldQuotaData, reserveNewProfileForIp } from "./quota";
 
 export const PROFILE_COOKIE = "kirdaar_id";
@@ -58,10 +58,10 @@ export async function loadOrCreateProfile(
   request: Request,
   url: URL,
   nowMs = Date.now(),
-  options: { create?: boolean; ipSalt?: string } = {},
+  options: { create?: boolean; ipSalt?: string; later?: Later } = {},
 ): Promise<ProfileSession | null> {
-  await purgeExpiredProfiles(env, nowMs);
-  await purgeOldQuotaData(env, nowMs);
+  const later: Later = options.later ?? (async (work) => { await work(); });
+  await later(async () => { await purgeExpiredProfiles(env, nowMs); await purgeOldQuotaData(env, nowMs); });
   const secure = isHttps(request, url);
   const resume = url.searchParams.get("resume");
   if (resume) {

@@ -4,6 +4,8 @@
   "main": "src/server/index.ts",
   "compatibility_date": "2026-12-23",
   "compatibility_flags": ["nodejs_compat"],
+  // The D1 database lives in Hong Kong. Running the API beside it keeps each spoken-line check fast.
+  "placement": { "region": "aws:ap-east-1" },
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",

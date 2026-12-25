@@ -5,7 +5,7 @@ import { istDayKey } from "./pricing";
 
 export type QuotaKind = "upload" | "readaloud";
 export const QUOTA_LIMIT: Record<QuotaKind, number> = { upload: 1, readaloud: 60 };
-export const IP_DAILY_LIMITS = { newProfiles: 10, paidCalls: 30 } as const;
+export const IP_DAILY_LIMITS = { newProfiles: 40, paidCalls: 200 } as const;
 const IP_ROW_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 
 export class QuotaExceeded extends Error {

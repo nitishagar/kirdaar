@@ -32,6 +32,8 @@ export type Env = {
   IP_HASH_SALT?: string;
 };
 
+/** Runs work after the reply when the platform allows it, otherwise right away. */
+export type Later = (work: () => Promise<unknown>) => Promise<void>;
 export type ExecutionContext = { waitUntil(promise: Promise<unknown>): void };
 
 export const ROBOTS_NOINDEX = "noindex, nofollow";

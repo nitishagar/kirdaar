@@ -47,13 +47,13 @@ describe("profile quotas and holds", () => {
 });
 
 describe("salted ip_day caps", () => {
-  it("caps 10 new profiles and 30 paid calls per salted IP per day", async () => {
+  it("caps 40 new profiles and 200 paid calls per salted IP per day", async () => {
     const ip = "hash-ip";
     for (let i = 0; i < IP_DAILY_LIMITS.newProfiles; i++) expect(await reserveNewProfileForIp(env, ip, NOW)).toBe(true);
     expect(await reserveNewProfileForIp(env, ip, NOW)).toBe(false);
     for (let i = 0; i < IP_DAILY_LIMITS.paidCalls; i++) expect(await reservePaidCallForIp(env, ip, NOW)).toBe(true);
     expect(await reservePaidCallForIp(env, ip, NOW)).toBe(false);
-    expect(await ipDayCounters(env, ip, NOW)).toEqual({ profiles: 10, paidCalls: 30 });
+    expect(await ipDayCounters(env, ip, NOW)).toEqual({ profiles: 40, paidCalls: 200 });
   });
 
   it("ip_day rows expire and are purged after 2 days; profiles are created on state write, not on due lookup", async () => {
@@ -68,9 +68,9 @@ describe("salted ip_day caps", () => {
     expect((await env.db.prepare("SELECT COUNT(*) AS n FROM profile").first<{ n: number }>())?.n).toBe(0);
   });
 
-  it("the 11th new profile from one IP returns 429 through the API", async () => {
+  it("the 41st new profile from one IP returns 429 through the API", async () => {
     const e = makeEnv();
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < IP_DAILY_LIMITS.newProfiles; i++) {
       const res = await handleRequest(new Request("https://kirdaar.applair.in/api/profile", { headers: { "cf-connecting-ip": "203.0.113.5" } }), e, undefined, { now: () => NOW });
       expect(res.status).toBe(200);
     }

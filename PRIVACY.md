@@ -14,7 +14,7 @@ The line is processed by Sarvam AI (Saaras) only to check the words. The recordi
 - Reading progress: story id, level, lines read aloud, words read, pages read and completion, linked to a random profile id that expires after 30 idle days.
 - Recall schedule: question id, due date, interval and ease.
 - For a photographed page: its text, meanings, word timings and synthesized audio are cached in Cloudflare KV and D1 for up to 7 days and are purged lazily. The raw photo is not stored after the request completes. A copy of the page text, meanings and audio URLs for the page you uploaded stays in this tab&rsquo;s session memory until the tab closes.
-- A salted hash of the client IP is counted per day to cap new profiles (10) and paid calls (30); those rows are purged after 2 days.
+- A salted hash of the client IP is counted per day to cap new profiles (40) and paid calls (200); those rows are purged after 2 days.
 
 ## What we never keep
 

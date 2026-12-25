@@ -7,7 +7,7 @@ import {
   type PageArtifact,
 } from "../shared/contracts";
 import { SarvamFailure, type SarvamClient } from "../shared/sarvam";
-import type { Env, ExecutionContext } from "./types";
+import type { Env, ExecutionContext, Later } from "./types";
 import { isPublicSite } from "./types";
 import { applyGateHeaders, checkGate, robotsTxt } from "./gate";
 import { sarvamFor } from "./sarvam/factory";
@@ -63,7 +63,7 @@ function clientIp(request: Request): string {
 export async function handleRequest(
   request: Request,
   env: Env,
-  _ctx?: ExecutionContext,
+  ctx?: ExecutionContext,
   options: HandlerOptions = {},
 ): Promise<Response> {
   const url = new URL(request.url);
@@ -84,10 +84,15 @@ export async function handleRequest(
   }
 
   const provideClient = options.sarvam ?? sarvamFor(env);
+  // Housekeeping runs after the reply, so a reader never waits for it. Every read also checks expiry itself.
+  const later: Later = async (work) => {
+    if (!ctx) { await work(); return; }
+    ctx.waitUntil(work().catch((err: unknown) => console.warn(`housekeeping failed: ${err instanceof Error ? err.message : "unknown"}`)));
+  };
 
   try {
     if (path === "/api/profile" && request.method === "GET") {
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondJson({ profile: null }));
       const progress = await readProgress(env, profile.profileId);
       const res = respondJson({ id: profile.profileId, resumeToken: profile.resumeToken, resumeUrl: `/?resume=${encodeURIComponent(profile.resumeToken)}`, progress });
@@ -99,9 +104,9 @@ export async function handleRequest(
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
       const storyId = typeof body.storyId === "string" ? body.storyId.slice(0, 80) : "";
       if (!storyId) return finish(respondError(ERR.INVALID_INPUT, "storyId is required.", 400));
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      await purgeRetention(env, now());
+      await later(() => purgeRetention(env, now()));
       const before = (await readProgress(env, profile.profileId)).find((p) => p.storyId === storyId);
       await saveProgress(env, profile.profileId, {
         storyId,
@@ -121,15 +126,15 @@ export async function handleRequest(
       if (!storyId) return finish(respondError(ERR.INVALID_INPUT, "storyId is required.", 400));
       const readonArtifact = loadBundledArtifacts().find((a) => a.storyId === storyId && a.readOn);
       if (!readonArtifact) return finish(respondError(ERR.NOT_FOUND, "No read-on text for that story.", 404));
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      await purgeRetention(env, now());
+      await later(() => purgeRetention(env, now()));
       const pagesRead = await incrementPagesRead(env, profile.profileId, storyId, now());
       return finish(attachCookie(respondJson({ pagesRead }), profile));
     }
 
     if (path === "/api/due" && request.method === "GET") {
-      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondJson({ items: [] }));
       const items = await dueQuestions(env, profile.profileId, now(), loadBundledArtifacts());
       return finish(respondJson({ items }));
@@ -139,9 +144,9 @@ export async function handleRequest(
       const storyId = url.searchParams.get("storyId") || "";
       const artifact = loadBundledArtifacts().find((a) => a.storyId === storyId);
       if (!artifact) return finish(respondError(ERR.NOT_FOUND, "Unknown story.", 404));
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      await purgeRetention(env, now());
+      await later(() => purgeRetention(env, now()));
       const items = await promptForStory(env, profile.profileId, artifact);
       return finish(attachCookie(respondJson({ items }), profile));
     }
@@ -153,9 +158,9 @@ export async function handleRequest(
       const itemId = typeof body.itemId === "string" ? body.itemId : "";
       const artifact = loadBundledArtifacts().find((a) => a.storyId === storyId);
       if (!storyId || !itemId || !artifact) return finish(respondError(ERR.INVALID_INPUT, "storyId and itemId are required.", 400));
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      await purgeRetention(env, now());
+      await later(() => purgeRetention(env, now()));
       const result = await answerQuestion(env, profile.profileId, artifact, {
         storyId,
         itemId,
@@ -200,9 +205,9 @@ export async function handleRequest(
       if (estimated > LIMITS.utteranceMs || (measured !== null && measured > LIMITS.utteranceMs)) {
         return refuse("Keep each recording to 30 seconds or less.");
       }
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      await purgeRetention(env, now());
+      await later(() => purgeRetention(env, now()));
       const saltedIp = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
       if (!(await reservePaidCallForIp(env, saltedIp, now()))) {
         return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
@@ -245,16 +250,16 @@ export async function handleRequest(
       const language = String(form.get("language") || "");
       if (!isLanguageCode(language)) return finish(respondError(ERR.INVALID_INPUT, "Choose Hindi, Bengali or Tamil.", 400));
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const profile = await loadOrCreateProfile(env, request, url, now());
+      const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));
-      await purgeRetention(env, now());
+      await later(() => purgeRetention(env, now()));
       const ipHash = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
       const result = await startParseJob(env, provideClient, profile.profileId, { bytes, mime: file.type, language, ipHash }, now());
       return finish(attachCookie(respondJson(result), profile));
     }
 
     if (path.startsWith("/api/page/parse/") && request.method === "GET") {
-      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
       const jobId = decodeURIComponent(path.slice("/api/page/parse/".length));
       const result = await pollParseJob(env, provideClient, profile.profileId, jobId, now());
@@ -262,7 +267,7 @@ export async function handleRequest(
     }
 
     if (path === "/api/page/cast" && request.method === "POST") {
-      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
@@ -274,7 +279,7 @@ export async function handleRequest(
     }
 
     if (path === "/api/page/line" && request.method === "POST") {
-      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false });
+      const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }

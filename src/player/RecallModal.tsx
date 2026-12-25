@@ -174,7 +174,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
         )}
         {result && item && (
           <div className="recall-result" data-testid="recall-result">
-            <p className="grade-badge">Grade {result.grade} / 3</p>
+            <p className="grade-badge">{result.grade === 3 ? "Well remembered" : result.grade > 0 ? "Nearly there" : "Not quite"}</p>
             <p>{result.grade === 3 ? "You remembered all of it." : result.grade >= 1 ? "You remembered part of it — that is enough to keep going." : "No match this time; the story will come back sooner."}</p>
             <p data-testid="recall-next-date">Next recall: <strong>{result.nextDueDate}</strong> (in {result.intervalDays} day{result.intervalDays === 1 ? "" : "s"})</p>
             <p className="muted">{result.preview ? "Just trying it — your schedule was not changed." : "Saved to your reading schedule."}</p>
