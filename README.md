@@ -6,6 +6,8 @@ Built for the Sarvam Year-End Hackathon, track *Read More Books: build something
 
 Live: https://kirdaar.applair.in (free, no account)
 
+![Three phone screens: the shelf of plays, the stage waiting for Hamid's line, and the replay with the reader's own recording](docs/screens.png)
+
 ## What happens
 
 1. **The curtain opens.** The cast speaks, each word lights up as it is said, and the English meaning is one tap away.

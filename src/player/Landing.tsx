@@ -46,7 +46,7 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
         {hero && (
           <section className="hero" data-testid="hero">
             <div className="hero-copy">
-              <p className="eyebrow">Tonight&rsquo;s play</p>
+              <p className="eyebrow on-stage">Tonight&rsquo;s play</p>
               <p className="lang">{hero.language} · {hero.author}</p>
               <h1>{hero.title}</h1>
               <p className="hero-blurb">{hero.blurb}</p>

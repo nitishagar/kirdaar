@@ -17,6 +17,7 @@
     "db:migrate": "node scripts/db-migrate.mjs --local",
     "db:migrate:remote": "node scripts/db-migrate.mjs --remote --yes",
     "deploy:gated": "node scripts/deploy-gated.mjs",
+    "deploy:public": "node scripts/deploy-public.mjs",
     "smoke": "node scripts/smoke.mjs",
     "check:sources": "node scripts/check-sources.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",

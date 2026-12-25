@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Verify a gated site: 401 without auth, 200 with auth, noindex, health ok. Never prints the password.
+// With --public: everything answers without a password and search engines are allowed.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,6 +11,20 @@ const base = String(valueOf("--url", args[0] && !args[0].startsWith("--") ? args
 const passwordFile = valueOf("--password-file", path.join(os.homedir(), ".kirdaar-site-pass"));
 const user = valueOf("--user", "kirdaar");
 const asset = valueOf("--asset", "/pages/idgah/manifest.json");
+if (args.includes("--public")) {
+  const problems = [];
+  for (const [url, want] of [["/", "Kirdaar"], ["/read/idgah", "Kirdaar"], ["/robots.txt", "Allow: /"], ["/api/health", '"public":true'], [asset, '"segments"']]) {
+    try {
+      const res = await fetch(`${base}${url}`);
+      const body = await res.text();
+      if (res.status !== 200 || !body.includes(want)) problems.push(`${url}: status ${res.status}, expected text ${body.includes(want) ? "found" : "missing"}`);
+      if (/noindex/.test(res.headers.get("x-robots-tag") || "")) problems.push(`${url}: still marked noindex`);
+    } catch (err) { problems.push(`${url}: ${err.message}`); }
+  }
+  for (const line of problems) console.log(`FAIL ${line}`);
+  console.log(problems.length ? "public smoke failed" : `public smoke passed for ${base}`);
+  process.exit(problems.length ? 1 : 0);
+}
 if (!fs.existsSync(passwordFile)) {
   console.log(`smoke failed: password file not found at ${passwordFile}`);
   process.exit(1);

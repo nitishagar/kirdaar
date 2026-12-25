@@ -33,6 +33,7 @@ p { margin: 0 0 10px; }
 .tiny { font-size: 0.78rem; color: var(--muted); }
 .muted { color: var(--muted); }
 .eyebrow { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--saffron); font-weight: 800; margin: 0 0 6px; }
+.eyebrow.on-stage { color: #f0bd63; }
 .lead { font-size: clamp(1rem, 2vw, 1.15rem); color: var(--ink-2); }
 
 .phone-shell { max-width: 720px; margin: 0 auto; padding: 0 16px calc(18px + env(safe-area-inset-bottom)); min-height: 100vh; }
