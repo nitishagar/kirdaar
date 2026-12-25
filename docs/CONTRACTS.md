@@ -37,3 +37,5 @@ Caps: `DAILY_CAP_PAISE=6000`, `TOTAL_CAP_PAISE=50000`, `VISITOR_CAP_PAISE=1500`.
 ## Own-page failure and concurrency
 
 Client polls every ≥5 s with a 90 s deadline; lines are requested sequentially and line 1 plays as soon as it returns; failures map to product copy and `Back to the plays`; abandoned jobs expire after 7 days; speaker changes are allowed only among the job's cast; no partial audio is served under another line's key.
+
+Placement: the D1 database lives in Hong Kong, so `wrangler.jsonc` runs the API beside it (`aws:ap-east-1`). Without this, one spoken-line check took about 8 s; with it, 2-2.5 s measured from India on 25 Dec.
