@@ -21,6 +21,14 @@ if (args.includes("--public")) {
       if (/noindex/.test(res.headers.get("x-robots-tag") || "")) problems.push(`${url}: still marked noindex`);
     } catch (err) { problems.push(`${url}: ${err.message}`); }
   }
+  // Pages and scripts must come from the edge nearest the reader, not through the API's region.
+  try {
+    const home = await fetch(`${base}/`);
+    const script = (await home.text()).match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+    const js = script ? await fetch(`${base}${script}`) : undefined;
+    if (js?.status !== 200 || !/javascript/.test(js.headers.get("content-type") || "")) problems.push("main script does not load");
+    for (const res of [home, js]) if (/^remote/.test(res?.headers.get("cf-placement") || "")) problems.push(`${res.url}: served through ${res.headers.get("cf-placement")}`);
+  } catch (err) { problems.push(`main script: ${err.message}`); }
   for (const line of problems) console.log(`FAIL ${line}`);
   console.log(problems.length ? "public smoke failed" : `public smoke passed for ${base}`);
   process.exit(problems.length ? 1 : 0);

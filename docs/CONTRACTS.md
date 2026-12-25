@@ -38,4 +38,4 @@ Caps: `DAILY_CAP_PAISE=6000`, `TOTAL_CAP_PAISE=50000`, `VISITOR_CAP_PAISE=1500`.
 
 Client polls every ≥5 s with a 90 s deadline; lines are requested sequentially and line 1 plays as soon as it returns; failures map to product copy and `Back to the plays`; abandoned jobs expire after 7 days; speaker changes are allowed only among the job's cast; no partial audio is served under another line's key.
 
-Placement: the D1 database lives in Hong Kong, so `wrangler.jsonc` runs the API beside it (`aws:ap-east-1`). Without this, one spoken-line check took about 8 s; with it, 2-2.5 s measured from India on 25 Dec.
+Placement: the D1 database lives in Hong Kong, so `wrangler.jsonc` runs the API beside it (`aws:ap-east-1`). Without this, one spoken-line check took about 8 s; with it, 2-2.5 s measured from India on 25 Dec. A placed Worker also sends every page and script through that region (0.6 s each and occasional stalls, measured 25 Dec), so the public deploy is two Workers: `kirdaar` serves files near the reader and passes `/api` to `kirdaar-api`, which is placed and has no address of its own. See `scripts/deploy-public.mjs`.

@@ -8,7 +8,7 @@ Kirdaar turns a page of Premchand, Tagore or Kalki into a shadow-puppet play. Re
 
 Free, no account: kirdaar.applair.in
 
-Built for the @SarvamAI Year-End Hackathon @SarvamForDevs
+Built for the @SarvamAI Year-End Hackathon @SarvamForDevs #SarvamYearEndHackathon
 
 ## Draft 2: the making
 
@@ -21,4 +21,4 @@ Saaras hears you read your own line
 
 Code: github.com/nitishagar/kirdaar
 
-@SarvamAI @SarvamForDevs
+@SarvamAI @SarvamForDevs #SarvamYearEndHackathon

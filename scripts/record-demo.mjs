@@ -90,7 +90,7 @@ try {
     await wait(2500);
   });
   await page.waitForFunction(() => Number(document.querySelector('[data-testid="performance"]')?.dataset.currentIndex) >= Number(document.querySelector('[data-testid="performance"]')?.dataset.lastIndex), null, { timeout: 120_000 });
-  await clip("Take a bow.", "Recordings stay in this tab.", async () => { await id("applause").waitFor(); await wait(2500); });
+  await clip("Take a bow.", "Sarvam checks the words you read.\nThe recording for this replay stays in this tab.", async () => { await id("applause").waitFor(); await wait(2500); });
   await page.goto(`${base}/upload`, { waitUntil: "networkidle" });
   await clip("Or bring your own book.", "Photograph a page. Sarvam Vision reads it,\n105B works out who is speaking,\nBulbul gives each one a voice.", async () => {
     await wait(1200);

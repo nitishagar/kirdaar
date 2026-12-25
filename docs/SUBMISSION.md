@@ -14,4 +14,6 @@ Start with Premchand's Idgah (Hindi), Tagore's Kabuliwala (Bengali) or Kalki's P
 
 **Links:** https://kirdaar.applair.in and https://github.com/nitishagar/kirdaar
 
+**Demo video:** https://github.com/nitishagar/kirdaar/releases/tag/demo (79 seconds; the reader's voice in it is synthetic)
+
 **Made when:** A throwaway prototype on 23 Dec tried the idea; the app was written again from 25 Dec. Drawings, story scripts, designs and the plan were prepared on 24 Dec. Built with AI coding agents.
