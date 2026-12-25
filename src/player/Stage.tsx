@@ -424,7 +424,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           />
           <div className="stage-foot">
             <span>{artifact.credits.author} · {artifact.credits.work}</span>
-            <span>{storyId === "live" ? "Deleted within 7 days · " : "Public domain · "}<button className="link-btn inline" onClick={() => navigate("/credits")}>{COPY.credits}</button></span>
+            <span>{storyId === "live" ? "Expires after 7 days · " : "Public domain · "}<button className="link-btn inline" onClick={() => navigate("/credits")}>{COPY.credits}</button></span>
           </div>
         </section>
 
