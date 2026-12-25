@@ -119,7 +119,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
-      <div className="modal-card recall-card" role="dialog" aria-modal="true" aria-label="A question from yesterday" data-testid="recall-modal" ref={dialogRef} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card recall-card" role="dialog" aria-modal="true" aria-label="A question from yesterday" data-testid="recall-modal" ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <div><p className="eyebrow">A question from yesterday</p><h2>{item?.askedBy ? `${item.askedBy} asks what happened.` : "A character asks what happened."}</h2></div>
           <button className="icon-btn" onClick={onClose} aria-label="Close recall">×</button>

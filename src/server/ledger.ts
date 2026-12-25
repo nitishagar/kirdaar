@@ -184,15 +184,13 @@ export async function beginAttempt(env: Env, lease: Lease, nowMs = Date.now()): 
 export async function settleReservation<T>(env: Env, lease: Lease, actualPaise: number | undefined, value: T, nowMs = Date.now()): Promise<void> {
   const actual = Math.max(1, Math.floor(actualPaise ?? lease.estimatePaise));
   if (actual > lease.estimatePaise && lease.scopeNames.length) await addOverrun(env, lease.scopeNames, actual - lease.estimatePaise, nowMs);
-  if (actual < lease.estimatePaise && lease.scopeNames.length) {
-    for (const name of lease.scopeNames) {
-      await env.DB.prepare("UPDATE budget SET spent_paise = MAX(0, spent_paise - ?), updated_at = ? WHERE scope = ?")
-        .bind(lease.estimatePaise - actual, nowMs, name).run();
-    }
-  }
-  await env.DB.prepare(
+  const closed = await env.DB.prepare(
     "UPDATE reservation SET state = 'committed', actual_paise = ? WHERE idem_key = ? AND generation = ? AND state = 'pending'",
   ).bind(actual, lease.idemKey, lease.generation).run();
+  // Give back the unused part only when this call closed the reservation; a swept or renewed one was handled elsewhere.
+  if (closed.meta.changes === 1 && actual < lease.estimatePaise && lease.scopeNames.length) {
+    await releaseScopes(env, lease.scopeNames, lease.estimatePaise - actual, nowMs);
+  }
   if (env.AUDIO_CACHE && lease.explicitIdemKey) {
     await env.AUDIO_CACHE.put(idemKvKey(lease.idemKey), JSON.stringify(value ?? null), { expirationTtl: IDEM_TTL_SECONDS });
   }

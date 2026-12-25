@@ -208,7 +208,8 @@ export async function handleRequest(
         return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
       }
       const estimate = upperBoundPaise("stt", { seconds: 30 });
-      const actualEstimate = Math.max(1, Math.ceil((Math.max(0.5, estimated / 1000) / 60) * 49));
+      const trustedMeasured = mime.includes("wav") && measured !== null;
+      const actualEstimate = trustedMeasured ? Math.max(1, Math.ceil((measured! / 1000 / 60) * 49)) : estimate;
       const lease = await reserveBudget(env, { op: "stt", estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
       if (lease.replay && lease.cached) return finish(attachCookie(respondJson(lease.cached), profile));
       await markProviderCalled(env, lease, now());

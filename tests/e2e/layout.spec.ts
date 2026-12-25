@@ -115,6 +115,14 @@ test.describe("layout and targets", () => {
     }
   });
 
+  test("recall dialog takes focus on open", async ({ page }) => {
+    await page.goto("/read/idgah");
+    await tap(page, "menu-button");
+    await tap(page, "menu-recall");
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-testid="recall-modal"]')))).toBe(true);
+  });
+
   test("menus trap focus and close with Escape", async ({ page }) => {
     await page.goto("/read/fixture");
     await tap(page, "menu-button");

@@ -171,6 +171,17 @@ describe("POST /api/stt validation and product rules", () => {
     expect(kvKeys.filter((k) => k.startsWith("idempotency:"))).toEqual([]);
   });
 
+  it("a forged-short WebM still settles at the 25 paise reserved upper bound", async () => {
+    const e = makeEnv();
+    const cookie = await cookieFor(e);
+    const client = new FakeSarvamClient();
+    const res = await postStt(cookie, webmWithDuration(100), "hi-IN", "audio/webm", client, e, "10.9.9.10");
+    expect(res.status).toBe(200);
+    const id = (await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id;
+    const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?").bind(id, "2026-12-25").first<{ spent_paise: number }>();
+    expect(spent?.spent_paise).toBe(25);
+  });
+
   it("accepts every allowlisted story language (hi-IN, bn-IN, ta-IN)", async () => {
     for (const lang of ["hi-IN", "bn-IN", "ta-IN"]) {
       const e = makeEnv();

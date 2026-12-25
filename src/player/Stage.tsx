@@ -119,6 +119,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         if (token === attemptRef.current) setPlaying(false);
       }
     };
+    if (audio.error) audio.load?.();
     void attempt();
     watchdogRef.current = window.setTimeout(() => {
       watchdogRef.current = null;
@@ -371,7 +372,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     );
   }
 
-  const figures = figuresForSpeakers(Array.from(new Set(segments.map((s) => s.speaker))), artifact.readerRole);
+  const figures = artifact.mode === "play" ? figuresForSpeakers(Array.from(new Set(segments.map((s) => s.speaker))), artifact.readerRole) : [];
   const visibleIndex = order.indexOf(current);
   const total = order.length;
 
@@ -435,6 +436,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             onPlay={() => { setPlaying(true); setStarted(true); setStalled(false); }}
             onPause={() => setPlaying(false)}
             onEnded={onEnded}
+            onError={() => { setPlaying(false); setStalled(true); setPlayIntent(false); }}
             onTimeUpdate={(e) => {
               if (!segment) return;
               const ms = e.currentTarget.currentTime * 1000;
@@ -463,7 +465,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
                 <button className="ctrl main" data-testid="play-toggle" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} disabled={isReader && !helpMode}>
                   {playing ? "❚❚ Pause" : "▶ Play"}
                 </button>
-                <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} aria-label="My turn">My turn</button>
+                <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} aria-label="My turn" disabled={artifact.mode !== "play"}>My turn</button>
               </div>
               <p className="stage-time" aria-hidden="true"><span data-testid="line-progress">Line {Math.max(1, visibleIndex + 1)} of {total}</span><span className="mid">Tap the line for its meaning</span><span>{Math.floor((segment?.durationMs ?? 0) / 1000)}s</span></p>
             </>

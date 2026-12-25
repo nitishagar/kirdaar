@@ -27,7 +27,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
   const isReader = !!(segment && artifact.mode === "play" && (segment.isReader || segment.speaker === artifact.readerRole));
   const clip = isReader && segment ? recordings.get(segment.id) : undefined;
   const figures = useMemo(
-    () => figuresForSpeakers(Array.from(new Set(artifact.segments.map((s) => s.speaker))), artifact.readerRole),
+    () => artifact.mode === "play" ? figuresForSpeakers(Array.from(new Set(artifact.segments.map((s) => s.speaker))), artifact.readerRole) : [],
     [artifact],
   );
 

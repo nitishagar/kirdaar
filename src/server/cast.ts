@@ -17,6 +17,14 @@ export type CastResult = {
 
 const QUOTE_PAIRS: Record<string, string> = { "“": "”", '"': '"', "‘": "’", "'": "'" };
 
+const WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
+
+/** A single mark between two letters is an apostrophe (ক'রে, don't), not a quote mark. */
+function isApostrophe(chars: string[], at: number): boolean {
+  if (chars[at] !== "'" && chars[at] !== "’") return false;
+  return WORD_CHAR.test(chars[at - 1] ?? "") && WORD_CHAR.test(chars[at + 1] ?? "");
+}
+
 /** Split exact source into narration and quote spans with code-point offsets. */
 export function splitQuoteSpans(text: string): CastSpan[] {
   const chars = Array.from(text);
@@ -24,11 +32,11 @@ export function splitQuoteSpans(text: string): CastSpan[] {
   let cursor = 0;
   let i = 0;
   while (i < chars.length) {
-    const opener = QUOTE_PAIRS[chars[i]];
+    const opener = isApostrophe(chars, i) ? undefined : QUOTE_PAIRS[chars[i]];
     if (opener) {
       let close = -1;
       for (let j = i + 1; j < chars.length; j++) {
-        if (chars[j] === opener) { close = j; break; }
+        if (chars[j] === opener && !isApostrophe(chars, j)) { close = j; break; }
       }
       if (close > i) {
         if (i > cursor) raw.push({ start: cursor, end: i, quote: false });

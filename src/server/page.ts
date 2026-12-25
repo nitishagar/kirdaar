@@ -352,7 +352,7 @@ export async function castJob(
   return {
     jobId, mode: cast.mode, readerRole: cast.readerRole, castNote: cast.castNote, voices: cast.voices, speakers: cast.speakers,
     sourceText: payload.text,
-    segments: cast.segments.map((s) => ({ ...s, isReader: s.speaker === cast.readerRole })),
+    segments: cast.segments.map((s) => ({ ...s, isReader: cast.mode === "play" && s.speaker === cast.readerRole })),
   };
 }
 

@@ -4,6 +4,7 @@ import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
 import { ERR, LIMITS } from "../../src/shared/contracts";
 import { chunkForTranslate, purgeRetention } from "../../src/server/page";
+import { splitQuoteSpans } from "../../src/server/cast";
 import { HttpSarvamClient } from "../../src/server/sarvam/live";
 
 let env: ReturnType<typeof makeEnv>;
@@ -208,6 +209,13 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
     const calls = client.calls.length;
     await call("/api/page/cast", { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ jobId }) }, client);
     expect(client.calls.length).toBe(calls);
+  });
+
+  it("treats a mark between two letters as an apostrophe, not a quote", () => {
+    expect(splitQuoteSpans("সে কাজ ক'রে ব'সে রইল।").map((x) => x.kind)).toEqual(["narration"]);
+    expect(splitQuoteSpans("He said, ‘I don’t know.’ Then he left.").map((x) => [x.kind, x.text])).toEqual([
+      ["narration", "He said,"], ["quote", "‘I don’t know.’"], ["narration", "Then he left."],
+    ]);
   });
 
   it("accepts the real 105B shape (labels for every span, narration included) and ASCII single quotes", async () => {

@@ -307,6 +307,10 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .performance-stage .applause span { font-size: 0.95rem; font-weight: 700; color: #24120d; }
 .performance-stage .applause .applause-note { font-size: 0.72rem; font-weight: 500; color: #4a2b16; }
 .performance-stage { height: 480px; }
+/* At the end the stage grows so the applause card is never cut off; the puppets keep their size. */
+.performance-shell.ended .performance-stage { height: auto; min-height: 480px; }
+.performance-shell.ended .puppets { height: 266px; }
+.performance-shell.ended .lines { overflow: visible; padding-bottom: 8px; }
 .stage-lines .line.dim.readonly { min-height: 20px; padding: 0 6px; cursor: default; }
 .stage-lines .line.current.long, .stage-lines .line.current.very-long { padding: 6px 8px; }
 .stage-lines .line.current.long .meaning, .stage-lines .line.current.very-long .meaning { font-size: 0.78rem; padding: 4px 8px; margin-top: 4px; line-height: 1.35; }

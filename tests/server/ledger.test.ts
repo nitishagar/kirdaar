@@ -94,6 +94,14 @@ describe("spend ledger", () => {
     expect(Array.from(env.kv.data.keys())).toEqual(["idempotency:keep"]);
   });
 
+  it("settling a reservation that was already closed gives nothing back twice", async () => {
+    const lease = await reserveBudget(env, { op: "stt", estimatePaise: 10, nowMs: NOW });
+    await markProviderCalled(env, lease, NOW);
+    await settleReservation(env, lease, 4, { ok: true }, NOW);
+    await settleReservation(env, lease, 4, { ok: true }, NOW);
+    expect(await spent("day:2026-12-25")).toBe(4);
+  });
+
   it("reservation rows store no result payload", async () => {
     const cols = await db.prepare("PRAGMA table_info(reservation)").all<{ name: string }>();
     const names = cols.results.map((c) => c.name);

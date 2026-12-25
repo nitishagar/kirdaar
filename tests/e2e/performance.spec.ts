@@ -28,6 +28,13 @@ test.describe("Watch your performance", () => {
     await expect(page.getByTestId("applause")).toHaveCount(0);
     await expect(page.getByTestId("performance")).toHaveAttribute("data-ended", "true", { timeout: 25000 });
     await expect(page.getByTestId("applause")).toBeVisible();
+    // The whole card sits inside the stage and above the buttons, not cut off by the stage edge.
+    const card = (await page.getByTestId("applause").boundingBox())!;
+    const stage = (await page.locator(".performance-stage").boundingBox())!;
+    const lines = (await page.locator(".performance-lines").boundingBox())!;
+    const button = (await page.getByTestId("perf-replay").boundingBox())!;
+    expect(card.y + card.height).toBeLessThanOrEqual(Math.min(stage.y + stage.height, lines.y + lines.height) + 1);
+    expect(card.y + card.height).toBeLessThanOrEqual(button.y);
     // No recording bytes in browser storage.
     const storage = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
     expect(storage).not.toMatch(/fake-voice-bytes|recording|audio\/webm/i);
