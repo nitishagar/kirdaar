@@ -41,6 +41,7 @@ export const COPY = {
   readAloud: "Read aloud",
   hearing: "Listening…",
   checking: "Checking…",
+  openingMic: "Opening the microphone…",
   hearFirst: "Hear it first",
   tapContinue: "Tap to continue",
   cheerAdvance: "You read it — the play moves on.",

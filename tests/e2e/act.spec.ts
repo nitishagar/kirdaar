@@ -36,6 +36,28 @@ test.describe("the reader's turn", () => {
     expect(sttCalls).toBe(0);
   });
 
+  test("while the microphone is opening the turn waits, and a late permission never records another line", async ({ page }) => {
+    await installFakeMic(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { allowMic: () => void; micStopped: number };
+      w.micStopped = 0;
+      const stream = { getTracks: () => [{ stop() { w.micStopped++; } }] };
+      Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: () => new Promise((resolve) => { w.allowMic = () => resolve(stream); }) } });
+    });
+    await page.goto("/read/fixture");
+    await tap(page, "my-turn");
+    await tap(page, "read-aloud");
+    await expect(page.getByTestId("read-aloud")).toHaveText("Opening the microphone…");
+    await expect(page.getByTestId("read-aloud")).toBeDisabled();
+    // Moving on is still possible; the microphone must then close itself as soon as it opens.
+    await page.getByTestId("tap-continue").click();
+    await expect(page.getByTestId("your-turn")).toHaveCount(0);
+    await page.evaluate(() => (window as unknown as { allowMic: () => void }).allowMic());
+    await expect.poll(() => page.evaluate(() => (window as unknown as { micStopped: number }).micStopped)).toBeGreaterThan(0);
+    await tap(page, "my-turn");
+    await expect(page.getByTestId("read-aloud")).toHaveText("Read aloud");
+  });
+
   test("a good read shows heard words with every matched word highlighted, no Continue button, and advances within 2.5 s", async ({ page }) => {
     await installFakeMic(page);
     const line = await readerLineText(page);

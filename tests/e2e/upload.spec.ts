@@ -10,6 +10,19 @@ async function waitForOpen(page: Page) {
 }
 
 test.describe("own page upload", () => {
+  test("a touch screen gets a camera button of its own, and its photo becomes a play", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) => (query === "(pointer: coarse)" ? ({ ...real(query), matches: true } as MediaQueryList) : real(query));
+    });
+    await page.goto("/upload");
+    await expect(page.getByTestId("upload-camera")).toHaveText("📷 Take a photo");
+    await expect(page.getByTestId("upload-choose")).toHaveText("Choose a photo");
+    await expect(page.getByTestId("upload-camera-file")).toHaveAttribute("capture", "environment");
+    await page.getByTestId("upload-camera-file").setInputFiles({ name: "camera.png", mimeType: "image/png", buffer: PNG });
+    await waitForOpen(page);
+  });
+
   test("stepwise progress, first line plays before last line is requested, distinct URLs, tap to recast, then second upload refused", async ({ page }) => {
     const lineRequests: Array<{ index: number; playingBefore: boolean }> = [];
     await page.route("**/api/page/line", async (route) => {

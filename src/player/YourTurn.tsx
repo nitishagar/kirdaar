@@ -4,6 +4,7 @@ export type YourTurnProps = {
   busy: boolean;
   checking: boolean;
   recording: boolean;
+  openingMic?: boolean;
   feedback: string;
   onReadAloud: () => void;
   onHearFirst: () => void;
@@ -11,7 +12,7 @@ export type YourTurnProps = {
 };
 
 export function YourTurn(props: YourTurnProps) {
-  const { busy, checking, recording, feedback, onReadAloud, onHearFirst, onTapContinue } = props;
+  const { busy, checking, recording, openingMic, feedback, onReadAloud, onHearFirst, onTapContinue } = props;
   return (
     <section className="turn-panel" data-testid="your-turn" aria-label="Your line">
       <div className="turn-head">
@@ -19,8 +20,8 @@ export function YourTurn(props: YourTurnProps) {
         <span>{feedback || "The stage is waiting for your line."}</span>
       </div>
       <div className="turn-actions">
-        <button className="btn primary block" data-testid="read-aloud" onClick={onReadAloud} disabled={busy || checking}>
-          {checking ? COPY.checking : recording ? "Stop reading" : COPY.readAloud}
+        <button className="btn primary block" data-testid="read-aloud" onClick={onReadAloud} disabled={busy || checking || openingMic}>
+          {checking ? COPY.checking : recording ? "Stop reading" : openingMic ? COPY.openingMic : COPY.readAloud}
         </button>
         <div className="turn-row-two">
           <button className="btn ghost small" data-testid="hear-first" onClick={onHearFirst} disabled={busy || checking || recording}>

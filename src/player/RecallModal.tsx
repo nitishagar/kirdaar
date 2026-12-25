@@ -20,9 +20,15 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
   const [promptPlaying, setPromptPlaying] = useState(false);
   const [recording, setRecording] = useState(false);
   const recorderRef = useRef<LiveRecorder | null>(null);
+  const closedRef = useRef(false);
   const promptAudioRef = useRef<HTMLAudioElement | null>(null);
   const nextAudioRef = useRef<HTMLAudioElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    closedRef.current = false;
+    return () => { closedRef.current = true; recorderRef.current?.abort(); recorderRef.current = null; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +113,10 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
       return;
     }
     try {
-      recorderRef.current = await recordUtterance(15000);
+      const recorder = await recordUtterance(15000);
+      // The question may have been closed while the permission prompt was open.
+      if (closedRef.current || recorderRef.current) { recorder.abort(); return; }
+      recorderRef.current = recorder;
       setRecording(true); setError("");
     } catch { setError("Microphone unavailable here; tap an answer instead."); }
   }

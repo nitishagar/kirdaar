@@ -60,6 +60,8 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const timerRef = useRef<number | null>(null);
   const watchdogRef = useRef<number | null>(null);
   const attemptRef = useRef(0);
+  const micRequestRef = useRef(0);
+  const [openingMic, setOpeningMic] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,7 +91,9 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   useEffect(() => () => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     clearWatchdog();
+    micRequestRef.current++;
     recorderRef.current?.abort();
+    recorderRef.current = null;
     if (storyId !== "fixture") dropStoryClips(storyId);
   }, [storyId, clearWatchdog]);
 
@@ -177,10 +181,20 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     void saveProgress(verifiedCount);
   }, [saveProgress, verifiedCount, clearWatchdog]);
 
+  // A microphone belongs to one turn: leaving the line closes it, even if the permission prompt is still open.
+  const releaseMic = useCallback(() => {
+    micRequestRef.current++;
+    recorderRef.current?.abort();
+    recorderRef.current = null;
+    setOpeningMic(false);
+    setRecording(false);
+  }, []);
+
   const goTo = useCallback((index: number, autoPlay: boolean) => {
     if (!artifact) return;
     const seg = artifact.segments[index];
     if (!seg) return;
+    releaseMic();
     setCurrent(index);
     setActiveWord(-1);
     setHelpMode(false);
@@ -197,7 +211,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setPlayIntent(autoPlay);
     }
     if (autoPlay && !readerLine) setStarted(true);
-  }, [artifact]);
+  }, [artifact, releaseMic]);
 
   const advance = useCallback((autoPlay: boolean) => {
     if (!artifact) return;
@@ -320,17 +334,28 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       return;
     }
     if (!hasMicrophone()) { setFeedback("Microphone is not available here — tap to continue."); return; }
+    if (openingMic) return;
+    const request = ++micRequestRef.current;
+    setOpeningMic(true);
+    setFeedback(COPY.openingMic);
     try {
-      recorderRef.current = await recordUtterance(15000);
+      const recorder = await recordUtterance(15000);
+      if (request !== micRequestRef.current) { recorder.abort(); return; }
+      recorderRef.current = recorder;
+      setOpeningMic(false);
       setRecording(true);
       setFeedback("Listening… read the line aloud, then press stop.");
     } catch {
+      if (request !== micRequestRef.current) return;
+      setOpeningMic(false);
       setFeedback("Microphone permission was not granted — tap to continue.");
     }
   }
 
   function hearFirst() {
     if (!segment) return;
+    releaseMic();
+    setFeedback("");
     setHelpMode(true);
     setAwaitingTurn(true);
     setStarted(true);
@@ -452,6 +477,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
               busy={playing}
               checking={checking}
               recording={recording}
+              openingMic={openingMic}
               feedback={feedback}
               onReadAloud={toggleReadAloud}
               onHearFirst={hearFirst}

@@ -215,6 +215,7 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .progresslane i { display: block; height: 100%; background: var(--saffron); }
 .step.now .st { background: var(--gold); color: #25130f; }
 .step.done .st { background: var(--ok); color: #fff; }
+.upload-main .sheet .btn.block { margin-top: 12px; }
 .upload-line-text { font-family: var(--script); font-size: 1.1rem; margin: 8px 0; }
 .row.between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .upload-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }

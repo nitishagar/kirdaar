@@ -62,9 +62,23 @@ export async function purgeRetention(env: Env, nowMs: number): Promise<void> {
   await env.DB.prepare("DELETE FROM reservation WHERE state != 'pending' AND expires_at < ?").bind(nowMs).run();
 }
 
+const PAGE_NUMBER = /^[-–—\s]*\p{Nd}{1,4}[-–—\s]*$/u;
+
+/** A book's running header ("३८ खम्ब-थोइबी"), page number and footnotes are printed on the page but are not the story. */
+export function dropPageFurniture(raw: string): string {
+  const blocks = raw.split(/\r?\n[ \t]*\r?\n/).map((b) => b.trim()).filter(Boolean);
+  const isHeader = (block: string) => PAGE_NUMBER.test(block)
+    || (Array.from(block).length <= 60 && !/[\r\n।॥.!?'"‘’“”:,]/u.test(block) && /^\p{Nd}{1,4}\s|\s\p{Nd}{1,4}$/u.test(block));
+  if (blocks.length > 1 && isHeader(blocks[0].replace(/\s+/g, " "))) blocks.shift();
+  const note = blocks.findIndex((b) => /^\[\^[^\]]+\]:/.test(b));
+  if (note > 0) blocks.length = note;
+  if (blocks.length > 1 && PAGE_NUMBER.test(blocks[blocks.length - 1])) blocks.pop();
+  return blocks.join("\n\n");
+}
+
 /** Drop duplicated fragments at soft line breaks from Vision output. */
 export function cleanVisionText(raw: string): string {
-  const rawLines = raw.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const rawLines = dropPageFurniture(raw).split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
   // A title printed above the story is not a spoken line; joined to the first sentence it changes its meaning.
   let start = 0;
   while (start < rawLines.length - 1 && /^#{1,6}\s/.test(rawLines[start]) && Array.from(rawLines[start]).length <= 80) start++;

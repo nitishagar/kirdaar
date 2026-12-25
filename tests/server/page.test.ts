@@ -263,6 +263,16 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
     expect(cleanVisionText("# बाजार")).toBe("बाजार");
   });
 
+  it("cleanVisionText leaves out a running header, page number and footnotes, and keeps a story that starts with a number", async () => {
+    const { cleanVisionText } = await import("../../src/server/page");
+    expect(cleanVisionText("३८                    खम्ब-थोइबी\n\nयह वाक्य हठात\nनिकल गया।")).toBe("यह वाक्य हठात निकल गया।");
+    expect(cleanVisionText("खम्ब थोइबी ३९\n\nपहली पंक्ति।\n\n[^1]: * एक प्रकार का पद\n† खेलने का घर ।")).toBe("पहली पंक्ति।");
+    expect(cleanVisionText("১২\n\nপ্রথম লাইন।\n\n- ১২ -")).toBe("প্রথম লাইন।");
+    expect(cleanVisionText("३ दोस्त थे।\n\nवे खेलते थे।")).toBe("३ दोस्त थे। वे खेलते थे।");
+    expect(cleanVisionText("१५ अगस्त को हम सब\nमेले में गए।\n\nफिर लौटे।")).toBe("१५ अगस्त को हम सब मेले में गए। फिर लौटे।");
+    expect(cleanVisionText("३८ खम्ब-थोइबी")).toBe("३८ खम्ब-थोइबी");
+  });
+
   it("invalid labels retry once as a separate reservation; two invalid responses fall back to honest narration", async () => {
     class FlakyCast extends FakeSarvamClient {
       attempts = 0;

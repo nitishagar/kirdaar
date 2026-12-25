@@ -23,8 +23,13 @@ function friendlyError(code: string, message: string): string {
 
 const LINES_AT_ONCE = 3;
 
+function hasTouch(): boolean {
+  return typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+}
+
 export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const cameraRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cancelledRef = useRef(false);
   const [languageKey, setLanguageKey] = useState("hindi");
@@ -184,6 +189,7 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const total = cast?.segments.length ?? 0;
   const voiced = lines.filter(Boolean).length;
   const doneAll = phase === "done";
+  const working = phase === "reading" || phase === "casting" || phase === "voicing";
 
   return (
     <div className="phone-shell upload-page" data-testid="upload-page">
@@ -198,11 +204,14 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
         <p className="small">{COPY.uploadDayNote}</p>
         <div className="sheet">
           <label className="field-label" htmlFor="upload-language">Story language</label>
-          <select id="upload-language" value={languageKey} onChange={(e) => setLanguageKey(e.target.value)} disabled={phase === "reading" || phase === "casting" || phase === "voicing"}>
+          <select id="upload-language" value={languageKey} onChange={(e) => setLanguageKey(e.target.value)} disabled={working}>
             {LANG_CHOICES.map((choice) => <option key={choice.key} value={choice.key}>{choice.label}</option>)}
           </select>
           <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" data-testid="upload-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
-          <button className="btn ghost block" data-testid="upload-choose" disabled={phase === "reading" || phase === "casting" || phase === "voicing"} onClick={() => inputRef.current?.click()}>📷 Choose or take a photo</button>
+          {/* Android opens a gallery without a camera for the input above, so the camera has its own. */}
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" data-testid="upload-camera-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
+          {hasTouch() && <button className="btn primary block" data-testid="upload-camera" disabled={working} onClick={() => cameraRef.current?.click()}>📷 Take a photo</button>}
+          <button className="btn ghost block" data-testid="upload-choose" disabled={working} onClick={() => inputRef.current?.click()}>Choose a photo</button>
           <p className="small" data-testid="upload-message" role="status">{message || COPY.ownPagePrivacy}</p>
         </div>
         {fileName && <p className="small" data-testid="upload-file-name">{fileName} · {LANGUAGE_NAME[language] || "Hindi"}</p>}
