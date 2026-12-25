@@ -47,7 +47,7 @@ describe("per-line voice, meaning and timings", () => {
     expect(line.audio).toMatch(/^\/api\/audio\/[a-f0-9]{64}$/);
     expect(line.meaning).toBeTruthy();
     const calls = client.calls.slice(before).map((c) => c.api);
-    expect(calls).toEqual(["tts", "translate", "stt"]);
+    expect([...calls].sort()).toEqual(["stt", "translate", "tts"]);
     expect(calls.length).toBeLessThanOrEqual(5);
     void cast;
   });

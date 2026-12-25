@@ -21,6 +21,8 @@ function friendlyError(code: string, message: string): string {
   return message || "We could not turn that page into a play right now. The bundled plays are still here.";
 }
 
+const LINES_AT_ONCE = 3;
+
 export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -101,26 +103,38 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
       setLines(initialLines);
       setPhase("voicing");
       const completed = [...initialLines];
-      for (let i = 0; i < castData.segments.length; i++) {
-        if (cancelledRef.current) return;
-        setMessage(`Voicing line ${i + 1} of ${castData.segments.length}`);
+      const count = castData.segments.length;
+      let stopped = false;
+      const voiceLine = async (i: number) => {
         const speaker = overrides[castData.segments[i].id] || castData.segments[i].speaker;
         const lineRes = await fetch("/api/page/line", {
           method: "POST", headers: { "content-type": "application/json" },
           body: JSON.stringify({ jobId: id, index: i, speaker }),
         });
         const line = (await lineRes.json()) as LineResponse & { error?: string; message?: string };
-        if (!lineRes.ok) { fail(line.error || "PROVIDER_ERROR", line.message || ""); return; }
+        if (stopped || cancelledRef.current) return;
+        if (!lineRes.ok) { stopped = true; fail(line.error || "PROVIDER_ERROR", line.message || ""); return; }
         completed[i] = line;
         setLines([...completed]);
-        if (i === 0 && audioRef.current) {
-          audioRef.current.src = line.audio;
-          audioRef.current.currentTime = 0;
-          try { await audioRef.current.play(); } catch { /* user can press play */ }
-          await wait(80);
-          if (!cancelledRef.current) { setFirstPlaying(true); setMessage("Voicing line 2 of " + castData.segments.length); }
-        }
+        const ready = completed.filter(Boolean).length;
+        if (ready < count) setMessage(`Voicing line ${ready + 1} of ${count}`);
+      };
+      setMessage(`Voicing line 1 of ${count}`);
+      await voiceLine(0);
+      if (stopped || cancelledRef.current) return;
+      if (audioRef.current && completed[0]) {
+        audioRef.current.src = completed[0].audio;
+        audioRef.current.currentTime = 0;
+        try { await audioRef.current.play(); } catch { /* user can press play */ }
+        await wait(80);
+        if (!cancelledRef.current) setFirstPlaying(true);
       }
+      // The reader is already listening to line 1; the rest are voiced a few at a time.
+      let nextLine = 1;
+      await Promise.all(Array.from({ length: LINES_AT_ONCE }, async () => {
+        while (!stopped && !cancelledRef.current && nextLine < count) await voiceLine(nextLine++);
+      }));
+      if (stopped) return;
       if (cancelledRef.current) return;
       setPhase("done");
       setMessage("Your page is ready");

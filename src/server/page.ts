@@ -225,7 +225,6 @@ async function saveJob(env: Env, id: string, status: string, payload: PagePayloa
 }
 
 async function loadJob(env: Env, jobId: string, profileId: string, nowMs: number): Promise<{ row: JobRow; payload: PagePayload }> {
-  await purgeRetention(env, nowMs);
   const row = await env.DB.prepare("SELECT id, kind, status, payload, expires_at, created_at FROM job WHERE id = ? AND kind = 'parse'")
     .bind(jobId).first<JobRow>();
   if (!row || row.expires_at <= nowMs) throw fail(ERR.NOT_FOUND, "That page job was not found.", 404);
@@ -241,7 +240,6 @@ export async function startParseJob(
   input: { bytes: Uint8Array; mime: string; language: LanguageCode; ipHash: string },
   nowMs: number,
 ): Promise<{ jobId: string }> {
-  await purgeRetention(env, nowMs);
   if (!(await reservePaidCallForIp(env, input.ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
   const imageHash = await digestHex(input.bytes);
   return withReservation(env, {
@@ -455,16 +453,23 @@ export async function lineForSegment(
   if (!alreadyCached && !(await reservePaidCallForIp(env, ipHash, nowMs))) throw fail(ERR.CAP_REACHED, "The page budget is used up right now.", 402);
   const ttsRate = model === "bulbul:v3" ? 300 : 200;
   const ttsEst = Math.max(1, Math.ceil((Array.from(text).length / 1000) * ttsRate));
-  const tts = await cached(env, { key: `live:tts:${lineKey}`, kind: "tts", ttlSeconds: PAGE_TTL_SECONDS, nowMs, metadataOnly: true }, () =>
-    withReservation(env, { op: "tts", estimatePaise: ttsEst, visitorId: profileId, nowMs }, async () => {
-      const res = await client.tts({ text, languageCode: language, speaker: voice, model });
-      return { audioB64: toBase64(res.audio), mime: res.mime || "audio/wav" };
-    }),
-  );
-  const audio = fromBase64(tts.audioB64);
-  if (env.AUDIO_CACHE) await env.AUDIO_CACHE.put(`audio:${lineKey}`, tts.audioB64, { expirationTtl: PAGE_TTL_SECONDS });
-  const meaning = await translateChunked(env, client, profileId, text, language, nowMs);
-  const timing = await timingsForLine(env, client, profileId, audio, text, language, index, speaker, lineKey, nowMs);
+  const voiced = async () => {
+    const tts = await cached(env, { key: `live:tts:${lineKey}`, kind: "tts", ttlSeconds: PAGE_TTL_SECONDS, nowMs, metadataOnly: true }, () =>
+      withReservation(env, { op: "tts", estimatePaise: ttsEst, visitorId: profileId, nowMs }, async () => {
+        const res = await client.tts({ text, languageCode: language, speaker: voice, model });
+        return { audioB64: toBase64(res.audio), mime: res.mime || "audio/wav" };
+      }),
+    );
+    const audio = fromBase64(tts.audioB64);
+    if (env.AUDIO_CACHE) await env.AUDIO_CACHE.put(`audio:${lineKey}`, tts.audioB64, { expirationTtl: PAGE_TTL_SECONDS });
+    return timingsForLine(env, client, profileId, audio, text, language, index, speaker, lineKey, nowMs);
+  };
+  // The meaning does not depend on the voice, so both run together. If one fails, wait for the other to settle its spending first.
+  const [timed, translated] = await Promise.allSettled([voiced(), translateChunked(env, client, profileId, text, language, nowMs)]);
+  if (timed.status === "rejected") throw timed.reason;
+  if (translated.status === "rejected") throw translated.reason;
+  const timing = timed.value;
+  const meaning = translated.value;
   const url = `/api/audio/${lineKey}`;
   return {
     index, speaker, voice, audio: url, audioUrl: url,

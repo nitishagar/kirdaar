@@ -261,6 +261,7 @@ export async function handleRequest(
     if (path.startsWith("/api/page/parse/") && request.method === "GET") {
       const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
+      await later(() => purgeRetention(env, now()));
       const jobId = decodeURIComponent(path.slice("/api/page/parse/".length));
       const result = await pollParseJob(env, provideClient, profile.profileId, jobId, now());
       return finish(respondJson(result));
@@ -269,6 +270,7 @@ export async function handleRequest(
     if (path === "/api/page/cast" && request.method === "POST") {
       const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
+      await later(() => purgeRetention(env, now()));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
       const jobId = typeof body.jobId === "string" ? body.jobId : "";
@@ -281,6 +283,7 @@ export async function handleRequest(
     if (path === "/api/page/line" && request.method === "POST") {
       const profile = await loadOrCreateProfile(env, request, url, now(), { create: false, later });
       if (!profile) return finish(respondError(ERR.NOT_FOUND, "That page job was not found.", 404));
+      await later(() => purgeRetention(env, now()));
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return finish(respondError(ERR.INVALID_INPUT, "Invalid JSON.", 400)); }
       const jobId = typeof body.jobId === "string" ? body.jobId : "";
