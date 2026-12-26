@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { istDayKey } from "../../src/server/pricing";
 import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
@@ -165,7 +166,7 @@ describe("POST /api/stt validation and product rules", () => {
     const res = await postStt(cookie, wavOfMs(30000), "hi-IN", "audio/wav", client, e, "10.9.9.9");
     expect(res.status).toBe(200);
     const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?")
-      .bind((await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id, "2026-12-25").first<{ spent_paise: number }>();
+      .bind((await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id, istDayKey(Date.now())).first<{ spent_paise: number }>();
     expect(spent?.spent_paise).toBe(25);
     const kvKeys = Array.from((e.kv as unknown as { data: Map<string, string> }).data.keys());
     expect(kvKeys.filter((k) => k.startsWith("idempotency:"))).toEqual([]);
@@ -178,7 +179,7 @@ describe("POST /api/stt validation and product rules", () => {
     const res = await postStt(cookie, webmWithDuration(100), "hi-IN", "audio/webm", client, e, "10.9.9.10");
     expect(res.status).toBe(200);
     const id = (await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id;
-    const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?").bind(id, "2026-12-25").first<{ spent_paise: number }>();
+    const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?").bind(id, istDayKey(Date.now())).first<{ spent_paise: number }>();
     expect(spent?.spent_paise).toBe(25);
   });
 

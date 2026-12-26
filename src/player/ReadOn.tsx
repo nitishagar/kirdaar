@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { PageArtifact } from "../shared/contracts";
 import { COPY } from "./copy";
+import { fetchManifest } from "./loadStory";
 
 type ReadOnData = { sourceUrl: string; paragraphs: string[]; credits: string };
 
@@ -14,9 +15,7 @@ export function ReadOn({ storyId, navigate }: { storyId: string; navigate: (to: 
     let cancelled = false;
     (async () => {
       try {
-        const manifestRes = await fetch(`/pages/${storyId}/manifest.json`);
-        if (!manifestRes.ok) throw new Error("Could not load the story.");
-        const manifest = (await manifestRes.json()) as PageArtifact;
+        const manifest = await fetchManifest(`/pages/${encodeURIComponent(storyId)}/manifest.json`);
         if (cancelled) return;
         setArtifact(manifest);
         let data: ReadOnData | null = null;

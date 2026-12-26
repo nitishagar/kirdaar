@@ -5,6 +5,7 @@ import { evaluateAttempt, linesForLevel, READER_LEVELS, type ReaderLevel } from 
 import { dropStoryClips, loadClip, saveClip } from "../reading/media";
 import { recordUtterance, hasMicrophone, type LiveRecorder } from "../reading/mic";
 import { COPY } from "./copy";
+import { fetchManifest } from "./loadStory";
 import { Menu } from "./Menu";
 import { PuppetFigure, figuresForSpeakers } from "./Puppets";
 import { PUPPET_META } from "./puppetMeta";
@@ -18,10 +19,8 @@ async function loadArtifact(storyId: string): Promise<PageArtifact> {
     const raw = sessionStorage.getItem("kirdaar-live-artifact");
     if (raw) return JSON.parse(raw) as PageArtifact;
   }
-  const url = storyId === "fixture" ? "/fixture/idgah/manifest.json" : `/pages/${storyId}/manifest.json`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Could not load the story.");
-  return (await res.json()) as PageArtifact;
+  const url = storyId === "fixture" ? "/fixture/idgah/manifest.json" : `/pages/${encodeURIComponent(storyId)}/manifest.json`;
+  return fetchManifest(url, storyId === "live" ? COPY.ownPageGone : undefined);
 }
 
 function isReaderLine(artifact: PageArtifact, segment: { isReader?: boolean; speaker: string } | undefined): boolean {

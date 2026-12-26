@@ -4,6 +4,7 @@ import { Stage } from "./Stage";
 import { InfoPage } from "./InfoPage";
 import { ReadOn } from "./ReadOn";
 import { Upload } from "./Upload";
+import { storyIdFrom } from "./loadStory";
 
 function routePath(): string {
   return typeof window === "undefined" ? "/" : window.location.pathname;
@@ -27,9 +28,9 @@ export function App() {
 
   if (path === "/" || path === "") return <Landing navigate={navigate} />;
   const readMatch = path.match(/^\/read\/([^/]+)$/);
-  if (readMatch) return <Stage key={readMatch[1]} storyId={decodeURIComponent(readMatch[1])} navigate={navigate} />;
+  if (readMatch) return <Stage key={readMatch[1]} storyId={storyIdFrom(readMatch[1])} navigate={navigate} />;
   const readonMatch = path.match(/^\/readon\/([^/]+)$/);
-  if (readonMatch) return <ReadOn key={readonMatch[1]} storyId={decodeURIComponent(readonMatch[1])} navigate={navigate} />;
+  if (readonMatch) return <ReadOn key={readonMatch[1]} storyId={storyIdFrom(readonMatch[1])} navigate={navigate} />;
   if (path === "/how-it-works") return <InfoPage kind="how-it-works" navigate={navigate} />;
   if (path === "/credits") return <InfoPage kind="credits" navigate={navigate} />;
   if (path === "/privacy") return <InfoPage kind="privacy" navigate={navigate} />;
