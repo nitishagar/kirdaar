@@ -8,7 +8,7 @@ Track: Read More Books
 
 **What it does:** Kirdaar turns a page of an Indian-language story into a small shadow-puppet play. Every character has a Sarvam voice except one: you. When your line comes the stage waits, you read it aloud, and the play moves on when it hears you. At the end you watch the whole scene again with your own recording in the cast. The next day a character asks what happened, and again after 3 and 7 days, so you remember it.
 
-Start with Premchand's Idgah (Hindi), Tagore's Kabuliwala (Bengali) or Kalki's Ponniyin Selvan (Tamil), or photograph a page of your own book.
+Start with Premchand's Idgah (Hindi), Tagore's Kabuliwala (Bengali) or Kalki's Ponniyin Selvan (Tamil), or photograph a page of your own book in any of ten Indian languages.
 
 **How it uses Sarvam:** Vision reads the photographed page. Sarvam 105B names who says each quoted line. Bulbul gives each character a voice. Saaras hears the reader and times each word for highlighting. Mayura gives the English meaning.
 

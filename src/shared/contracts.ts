@@ -17,8 +17,13 @@ export const LIMITS = {
   providerTimeoutMs: 25000,
 } as const;
 
-export const LANGUAGES = ["hi-IN", "bn-IN", "ta-IN"] as const;
-export type LanguageCode = (typeof LANGUAGES)[number];
+/** Languages a photographed page can be in. Sarvam's speech, voice, translation and page APIs all call Odia od-IN. */
+export const LANGUAGE_NAMES = {
+  "hi-IN": "Hindi", "bn-IN": "Bengali", "ta-IN": "Tamil", "gu-IN": "Gujarati", "kn-IN": "Kannada",
+  "ml-IN": "Malayalam", "mr-IN": "Marathi", "od-IN": "Odia", "pa-IN": "Punjabi", "te-IN": "Telugu",
+} as const;
+export type LanguageCode = keyof typeof LANGUAGE_NAMES;
+export const LANGUAGES = Object.keys(LANGUAGE_NAMES) as LanguageCode[];
 
 export type Anchor = "saaras";
 export type WordTiming = {
@@ -111,7 +116,7 @@ export const ERR = {
 } as const;
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
-  return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
+  return typeof value === "string" && Object.hasOwn(LANGUAGE_NAMES, value);
 }
 
 export function respondJson(body: unknown, status = 200, headers: Record<string, string> = {}): Response {

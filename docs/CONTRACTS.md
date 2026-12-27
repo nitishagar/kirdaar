@@ -23,7 +23,7 @@ Fields are additive only within v1; changing the shape or meaning requires a ver
 - `GET /api/health` → `{ ok, version, public }` only.
 - `GET /api/profile`, `POST /api/progress`, `POST /api/readon/open`.
 - `GET /api/due`, `GET /api/recall/prompt?storyId=`, `POST /api/recall/answer` (preview writes nothing; optimistic `updatedAt` guard).
-- `POST /api/stt?language=hi-IN|bn-IN|ta-IN` — ≤30 s, ≤1 MiB, reject empty/bad language before provider; quota hold refunded on failure.
+- `POST /api/stt?language=` one of `LANGUAGE_NAMES` (hi, bn, ta, gu, kn, ml, mr, od, pa, te, each `-IN`) — ≤30 s, ≤1 MiB, reject empty/bad language before provider; quota hold refunded on failure.
 - `POST /api/page/parse` (multipart image + language) → `{ jobId }`; `GET /api/page/parse/:jobId` → `{ status, text?, chars? }` (polls respect ≥5 s spacing, 90 s deadline, 7-day job TTL).
 - `GET /api/page/left` → `{ left, perDay }` (creates no profile).
 - `POST /api/page/cast` `{ jobId }` → `{ mode, readerRole, castNote, voices, speakers, sourceText, segments }` (code splits quotes/narration; one 105B label call; one retry as its own reservation; honest narration fallback).

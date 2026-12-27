@@ -27,6 +27,19 @@ function isApostrophe(chars: string[], at: number): boolean {
   return WORD_CHAR.test(chars[at - 1] ?? "") && WORD_CHAR.test(chars[at + 1] ?? "");
 }
 
+/** Odia and Bengali end some words with a mark (ତା', তা'). A straight mark right after a letter never opens a quote. */
+function endsWord(chars: string[], at: number): boolean {
+  return chars[at] === "'" && WORD_CHAR.test(chars[at - 1] ?? "");
+}
+
+/** Page reading can lose a closing mark. A second “ right after a comma (she said, “…) means the first one was never closed. */
+function startsNewSpeech(chars: string[], open: number, at: number): boolean {
+  if (chars[at] !== chars[open] || QUOTE_PAIRS[chars[open]] === chars[open]) return false;
+  let before = at - 1;
+  while (before > open && /\s/.test(chars[before])) before--;
+  return before > open && chars[before] === ",";
+}
+
 /** Split exact source into narration and quote spans with code-point offsets. */
 export function splitQuoteSpans(text: string): CastSpan[] {
   const chars = Array.from(text);
@@ -34,11 +47,12 @@ export function splitQuoteSpans(text: string): CastSpan[] {
   let cursor = 0;
   let i = 0;
   while (i < chars.length) {
-    const opener = isApostrophe(chars, i) ? undefined : QUOTE_PAIRS[chars[i]];
+    const opener = isApostrophe(chars, i) || endsWord(chars, i) ? undefined : QUOTE_PAIRS[chars[i]];
     if (opener) {
       let close = -1;
       for (let j = i + 1; j < chars.length; j++) {
         if (chars[j] === opener && !isApostrophe(chars, j)) { close = j; break; }
+        if (startsNewSpeech(chars, i, j)) break;
       }
       if (close > i) {
         if (i > cursor) raw.push({ start: cursor, end: i, quote: false });

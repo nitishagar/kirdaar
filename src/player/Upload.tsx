@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ARTIFACT_VERSION, LIMITS, TIMING_VERSION, type PageArtifact, type SpeakerKind, type StorySegment, type WordTiming } from "../shared/contracts";
+import { ARTIFACT_VERSION, LANGUAGE_NAMES, LANGUAGES, LIMITS, TIMING_VERSION, type LanguageCode, type PageArtifact, type SpeakerKind, type StorySegment, type WordTiming } from "../shared/contracts";
 import { COPY } from "./copy";
 
 type CastSegment = { id: number; text: string; speaker: string; emotion: string; charStart: number; charEnd: number; kind: string; isReader?: boolean };
@@ -8,12 +8,7 @@ type LineResponse = { index: number; speaker: string; voice: string; audio: stri
 
 type Phase = "idle" | "reading" | "casting" | "voicing" | "done" | "error";
 
-const LANGUAGE_NAME: Record<string, string> = { "hi-IN": "Hindi", "bn-IN": "Bengali", "ta-IN": "Tamil" };
-const LANG_CHOICES = [
-  { key: "hindi", code: "hi-IN", label: "Hindi" },
-  { key: "bengali", code: "bn-IN", label: "Bengali" },
-  { key: "tamil", code: "ta-IN", label: "Tamil" },
-] as const;
+const LANG_CHOICES = LANGUAGES.map((code) => ({ key: LANGUAGE_NAMES[code].toLowerCase(), code, label: LANGUAGE_NAMES[code] }));
 
 function friendlyError(code: string, message: string): string {
   if (code === "QUOTA_REACHED") return COPY.pagesUsedUp;
@@ -238,7 +233,7 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
             <p className="small" data-testid="upload-pages-left">{usedUp ? COPY.pagesUsedUp : `${pagesLeft} ${pagesLeft === 1 ? "page" : "pages"} left today.`}</p>
           )}
         </div>
-        {fileName && <p className="small" data-testid="upload-file-name">{fileName} · {LANGUAGE_NAME[language] || "Hindi"}</p>}
+        {fileName && <p className="small" data-testid="upload-file-name">{fileName} · {LANGUAGE_NAMES[language]}</p>}
         {(phase === "reading" || phase === "casting" || phase === "voicing" || phase === "done") && (
           <div className="sheet progress-sheet" data-testid="upload-progress">
             <div className={`step${phase === "reading" ? " now" : " done"}`} data-testid="step-reading"><span className="st">{phase === "reading" ? "…" : "✓"}</span><span>Reading your page</span></div>
@@ -290,7 +285,7 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   );
 }
 
-function buildArtifact(cast: CastResponse, lines: LineResponse[], langCode: string, jobId: string): PageArtifact {
+function buildArtifact(cast: CastResponse, lines: LineResponse[], langCode: LanguageCode, jobId: string): PageArtifact {
   const segments: StorySegment[] = cast.segments.map((seg, i) => {
     const line = lines[i];
     const words = line?.timings ?? [];
@@ -303,7 +298,7 @@ function buildArtifact(cast: CastResponse, lines: LineResponse[], langCode: stri
       words, timings: line?.timings ?? null,
     };
   });
-  const language = langCode === "bn-IN" ? "Bengali" : langCode === "ta-IN" ? "Tamil" : "Hindi";
+  const language = LANGUAGE_NAMES[langCode];
   return {
     version: ARTIFACT_VERSION, timingVersion: TIMING_VERSION,
     storyId: `live-${jobId.slice(0, 8)}`, title: "Your page", titleEn: "Your page",

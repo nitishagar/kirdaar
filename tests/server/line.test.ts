@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient } from "../../src/shared/sarvam";
+import { LANGUAGES } from "../../src/shared/contracts";
 import { alignTimedWords, assignVoices, chunkForTranslate } from "../../src/server/page";
 import { validateWordTimings } from "../../src/shared/timings";
 
@@ -125,11 +126,16 @@ describe("per-line voice, meaning and timings", () => {
   });
 
   it("assignVoices gives distinct personas for narrator and six characters in every language", () => {
-    for (const lang of ["hi-IN", "bn-IN", "ta-IN"] as const) {
+    for (const lang of LANGUAGES) {
       const speakers = ["narrator", "A", "B", "C", "D", "E", "F"];
       const voices = assignVoices(speakers, lang);
       expect(new Set(Object.values(voices)).size).toBe(speakers.length);
     }
+  });
+
+  it("alignTimedWords times a word the listener wrote in two parts or with another vowel length", () => {
+    const split = alignTimedWords("మామిడిపళ్ళు తెచ్చాను", [{ text: "మామిడి", startMs: 100, endMs: 300 }, { text: "పళ్ళు", startMs: 320, endMs: 600 }, { text: "తెచ్చాను", startMs: 650, endMs: 900 }], 1000, 0, "n");
+    expect(split?.map((w) => [w.text, w.startMs, w.endMs])).toEqual([["మామిడిపళ్ళు", 100, 600], ["తెచ్చాను", 650, 1000]]);
   });
 
   it("alignTimedWords returns null below coverage and last word ends at audio end", () => {

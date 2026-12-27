@@ -3,7 +3,7 @@ import { istDayKey } from "../../src/server/pricing";
 import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
-import { ERR, LIMITS } from "../../src/shared/contracts";
+import { ERR, LANGUAGES, LIMITS } from "../../src/shared/contracts";
 
 let env: ReturnType<typeof makeEnv>;
 beforeEach(() => { env = makeEnv(); });
@@ -183,8 +183,8 @@ describe("POST /api/stt validation and product rules", () => {
     expect(spent?.spent_paise).toBe(25);
   });
 
-  it("accepts every allowlisted story language (hi-IN, bn-IN, ta-IN)", async () => {
-    for (const lang of ["hi-IN", "bn-IN", "ta-IN"]) {
+  it("accepts every allowlisted story language", async () => {
+    for (const lang of LANGUAGES) {
       const e = makeEnv();
       const cookie = await cookieFor(e);
       const client = new FakeSarvamClient();

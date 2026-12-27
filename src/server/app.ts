@@ -248,7 +248,7 @@ export async function handleRequest(
       if (file.size > LIMITS.imageBytes) return finish(respondError(ERR.INVALID_INPUT, "The photo is larger than 10 MiB.", 400));
       if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) return finish(respondError(ERR.INVALID_INPUT, "Send a PNG, JPEG or WebP photo.", 400));
       const language = String(form.get("language") || "");
-      if (!isLanguageCode(language)) return finish(respondError(ERR.INVALID_INPUT, "Choose Hindi, Bengali or Tamil.", 400));
+      if (!isLanguageCode(language)) return finish(respondError(ERR.INVALID_INPUT, "Choose one of the listed languages.", 400));
       const bytes = new Uint8Array(await file.arrayBuffer());
       const profile = await loadOrCreateProfile(env, request, url, now(), { later });
       if (!profile) return finish(respondError(ERR.INVALID_INPUT, "Profile is required.", 400));

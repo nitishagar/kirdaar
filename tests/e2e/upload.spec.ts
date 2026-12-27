@@ -10,6 +10,31 @@ async function waitForOpen(page: Page) {
 }
 
 test.describe("own page upload", () => {
+  test("ten languages to choose from, the chosen one is sent, and its script has a font", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = window.fetch.bind(window);
+      window.fetch = (url, init) => {
+        if (init?.body instanceof FormData) document.documentElement.dataset.sentLanguage = String(init.body.get("language"));
+        return real(url, init);
+      };
+    });
+    await page.goto("/upload");
+    const choices = page.getByLabel("Story language");
+    await expect(choices.locator("option")).toHaveText(["Hindi", "Bengali", "Tamil", "Gujarati", "Kannada", "Malayalam", "Marathi", "Odia", "Punjabi", "Telugu"]);
+    await choices.selectOption({ label: "Odia" });
+    await page.getByTestId("upload-file").setInputFiles({ name: "page.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.locator("html")).toHaveAttribute("data-sent-language", "od-IN");
+    await waitForOpen(page);
+    await expect(page.getByTestId("upload-file-name")).toContainText("Odia");
+    const loaded = await page.evaluate(async () => {
+      const samples = { "Noto Serif Gujarati": "મ", "Noto Serif Kannada": "ಮ", "Noto Serif Malayalam": "മ", "Noto Sans Oriya": "ମ", "Noto Serif Gurmukhi": "ਮ", "Noto Serif Telugu": "మ" };
+      const out: string[] = [];
+      for (const [family, letter] of Object.entries(samples)) if ((await document.fonts.load(`18px "${family}"`, letter)).length === 1) out.push(family);
+      return out;
+    });
+    expect(loaded).toHaveLength(6);
+  });
+
   test("a touch screen gets a camera button of its own, and its photo becomes a play", async ({ page }) => {
     await page.addInitScript(() => {
       const real = window.matchMedia.bind(window);

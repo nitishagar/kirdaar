@@ -20,8 +20,25 @@ export function splitGraphemes(text: string): string[] {
   return Array.from(normalized);
 }
 
+const CHILLU: Record<string, string> = { "ൺ": "ണ്", "ൻ": "ന്", "ർ": "ര്", "ൽ": "ല്", "ൾ": "ള്" };
+
+/** Malayalam final consonants have two encodings that look and sound alike (അവൻ്റെ, അവന്റെ). */
+export function plainChillu(text: string): string {
+  return text.replace(/[ൺൻർൽൾ]/g, (c) => CHILLU[c]).replace(/\u0d4d{2,}/g, "\u0d4d");
+}
+
+/** Short and long i, u, e and o signs sit at the same place in every Indic block; Saaras and the page often differ only there. */
+export function foldVowelLength(text: string): string {
+  return Array.from(text, (c) => {
+    const code = c.codePointAt(0)!;
+    const place = code & 0x7f;
+    const long = code >= 0x0900 && code <= 0x0d7f && (place === 0x40 || place === 0x42 || place === 0x47 || place === 0x4b);
+    return long ? String.fromCodePoint(code - 1) : c;
+  }).join("");
+}
+
 export function stripMarks(text: string): string {
-  return splitGraphemes(text).filter((g) => /[\p{L}\p{M}\p{N}]/u.test(g)).join("");
+  return splitGraphemes(plainChillu(text)).filter((g) => /[\p{L}\p{M}\p{N}]/u.test(g)).join("");
 }
 
 export function wordsOf(text: string): string[] {
@@ -53,14 +70,51 @@ export function resemblance(expected: string, heard: string): number {
   const left = a.join("");
   const right = b.join("");
   if (left === right) return 1;
+  if (foldVowelLength(left) === foldVowelLength(right)) return 0.5;
   const shared = lcsTable(a, b);
   const dice = (2 * shared) / (a.length + b.length);
   return dice >= 0.7 && Math.abs(a.length - b.length) <= 2 ? 0.5 : 0;
 }
 
+const soundOf = (word: string): string => foldVowelLength(stripMarks(word));
+
+/** Many Indian languages write a compound joined or apart (మామిడిపళ్ళు, మామిడి పళ్ళు). Heard parts that spell one printed word become that word. */
+export function joinHeard<T>(expected: string[], heard: T[], textOf: (item: T) => string, join: (run: T[]) => T): T[] {
+  const printed = new Set(expected.map(soundOf));
+  const out: T[] = [];
+  for (let i = 0; i < heard.length; ) {
+    let taken = 1;
+    if (!printed.has(soundOf(textOf(heard[i])))) {
+      for (const size of [3, 2]) {
+        const run = heard.slice(i, i + size);
+        if (run.length === size && printed.has(soundOf(run.map(textOf).join("")))) { taken = size; break; }
+      }
+    }
+    out.push(taken === 1 ? heard[i] : join(heard.slice(i, i + taken)));
+    i += taken;
+  }
+  return out;
+}
+
+/** The other way round: one heard word that spells two or three printed neighbours becomes those words. */
+function splitHeard(expected: string[], heard: string[]): string[] {
+  const printed = new Set(expected.map(soundOf));
+  return heard.flatMap((word) => {
+    const plain = soundOf(word);
+    if (printed.has(plain)) return [word];
+    for (const size of [2, 3]) {
+      for (let i = 0; i + size <= expected.length; i++) {
+        const run = expected.slice(i, i + size);
+        if (soundOf(run.join("")) === plain) return run;
+      }
+    }
+    return [word];
+  });
+}
+
 export function compareText(expected: string, heard: string): Comparison {
   const expectedWords = wordsOf(expected);
-  const heardWords = wordsOf(heard);
+  const heardWords = splitHeard(expectedWords, joinHeard(expectedWords, wordsOf(heard), (w) => w, (run) => run.join("")));
   const totalAksharas = expectedWords.reduce((sum, word) => sum + aksharaWeight(word), 0);
   if (!expectedWords.length || !heardWords.length) {
     return { coverage: 0, longestRunRatio: 0, matchedAksharas: 0, totalAksharas, pairs: [], matchedIndices: [], heardWords, expectedWords };

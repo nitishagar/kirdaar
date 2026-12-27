@@ -23,6 +23,22 @@ describe("reading follow policy", () => {
     expect(phraseCoverage("पाँच पैसे", "उसने कहा पाँच पैसे लगेंगे")).toBeGreaterThan(0.9);
     expect(phraseCoverage("पाँच पैसे", "दो आने")).toBeLessThan(0.5);
   });
+  it("a fair read passes when Saaras spells it another way: joined words, vowel length, Malayalam letters", () => {
+    // Printed line, then what Saaras really returned for a correct reading on 26 Dec.
+    for (const [printed, heard] of [
+      ["నేనే, తల్లీ. మామిడిపళ్ళు తెచ్చాను.", "నేనే తల్లి, మామిడి పళ్ళు తెచ్చాను."],
+      ["ବୁଢ଼ା ମାଳୀ ଧୀରେ କହିଲା", "ବୁଢ଼ାମାଳି ଧୀରେ କହିଲା।"],
+      ["ಮಾವಿನ ಹಣ್ಣು ತಂದಿದ್ದೇನೆ", "ಮಾವಿನಹಣ್ಣು ತಂದಿದ್ದೇನೆ."],
+      ["ഞാനാണ്, മോളേ. മാമ്പഴം കൊണ്ടുവന്നിട്ടുണ്ട്.", "ഞാനാണ് മോളെ, മാമ്പഴം കൊണ്ടുവന്നിട്ടുണ്ട്."],
+    ]) {
+      expect(compareText(printed, heard).coverage, printed).toBeGreaterThanOrEqual(0.88);
+      expect(evaluateAttempt(printed, heard).decision, printed).toBe("advance");
+    }
+    expect(compareText("അവൻ്റെ അമ്മ", "അവന്റെ അമ്മ").coverage).toBe(1);
+    // Hindi कि and की are different words: close, never the same.
+    expect(compareText("कि", "की").coverage).toBe(0.5);
+    expect(evaluateAttempt("ಇಷ್ಟು ಸಿಹಿ ಹಣ್ಣು ಯಾರಿಗೆ?", "ಮೀರಾ ನಕ್ಕಳು").decision).toBe("hold");
+  });
   it("Combining marks do not break word equality (grapheme-aware)", () => {
     const a = compareText("कहाँ", "कहाँ");
     expect(a.coverage).toBe(1);

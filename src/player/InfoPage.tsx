@@ -33,7 +33,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             ))}
             <section className="credit-block">
               <h2>Art, fonts and voices</h2>
-              <p>Shadow puppets are original SVGs drawn from scratch for this project. Fonts are Fraunces (SIL OFL) and Noto Serif Devanagari, Bengali and Tamil (SIL OFL). {COPY.providerLabel}.</p>
+              <p>Shadow puppets are original SVGs drawn from scratch for this project. Fonts are Fraunces (SIL OFL) and Noto for ten Indian scripts and languages (SIL OFL). {COPY.providerLabel}.</p>
               <p>Code is MIT licensed. Story texts remain public domain; Wikisource page text is CC BY-SA and credited above.</p>
             </section>
           </>

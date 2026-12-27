@@ -56,5 +56,5 @@ export const COPY = {
   backToPlays: "Back to the plays",
   uploadTitle: "Your page, cast and voiced",
   pagesUsedUp: "You have used all your pages for today. New ones open at midnight, India time. The bundled plays are still here.",
-  uploadDayNote: "Three pages a day · Hindi, Bengali or Tamil · camera or file.",
+  uploadDayNote: "Three pages a day · ten Indian languages · camera or file.",
 };

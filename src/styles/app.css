@@ -3,6 +3,12 @@
 @font-face { font-family: "Noto Serif Devanagari"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifDevanagari-Regular.ttf") format("truetype"); }
 @font-face { font-family: "Noto Serif Bengali"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifBengali-Regular.ttf") format("truetype"); }
 @font-face { font-family: "Noto Serif Tamil"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifTamil-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Noto Serif Telugu"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifTelugu-Regular.ttf") format("truetype"); unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto Serif Kannada"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifKannada-Regular.ttf") format("truetype"); unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto Serif Malayalam"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifMalayalam-Regular.ttf") format("truetype"); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto Serif Gujarati"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifGujarati-Regular.ttf") format("truetype"); unicode-range: U+0A80-0AFF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto Serif Gurmukhi"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerifGurmukhi-Regular.ttf") format("truetype"); unicode-range: U+0A00-0A7F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Noto Sans Oriya"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSansOriya-Regular.ttf") format("truetype"); unicode-range: U+0B00-0B7F, U+200C-200D, U+25CC; }
 @font-face { font-family: "Noto Serif Latin"; font-weight: 400; font-display: swap; src: url("/fonts/NotoSerif-Regular.ttf") format("truetype"); }
 
 :root {
@@ -10,8 +16,8 @@
   --card: #fcf6e8; --line: #d3bf9b; --line-2: #bfa87f; --maroon: #7a1f2b; --saffron: #8f4210;
   --gold: #e0a83a; --ok: #2a6349; --err: #9c2f26; --shadow: rgba(40, 24, 8, 0.18);
   --stage-bg: #241017; --stage-ink: #fff7e6; --stage-muted: #e2c9a4; --stage-gold: #f0bd63;
-  --serif: "Fraunces", "Noto Serif Devanagari", "Noto Serif Bengali", "Noto Serif Tamil", Georgia, serif;
-  --script: "Noto Serif Devanagari", "Noto Serif Bengali", "Noto Serif Tamil", "Noto Serif Latin", Georgia, serif;
+  --serif: "Fraunces", "Noto Serif Devanagari", "Noto Serif Bengali", "Noto Serif Tamil", "Noto Serif Telugu", "Noto Serif Kannada", "Noto Serif Malayalam", "Noto Serif Gujarati", "Noto Serif Gurmukhi", "Noto Sans Oriya", Georgia, serif;
+  --script: "Noto Serif Devanagari", "Noto Serif Bengali", "Noto Serif Tamil", "Noto Serif Telugu", "Noto Serif Kannada", "Noto Serif Malayalam", "Noto Serif Gujarati", "Noto Serif Gurmukhi", "Noto Sans Oriya", "Noto Serif Latin", Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", sans-serif;
 }
 

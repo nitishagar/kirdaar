@@ -3,6 +3,7 @@ import {
   ERR, LIMITS,
   type LanguageCode, type WordTiming, type SpeakerKind } from "../shared/contracts";
 import { fromBase64, toBase64 } from "../shared/base64";
+import { foldVowelLength, joinHeard, plainChillu } from "../shared/align";
 import { collapseSpace } from "../shared/artifact";
 import { parseWav, shiftTimings, splitWav } from "../shared/wav";
 import type { SarvamClient, TimedWord } from "../shared/sarvam";
@@ -108,10 +109,38 @@ const LIVE_VOICES: Record<LanguageCode, string[]> = {
     "aravind_ta_ads", "arun_ta_customer", "meenakshi_ta_narration", "aravind_ta_suspense",
     "gokul_ta_narration", "vijay_ta_narration", "thenmozhi_ta_customer", "nila_ta_customer",
   ],
+  "gu-IN": [
+    "bhavik_gu_conversation", "pooja_gu_customer", "pooja_gu_conversational", "rahul", "ishita",
+    "shubh", "ritu", "priya", "aditya", "rohan",
+  ],
+  "kn-IN": [
+    "chaitra_kn_narration", "chetan_kn_conversation", "suchitra_kn_narration", "prajwal_kn_narration", "hamsa_kn_narration",
+    "yashas_kn_sales", "sahana_kn_customer", "manjunath_kn_ivr", "spoorthi_kn_customer",
+  ],
+  "ml-IN": [
+    "anagha_ml_companion", "midhun_ml_companion", "nimisha_ml_companion", "sreejith_ml_customer", "priya",
+    "rahul", "ishita", "shubh", "pooja", "rohan",
+  ],
+  "mr-IN": [
+    "mrunal_mr_narration", "soham_mr_narration", "rupali_mr_stories", "mukul_mr_stories", "neha_mr_narration",
+    "nilesh_mr_conversation", "ritu_mr_insurance", "ishita_mr_conversational",
+  ],
+  "od-IN": [
+    "debasish_or_narration", "ipsita_or_customer", "manas_or_customer", "barsha_or_stories", "soumya_or_stories",
+    "snigdha_or_customer", "prasanta_or_documentary", "rashmita_or_companion", "niranjan_or_companion", "jyotirmayee_or_edtech",
+  ],
+  "pa-IN": [
+    "harpreet_pa_narration", "anand_pa_customer", "pooja", "jaspal_pa_banking", "ishita",
+    "anand_pa_conversation", "ritu", "aditya", "priya", "rahul",
+  ],
+  "te-IN": [
+    "kavitha_te_narration", "tarun_te_narration", "bindu_te_customer", "srinath_te_customer", "sravani_te_companion",
+    "venkat_te_narration", "lavanya_te_narration", "charan_te_companion", "pooja_te_conversation", "mounika_te_narration",
+  ],
 };
-const LIVE_V3_VOICES = new Set(["priya", "neha", "pooja", "rohan", "aditya", "ashutosh", "rahul"]);
+const LIVE_V3_VOICES = new Set(["priya", "neha", "pooja", "rohan", "aditya", "ashutosh", "rahul", "ritu", "shubh", "ishita"]);
 
-// Chosen by measured pitch (one short line each, 25 Dec), not by the persona's name.
+// Chosen by measured pitch (one short line each, 25 and 26 Dec), not by the persona's name.
 const VOICES_BY_KIND: Record<LanguageCode, Record<SpeakerKind, string[]>> = {
   "hi-IN": {
     boy: ["chhavi_hi_kids", "kunal_hi_kids"], girl: ["chhavi_hi_kids", "aarti_hi_customer"],
@@ -127,6 +156,41 @@ const VOICES_BY_KIND: Record<LanguageCode, Record<SpeakerKind, string[]>> = {
     boy: ["thenmozhi_ta_customer", "gokul_ta_narration"], girl: ["thenmozhi_ta_customer", "nila_ta_customer"],
     man: ["arun_ta_customer", "gokul_ta_narration", "vijay_ta_narration"], woman: ["meenakshi_ta_narration", "nila_ta_customer", "thenmozhi_ta_customer"],
     old_man: ["aravind_ta_suspense", "vijay_ta_narration"], old_woman: ["nila_ta_customer", "meenakshi_ta_narration"],
+  },
+  "gu-IN": {
+    boy: ["pooja_gu_conversational", "ritu"], girl: ["ritu", "pooja_gu_conversational"],
+    man: ["rahul", "rohan", "shubh"], woman: ["pooja_gu_customer", "ishita", "priya"],
+    old_man: ["aditya", "shubh"], old_woman: ["priya", "neha"],
+  },
+  "kn-IN": {
+    boy: ["hamsa_kn_narration", "sahana_kn_customer"], girl: ["sahana_kn_customer", "hamsa_kn_narration"],
+    man: ["chetan_kn_conversation", "yashas_kn_sales", "prajwal_kn_narration"], woman: ["suchitra_kn_narration", "spoorthi_kn_customer", "sahana_kn_customer"],
+    old_man: ["manjunath_kn_ivr", "prajwal_kn_narration"], old_woman: ["spoorthi_kn_customer", "suchitra_kn_narration"],
+  },
+  "ml-IN": {
+    boy: ["priya", "ritu"], girl: ["ritu", "priya"],
+    man: ["midhun_ml_companion", "rahul", "rohan"], woman: ["nimisha_ml_companion", "ishita", "pooja"],
+    old_man: ["shubh", "aditya"], old_woman: ["pooja", "ishita"],
+  },
+  "mr-IN": {
+    boy: ["rupali_mr_stories", "ritu_mr_insurance"], girl: ["ritu_mr_insurance", "rupali_mr_stories"],
+    man: ["soham_mr_narration", "nilesh_mr_conversation", "mukul_mr_stories"], woman: ["neha_mr_narration", "ishita_mr_conversational", "rupali_mr_stories"],
+    old_man: ["mukul_mr_stories", "nilesh_mr_conversation"], old_woman: ["ishita_mr_conversational", "neha_mr_narration"],
+  },
+  "od-IN": {
+    boy: ["jyotirmayee_or_edtech", "subhashree_or_customer"], girl: ["subhashree_or_customer", "barsha_or_stories"],
+    man: ["manas_or_customer", "niranjan_or_companion", "soumya_or_stories"], woman: ["ipsita_or_customer", "snigdha_or_customer", "rashmita_or_companion"],
+    old_man: ["ashis_or_customer", "prasanta_or_documentary"], old_woman: ["snigdha_or_customer", "rashmita_or_companion"],
+  },
+  "pa-IN": {
+    boy: ["ritu", "ishita"], girl: ["ishita", "ritu"],
+    man: ["anand_pa_customer", "jaspal_pa_banking", "rahul"], woman: ["pooja", "priya", "ishita"],
+    old_man: ["aditya", "shubh"], old_woman: ["priya", "neha"],
+  },
+  "te-IN": {
+    boy: ["sravani_te_companion", "mounika_te_narration"], girl: ["mounika_te_narration", "sravani_te_companion"],
+    man: ["tarun_te_narration", "venkat_te_narration", "srinath_te_customer"], woman: ["bindu_te_customer", "kavitha_te_conversation", "lavanya_te_narration"],
+    old_man: ["charan_te_companion", "srinath_te_customer"], old_woman: ["lavanya_te_narration", "pooja_te_conversation"],
   },
 };
 
@@ -169,7 +233,7 @@ export function chunkForTranslate(text: string, maxChars = 1000): string[] {
 }
 
 function normalizeToken(token: string): string {
-  return Array.from(token.normalize("NFC").replace(/[\u200b\u200c\u200d]/g, "")).filter((c) => /[\p{L}\p{M}\p{N}]/u.test(c)).join("").toLowerCase();
+  return Array.from(plainChillu(token.normalize("NFC")).replace(/[\u200b\u200c\u200d]/g, "")).filter((c) => /[\p{L}\p{M}\p{N}]/u.test(c)).join("").toLowerCase();
 }
 
 function expectedTokens(text: string): Array<{ raw: string; norm: string; charStart: number; charEnd: number }> {
@@ -195,13 +259,15 @@ export function alignTimedWords(
   speaker: string,
 ): WordTiming[] | null {
   const expected = expectedTokens(text);
-  const heardNorm = heard
-    .map((w, index) => ({ norm: normalizeToken(w.text), startMs: w.startMs, endMs: w.endMs, index }))
-    .filter((w) => w.norm && Number.isFinite(w.startMs) && Number.isFinite(w.endMs));
+  const heardNorm = joinHeard(expected.map((t) => t.norm), heard
+    .map((w) => ({ norm: normalizeToken(w.text), startMs: w.startMs, endMs: w.endMs }))
+    .filter((w) => w.norm && Number.isFinite(w.startMs) && Number.isFinite(w.endMs)),
+  (w) => w.norm, (run) => ({ norm: run.map((w) => w.norm).join(""), startMs: run[0].startMs, endMs: run[run.length - 1].endMs }));
   if (!expected.length || !heardNorm.length) return null;
   const sim = (a: string, b: string): number => {
     if (!a || !b) return 0;
     if (a === b) return 1;
+    if (foldVowelLength(a) === foldVowelLength(b)) return 0.5;
     const x = Array.from(a), y = Array.from(b);
     const dp = Array.from({ length: x.length + 1 }, () => new Array<number>(y.length + 1).fill(0));
     for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) dp[i][j] = x[i] === y[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);

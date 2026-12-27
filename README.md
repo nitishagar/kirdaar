@@ -15,7 +15,7 @@ Live: https://kirdaar.applair.in (free, no account) · [97-second demo video](ht
 3. **You hear yourself in the play.** At the end the whole scene plays again with your recording in the cast.
 4. **A character comes back tomorrow.** They ask you what happened. Get it right and they wait 3 days, then 7.
 
-It works with three classics out of the box: Premchand's *Idgah* (Hindi), Tagore's *Kabuliwala* (Bengali) and Kalki's *Ponniyin Selvan* (Tamil). Or photograph a page of your own book, and it is read, cast and voiced in front of you.
+It works with three classics out of the box: Premchand's *Idgah* (Hindi), Tagore's *Kabuliwala* (Bengali) and Kalki's *Ponniyin Selvan* (Tamil). Or photograph a page of your own book in any of ten Indian languages, and it is read, cast and voiced in front of you.
 
 ## Why this helps people read more and remember
 
@@ -56,7 +56,8 @@ npm run gate      # types, lint, unit, browser (Chromium + WebKit), accessibilit
 
 ## Known limits
 
-- Hindi, Bengali and Tamil only; three photographed pages per reader per day.
+- The three ready-made plays are in Hindi, Bengali and Tamil. Your own page can also be in Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi or Telugu. Those seven were tested with real Sarvam calls on printed test pages; native speakers have not judged the voices yet.
+- Three photographed pages per reader per day.
 - A page without quoted speech is read out as narration, with no part for the reader.
 - Some lines light up as a whole because word timings were not reliable enough.
 - Browser tests run in Chromium and WebKit on a computer. Physical phones: see [docs/DEVICE_QA.md](docs/DEVICE_QA.md).
@@ -79,6 +80,8 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | Smoke checks 401/200/noindex/health without printing the password | `tests/scripts/smoke.test.ts::smoke against a local gated server expects 401/200/noindex/health and never prints the password` |
 | Gate fails at each named check | `tests/scripts/gate.test.ts::gate script fails at each named step` |
 | Artifact v1 validates source spans, timings and recall choices | `tests/shared/contracts.test.ts::artifact contract v1 valid artifact passes; spans cover source without overlap` |
+| A correct reading passes when Saaras spells it another way (joined words, vowel length, Malayalam letters) | `tests/reading/align.test.ts::reading follow policy a fair read passes when Saaras spells it another way: joined words, vowel length, Malayalam letters` |
+| Every own-page language has distinct voices for a narrator and six characters | `tests/server/line.test.ts::per-line voice, meaning and timings assignVoices gives distinct personas for narrator and six characters in every language` |
 | Reading policy advances on a good read and holds on noise or silence | `tests/reading/align.test.ts::reading follow policy one wrong word advances with help; partial gets hint; silence/wrong line/noise hold` |
 | Matched indices include the first word | `tests/reading/policy.test.ts::follow policy outcomes exact match advances and matched indices include the first word (0)` |
 | STT rejects over-limit and bad-language input before the provider | `tests/server/stt.test.ts::POST /api/stt validation and product rules rejects 31 s WAV, 31 s WebM, 1 MiB+1 and en-IN with 400 before any provider call` |

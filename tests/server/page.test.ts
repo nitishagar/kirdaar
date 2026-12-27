@@ -3,6 +3,7 @@ import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
 import { ERR, LIMITS } from "../../src/shared/contracts";
+import { LANGUAGES } from "../../src/shared/contracts";
 import { assignVoices, chunkForTranslate, purgeRetention } from "../../src/server/page";
 import { readKinds, splitQuoteSpans } from "../../src/server/cast";
 import { HttpSarvamClient } from "../../src/server/sarvam/live";
@@ -241,7 +242,7 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
     expect(voices["मीरा"]).toBe("chhavi_hi_kids");
     expect(voices["माली"]).toBe("mani_hi_conversational");
     expect(new Set(Object.values(voices)).size).toBe(4);
-    for (const language of ["hi-IN", "bn-IN", "ta-IN"] as const) {
+    for (const language of LANGUAGES) {
       for (const kind of ["boy", "girl", "man", "woman", "old_man", "old_woman"] as const) {
         const pair = assignVoices(["narrator", "a", "b"], language, { a: kind, b: kind });
         expect(new Set(Object.values(pair)).size, `${language} ${kind}`).toBe(3);
@@ -251,8 +252,16 @@ describe("cast job: quote labels, retry, fallback and chunk limits", () => {
 
   it("treats a mark between two letters as an apostrophe, not a quote", () => {
     expect(splitQuoteSpans("সে কাজ ক'রে ব'সে রইল।").map((x) => x.kind)).toEqual(["narration"]);
+    expect(splitQuoteSpans("ତା' ମାଆ ତା' କପାଳ ପୋଛିଦେଲେ।").map((x) => x.kind)).toEqual(["narration"]);
     expect(splitQuoteSpans("He said, ‘I don’t know.’ Then he left.").map((x) => [x.kind, x.text])).toEqual([
       ["narration", "He said,"], ["quote", "‘I don’t know.’"], ["narration", "Then he left."],
+    ]);
+  });
+
+  it("a lost closing mark does not glue two speakers into one quote", () => {
+    // What Sarvam Vision returned for a printed Kannada page on 26 Dec: the ?” after ಯಾರು is missing.
+    expect(splitQuoteSpans("ಕೇಳಿದಳು, “ಹೊರಗೆ ಯಾರು ಮುದುಕ ತೋಟಗಾರ ಹೇಳಿದ, “ನಾನೇ, ಮಗಳೇ.” ಮೀರಾ ನಕ್ಕಳು.").map((x) => [x.kind, x.text])).toEqual([
+      ["narration", "ಕೇಳಿದಳು, “ಹೊರಗೆ ಯಾರು ಮುದುಕ ತೋಟಗಾರ ಹೇಳಿದ,"], ["quote", "“ನಾನೇ, ಮಗಳೇ.”"], ["narration", "ಮೀರಾ ನಕ್ಕಳು."],
     ]);
   });
 

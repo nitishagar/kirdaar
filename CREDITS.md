@@ -11,7 +11,7 @@ Story text is shown verbatim; cuts in Kabuliwala and Kalki are marked in `source
 ## Art and fonts
 
 - Shadow puppets (`src/assets/puppets/*.svg`) were drawn from scratch on 24 Dec 2026; no photograph was traced or embedded.
-- Fonts: Fraunces (SIL Open Font License) and Noto Serif Devanagari, Bengali, Tamil and Latin (SIL Open Font License), self-hosted in `public/fonts/`.
+- Fonts: Fraunces (SIL Open Font License) and Noto Serif Devanagari, Bengali, Tamil, Gujarati, Gurmukhi, Kannada, Malayalam, Telugu and Latin, and Noto Sans Oriya (SIL Open Font License), self-hosted in `public/fonts/`.
 
 ## Recording fixtures
 
