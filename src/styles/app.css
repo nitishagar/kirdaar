@@ -262,6 +262,11 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .turn-actions .btn.primary { width: 100%; }
 .turn-actions .btn.small { flex: 1 1 0; }
 .turn-row-two { display: flex; gap: 8px; }
+.kept-lines { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.kept-lines .btn { flex: 0 1 auto; padding: 0 12px; white-space: nowrap; }
+.kept-count { flex: 1 1 0; min-width: 0; margin: 0; font-size: 0.8rem; line-height: 1.25; color: var(--ink-2); }
+.kept-count strong { display: block; font-size: 0.95rem; color: var(--maroon); }
+.perf-save-note { text-align: center; }
 .turn-panel .privacy-line { text-align: center; }
 
 /* Performance: raised curtain, warm gold stage, reader full light */
@@ -332,3 +337,15 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
   .header-tools { gap: 4px; }
   .header-tools .level-chip { padding: 0 7px; font-size: 0.7rem; }
 }
+/* The recordings strip takes its room from the puppets, so the lines keep theirs and the buttons stay where they were. */
+.reader-shell.has-kept:not(.turning) .stage { height: 588px; }
+.reader-shell.has-kept:not(.turning) .puppets { height: 306px; }
+.reader-shell.has-kept.turning .stage { height: 414px; }
+.reader-shell.has-kept.turning .puppets { height: 171px; }
+@media (max-width: 520px) {
+  .reader-shell.has-kept:not(.turning) .stage { height: 568px; }
+  .reader-shell.has-kept:not(.turning) .puppets { height: 295px; }
+}
+.perf-actions .btn { padding: 0 10px; }
+/* When space is short the faint lines above and below give way, never the reader's current line or its meaning. */
+.stage-lines .line.current { flex: none; }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PageArtifact } from "../shared/contracts";
+import { sceneToWav, type SceneFile } from "../reading/mixdown";
 import { COPY } from "./copy";
 import { PuppetFigure, figuresForSpeakers } from "./Puppets";
 import { PUPPET_META } from "./puppetMeta";
@@ -9,17 +10,21 @@ export type PerformanceProps = {
   artifact: PageArtifact;
   recordings: Map<number, Blob>;
   linesReadAloud: number;
-  onRestart: () => void;
+  midway: boolean;
+  onBack: () => void;
   onReadOn: () => void;
   onShelf: () => void;
 };
 
-export function Performance({ artifact, recordings, linesReadAloud, onReadOn, onShelf }: PerformanceProps) {
+export function Performance({ artifact, recordings, linesReadAloud, midway, onBack, onReadOn, onShelf }: PerformanceProps) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [ended, setEnded] = useState(false);
   const [activeWord, setActiveWord] = useState(-1);
+  const [saveNote, setSaveNote] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const sceneFileRef = useRef<SceneFile | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlsRef = useRef<Map<number, string>>(new Map());
   const total = artifact.segments.length;
@@ -93,6 +98,45 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
     void startPlayback(0);
   }
 
+  const fileName = `kirdaar-${artifact.storyId}-my-play.wav`;
+  const canShare = typeof navigator !== "undefined" && typeof navigator.canShare === "function"
+    && navigator.canShare({ files: [new File([], fileName, { type: "audio/wav" })] });
+
+  async function sceneFile(): Promise<SceneFile> {
+    sceneFileRef.current ??= await sceneToWav(artifact.segments.map((s) => ({ own: recordings.get(s.id), castUrl: s.audio })));
+    return sceneFileRef.current;
+  }
+
+  async function keep(how: "save" | "share") {
+    if (preparing) return;
+    setPreparing(true);
+    setSaveNote(COPY.savePreparing);
+    try {
+      const { wav, missedOwnLines } = await sceneFile();
+      if (how === "share") {
+        try {
+          await navigator.share({ files: [new File([wav], fileName, { type: "audio/wav" })], title: `${artifact.title} · Kirdaar` });
+          setSaveNote("");
+        } catch (e) {
+          // Making the file can outlast the tap that allowed sharing; the second tap is instant.
+          setSaveNote((e as Error).name === "NotAllowedError" ? COPY.saveShareReady : "");
+        }
+        return;
+      }
+      const url = URL.createObjectURL(wav);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setSaveNote(missedOwnLines ? COPY.saveMissed : COPY.saveDone);
+    } catch {
+      setSaveNote(COPY.saveFailed);
+    } finally {
+      setPreparing(false);
+    }
+  }
+
   const words = segment?.words ?? [];
   const activeWordSpan = activeWord >= 0 ? words[activeWord] : null;
   const displayText = !words.length || !activeWordSpan
@@ -137,7 +181,7 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
             <div className="applause" data-testid="applause">
               <strong>{COPY.applause}</strong>
               <span data-testid="applause-count">{linesReadAloud} line{linesReadAloud === 1 ? "" : "s"} read aloud</span>
-              <span className="applause-note">gone when this tab closes</span>
+              <span className="applause-note">{recordings.size > 0 ? COPY.keepNote : "gone when this tab closes"}</span>
             </div>
           )}
         </div>
@@ -149,21 +193,17 @@ export function Performance({ artifact, recordings, linesReadAloud, onReadOn, on
       )}
 
       <div className="perf-actions">
-        <button className="btn primary" data-testid="perf-replay" onClick={restart}>{COPY.readAgain}</button>
-        <button className="btn ghost" data-testid="perf-readon" onClick={onReadOn}>{COPY.readOn} →</button>
+        <button className="btn primary" data-testid="perf-replay" onClick={restart}>{COPY.watchAgain}</button>
         {recordings.size > 0 && (
-          <button className="btn ghost small" data-testid="perf-download" onClick={() => {
-            const first = recordings.values().next().value as Blob | undefined;
-            if (!first) return;
-            const url = URL.createObjectURL(first);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "my-kirdaar-lines.webm";
-            link.click();
-            URL.revokeObjectURL(url);
-          }}>↓ My lines</button>
+          <button className="btn ghost" data-testid="perf-save" onClick={() => void keep("save")} disabled={preparing}>{COPY.saveMine}</button>
         )}
+        {recordings.size > 0 && canShare && (
+          <button className="btn ghost" data-testid="perf-share" onClick={() => void keep("share")} disabled={preparing}>{COPY.shareMine}</button>
+        )}
+        <button className="btn ghost" data-testid="perf-back" onClick={onBack}>{midway ? COPY.backToScene : COPY.actAgain}</button>
+        <button className="btn ghost" data-testid="perf-readon" onClick={onReadOn}>{COPY.readOn} →</button>
       </div>
+      {saveNote && <p className="feedback perf-save-note" role="status" data-testid="perf-save-note">{saveNote}</p>}
       <audio
         ref={audioRef}
         preload="auto"

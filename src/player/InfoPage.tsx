@@ -46,7 +46,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             <section className="credit-block">
               <h2>Reading aloud</h2>
               <p data-testid="privacy-sentence">{PRIVACY_SENTENCE}</p>
-              <p>Your line is sent to Sarvam AI only to check the words. The recording is held in this tab&rsquo;s memory for the performance replay and is gone when the tab closes or you leave the story. Only pages you choose to open are kept.</p>
+              <p>Your line is sent to Sarvam AI only to check the words. The recording is held in this tab&rsquo;s memory for the performance replay and is gone when the tab closes or you leave the story. If you save or share your play, the file is made on your device and is not sent to us. Only pages you choose to open are kept.</p>
             </section>
             <section className="credit-block">
               <h2>What is stored</h2>
@@ -86,7 +86,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             </section>
             <section className="credit-block">
               <h2>What we keep</h2>
-              <p>Bundled plays are pre-voiced and never call the provider while you play. A photographed page is read once; its text, meanings, timings and audio are kept for up to 7 days. A read-aloud line is checked and not kept; the recording for your performance stays in this tab. No accounts, no ads, no tracking.</p>
+              <p>Bundled plays are pre-voiced and never call the provider while you play. A photographed page is read once; its text, meanings, timings and audio are kept for up to 7 days. A read-aloud line is checked and not kept; the recording for your performance stays in this tab unless you save it. No accounts, no ads, no tracking.</p>
               <p>{PRIVACY_SENTENCE}</p>
               <p>{COPY.providerLine}</p>
             </section>

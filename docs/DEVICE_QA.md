@@ -4,7 +4,7 @@ Owner/autopilot rows are not run by a worker. Mark each with date, build sha and
 
 | Device / browser | Check | Status |
 |---|---|---|
-| Physical iPhone Safari | Open gated site, enter Idgah, read one line aloud, finish scene, hear performance, own-page camera upload | Not run (owner) |
+| Physical iPhone Safari | Open gated site, enter Idgah, read one line aloud, finish scene, hear performance, own-page camera upload | Partly run on 27 Dec: a reader opened Idgah, allowed the microphone and read lines aloud on the live site; the end of the scene, the replay and the camera upload were not reached |
 | Physical Android Chrome | Same flow on a mid-range phone; check tap targets and audio autoplay after tap | Not run (owner) |
 | Desktop Chrome/Firefox | Bundled play + own-page upload with file picker | Automated Chromium/WebKit e2e only; Firefox not run |
 | Owner listen | All three plays: distinctness per character, every voice Sarvam, veto any persona | Not run (owner) |

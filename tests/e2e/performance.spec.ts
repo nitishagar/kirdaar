@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import { ensurePlaying } from "./util";
 
 test.describe("Watch your performance", () => {
-  test("finishing the scene shows performance mode with applause, lead light and two buttons; Read it again restarts", async ({ page }) => {
+  test("finishing the scene shows performance mode with applause, lead light and its buttons; Watch it again restarts", async ({ page }) => {
     await page.goto("/read/fixture");
     await ensurePlaying(page);
     for (let i = 0; i < 80; i++) {

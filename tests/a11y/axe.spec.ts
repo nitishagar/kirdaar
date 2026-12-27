@@ -1,5 +1,5 @@
 import { test, expect } from "../e2e/fixtures";
-import { tap } from "../e2e/util";
+import { installFakeMic, tap } from "../e2e/util";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -20,6 +20,26 @@ const SCREENS: Array<{ name: string; go: (page: import("@playwright/test").Page)
   { name: "stage", go: async (p) => { await p.goto("/read/fixture"); await p.getByTestId("reader").waitFor(); } },
   { name: "menu", go: async (p) => { await p.goto("/read/fixture"); await tap(p, "menu-button"); await p.getByTestId("menu").waitFor(); } },
   { name: "your-turn", go: async (p) => { await p.goto("/read/fixture"); await tap(p, "my-turn"); await p.getByTestId("your-turn").waitFor(); } },
+  { name: "recorded-line", go: async (p) => {
+      await installFakeMic(p);
+      await p.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "zzzz qqqq" }) }));
+      await p.goto("/read/fixture");
+      await tap(p, "my-turn");
+      await tap(p, "read-aloud");
+      await tap(p, "read-aloud");
+      await p.getByTestId("kept-lines").waitFor();
+    } },
+  { name: "performance-recorded", go: async (p) => {
+      await installFakeMic(p);
+      await p.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "zzzz qqqq" }) }));
+      await p.goto("/read/fixture");
+      await tap(p, "my-turn");
+      await tap(p, "read-aloud");
+      await tap(p, "read-aloud");
+      await p.getByTestId("kept-lines").waitFor();
+      await tap(p, "watch-mine");
+      await p.getByTestId("performance").waitFor();
+    } },
   { name: "performance", go: async (p) => {
       await p.goto("/read/fixture");
       await p.getByTestId("reader").waitFor();

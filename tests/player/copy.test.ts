@@ -22,7 +22,7 @@ const readingFlow = decode([
   renderToStaticMarkup(createElement(YourTurn, { busy: false, checking: false, recording: false, feedback: "", onReadAloud: () => undefined, onHearFirst: () => undefined, onTapContinue: () => undefined })),
   renderToStaticMarkup(createElement(Menu, { open: true, onClose: () => undefined, artifact: fixture, level: "whole-page", onLevel: () => undefined, meaning: true, onMeaning: () => undefined, onRecall: () => undefined, onNavigate: () => undefined })),
   renderToStaticMarkup(createElement(StoryLines, { segments: fixture.segments, current: 2, activeWord: 0, showMeaning: true, readerRole: fixture.readerRole, awaitingTurn: true, onPick: () => undefined })),
-  renderToStaticMarkup(createElement(Performance, { artifact: fixture, recordings: new Map(), linesReadAloud: 1, onRestart: () => undefined, onReadOn: () => undefined, onShelf: () => undefined })),
+  renderToStaticMarkup(createElement(Performance, { artifact: fixture, recordings: new Map(), linesReadAloud: 1, midway: false, onBack: () => undefined, onReadOn: () => undefined, onShelf: () => undefined })),
   renderToStaticMarkup(createElement(RecallModal, { storyId: "idgah", langCode: "hi-IN", onClose: () => undefined })),
   renderToStaticMarkup(createElement(InfoPage, { kind: "privacy", navigate: () => undefined })),
   renderToStaticMarkup(createElement(InfoPage, { kind: "credits", navigate: () => undefined })),

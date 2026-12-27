@@ -6,7 +6,7 @@ Kirdaar has no accounts, no ads and no third-party analytics. The bundled plays 
 
 When you read aloud, that line is sent to Sarvam to check the words. We don't keep it. The recording for your performance stays in this tab.
 
-The line is processed by Sarvam AI (Saaras) only to check the words. The recording lives in this tab's memory for the performance replay and disappears when the tab closes or you leave the story. The notice appears before the microphone starts.
+The line is processed by Sarvam AI (Saaras) only to check the words. The recording lives in this tab's memory for the performance replay and disappears when the tab closes or you leave the story. If you tap Save my play or Share, your browser joins the scene into one sound file on your device; it is not sent to us, and where it goes next is your choice. The notice appears before the microphone starts.
 
 ## What we keep
 

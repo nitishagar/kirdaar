@@ -15,7 +15,7 @@ async function finishScene(page: import("@playwright/test").Page) {
 test.describe("speech check outcomes through the performance", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("good read counts once, replays the recorded blob, and Read it again keeps the count and resets the replay", async ({ page }) => {
+  test("good read counts once, replays the recorded blob, and Watch it again keeps the count and resets the replay", async ({ page }) => {
     await installFakeMic(page);
     const line = await firstReaderText(page, "fixture");
     await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: line }) }));

@@ -10,6 +10,7 @@ import { Menu } from "./Menu";
 import { PuppetFigure, figuresForSpeakers } from "./Puppets";
 import { PUPPET_META } from "./puppetMeta";
 import { StoryLines } from "./Reader";
+import { KeptLines } from "./KeptLines";
 import { YourTurn } from "./YourTurn";
 import { Performance } from "./Performance";
 import { RecallModal } from "./RecallModal";
@@ -61,6 +62,12 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const attemptRef = useRef(0);
   const micRequestRef = useRef(0);
   const [openingMic, setOpeningMic] = useState(false);
+  const mineRef = useRef<HTMLAudioElement | null>(null);
+  const mineUrlRef = useRef("");
+  const [hearingMine, setHearingMine] = useState(false);
+  const [lastRecorded, setLastRecorded] = useState<number | null>(null);
+  // What the play was doing when the reader stopped it to hear their own line.
+  const afterMineRef = useRef<"advance" | "play" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +79,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setCurrent(0);
       setStarted(false); setPlaying(false); setPlayIntent(false); setStalled(false); setAwaitingTurn(false);
       setHelpMode(false); setHeard(null); setFeedback(""); setVerifiedCount(0);
-      setPerformance(false); setRecording(false); setChecking(false);
+      setPerformance(false); setRecording(false); setChecking(false); setLastRecorded(null);
       const first = a.segments[0];
       if (first && isReaderLine(a, first)) {
         setAwaitingTurn(true); setPlayIntent(false);
@@ -87,14 +94,26 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     if (watchdogRef.current !== null) { window.clearTimeout(watchdogRef.current); watchdogRef.current = null; }
   }, []);
 
+  const cancelAdvance = useCallback(() => {
+    if (timerRef.current !== null) { window.clearTimeout(timerRef.current); timerRef.current = null; }
+  }, []);
+
+  const silenceMine = useCallback(() => {
+    afterMineRef.current = null;
+    mineRef.current?.pause();
+    if (mineUrlRef.current) { URL.revokeObjectURL(mineUrlRef.current); mineUrlRef.current = ""; }
+    setHearingMine(false);
+  }, []);
+
   useEffect(() => () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    cancelAdvance();
+    silenceMine();
     clearWatchdog();
     micRequestRef.current++;
     recorderRef.current?.abort();
     recorderRef.current = null;
     if (storyId !== "fixture") dropStoryClips(storyId);
-  }, [storyId, clearWatchdog]);
+  }, [storyId, clearWatchdog, cancelAdvance, silenceMine]);
 
   const segments = artifact?.segments ?? [];
   const order = useMemo(() => {
@@ -159,7 +178,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     // The story waits while a character is asking a recall question, then carries on.
     if (playIntent && !showRecall) requestPlay();
     else { clearWatchdog(); attemptRef.current++; audio.pause(); setPlaying(false); }
-  }, [audioSrc, playIntent, showRecall, current, requestPlay, clearWatchdog]);
+  }, [audioSrc, playIntent, showRecall, current, performance, requestPlay, clearWatchdog]);
 
   const words = segment?.words ?? [];
 
@@ -174,11 +193,13 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
 
   const finishScene = useCallback(() => {
     clearWatchdog();
+    cancelAdvance();
+    silenceMine();
     attemptRef.current++;
     setPlaying(false); setPlayIntent(false); setStarted(true);
     setPerformance(true);
     void saveProgress(verifiedCount);
-  }, [saveProgress, verifiedCount, clearWatchdog]);
+  }, [saveProgress, verifiedCount, clearWatchdog, cancelAdvance, silenceMine]);
 
   // A microphone belongs to one turn: leaving the line closes it, even if the permission prompt is still open.
   const releaseMic = useCallback(() => {
@@ -193,6 +214,8 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     if (!artifact) return;
     const seg = artifact.segments[index];
     if (!seg) return;
+    cancelAdvance();
+    silenceMine();
     releaseMic();
     setCurrent(index);
     setActiveWord(-1);
@@ -210,7 +233,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setPlayIntent(autoPlay);
     }
     if (autoPlay && !readerLine) setStarted(true);
-  }, [artifact, releaseMic]);
+  }, [artifact, releaseMic, cancelAdvance, silenceMine]);
 
   const advance = useCallback((autoPlay: boolean) => {
     if (!artifact) return;
@@ -233,8 +256,15 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     advance(true);
   }, [segment, isReader, helpMode, order, current, advance, finishScene, clearWatchdog]);
 
+  // Turns only ever move forward; past the reader's last line there is nothing left to jump to.
+  const nextTurn = artifact ? order.slice(order.indexOf(current) + 1).find((i) => isReaderLine(artifact, segments[i])) : undefined;
+  const sceneOver = order.indexOf(current) + 1 >= order.length;
+  const readerLines = artifact ? segments.filter((s) => isReaderLine(artifact, s)) : [];
+  const recorded = artifact ? readerLines.filter((s) => loadClip(artifact.storyId, s.id)) : [];
+
   function togglePlay() {
     const audio = audioRef.current;
+    silenceMine();
     if (!segment) return;
     if (isReader && !helpMode) { setAwaitingTurn(true); return; }
     if (!audio || !audioSrc) return;
@@ -255,12 +285,36 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
 
   function jumpToMyTurn() {
     if (!artifact) return;
-    const pos = order.indexOf(current);
-    for (let k = 1; k <= order.length; k++) {
-      const candidate = order[(pos + k) % order.length];
-      const seg = artifact.segments[candidate];
-      if (seg && isReaderLine(artifact, seg)) { goTo(candidate, false); return; }
-    }
+    if (nextTurn === undefined) { finishScene(); return; }
+    goTo(nextTurn, false);
+  }
+
+  function hearMine() {
+    if (!artifact || !segment) return;
+    if (hearingMine) { afterMine(); return; }
+    const id = loadClip(artifact.storyId, segment.id) ? segment.id : lastRecorded;
+    const clip = id === null ? null : loadClip(artifact.storyId, id);
+    const mine = mineRef.current;
+    if (!clip || !mine) return;
+    const then = timerRef.current !== null ? "advance" : playing && !isReader ? "play" : null;
+    cancelAdvance();
+    silenceMine();
+    afterMineRef.current = then;
+    clearWatchdog();
+    attemptRef.current++;
+    audioRef.current?.pause();
+    setPlaying(false); setPlayIntent(false); setHelpMode(false);
+    mineUrlRef.current = URL.createObjectURL(clip);
+    mine.src = mineUrlRef.current;
+    setHearingMine(true);
+    void mine.play().catch(() => { if (mineUrlRef.current) afterMine(); });
+  }
+
+  function afterMine() {
+    const then = afterMineRef.current;
+    silenceMine();
+    if (then === "advance") { setHeard(null); advance(true); }
+    else if (then === "play") setPlayIntent(true);
   }
 
   function prevLine() {
@@ -280,6 +334,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         const { audio, mime } = await rec.finish();
         if (audio.size < 256) { setFeedback("We couldn't hear that. Try again, or tap to continue."); setChecking(false); setRecording(false); return; }
         saveClip(artifact.storyId, segment.id, audio);
+        setLastRecorded(segment.id);
         const res = await fetch(`/api/stt?language=${encodeURIComponent(artifact.langCode)}`, {
           method: "POST",
           headers: { "content-type": mime || "audio/webm" },
@@ -311,7 +366,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           await saveProgress(nextVerified);
           setHeard({ tokens: outcome.comparison.heardWords, matched });
           setChecking(false);
-          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+          cancelAdvance();
           timerRef.current = window.setTimeout(() => {
             timerRef.current = null;
             setHeard(null);
@@ -334,6 +389,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
     }
     if (!hasMicrophone()) { setFeedback("Microphone is not available here — tap to continue."); return; }
     if (openingMic) return;
+    silenceMine();
     const request = ++micRequestRef.current;
     setOpeningMic(true);
     setFeedback(COPY.openingMic);
@@ -353,6 +409,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
 
   function hearFirst() {
     if (!segment) return;
+    silenceMine();
     releaseMic();
     setFeedback("");
     setHelpMode(true);
@@ -390,7 +447,13 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
         artifact={artifact}
         recordings={new Map(artifact.segments.flatMap((s) => { const clip = loadClip(artifact.storyId, s.id); return clip ? [[s.id, clip] as [number, Blob]] : []; }))}
         linesReadAloud={verifiedCount}
-        onRestart={() => { setPerformance(false); const first = order[0] ?? 0; goTo(first, !isReaderLine(artifact, artifact.segments[first])); }}
+        midway={!sceneOver}
+        onBack={() => {
+          setPerformance(false);
+          if (!sceneOver) { goTo(current, false); return; }
+          const first = order[0] ?? 0;
+          goTo(first, !isReaderLine(artifact, artifact.segments[first]));
+        }}
         onReadOn={() => navigate(`/readon/${artifact.storyId}`)}
         onShelf={() => navigate("/")}
       />
@@ -402,7 +465,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const total = order.length;
 
   return (
-    <div className={`reader-shell${awaitingTurn ? " turning" : ""}`} data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId} data-lang={artifact.langCode}>
+    <div className={`reader-shell${awaitingTurn ? " turning" : ""}${recorded.length > 0 ? " has-kept" : ""}`} data-testid="reader" data-playing={playing ? "true" : "false"} data-story={artifact.storyId} data-lang={artifact.langCode}>
       <header className="topbar">
         <button className="toplink" onClick={() => navigate("/")}>← {COPY.shelf}</button>
         <div className="brand small-brand" data-testid="stage-title">{artifact.title}</div>
@@ -471,6 +534,18 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
               setActiveWord(bounded >= 0 ? bounded : idx);
             }}
           />
+          <audio ref={mineRef} data-testid="mine-audio" onEnded={afterMine} />
+          {recorded.length > 0 && (
+            <KeptLines
+              recorded={recorded.length}
+              total={readerLines.length}
+              onThisLine={recorded.some((s) => s.id === segment?.id)}
+              hearing={hearingMine}
+              disabled={recording || checking || openingMic}
+              onHear={hearMine}
+              onWatch={finishScene}
+            />
+          )}
           {awaitingTurn && isReader && (
             <YourTurn
               busy={playing}
@@ -491,7 +566,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
                 <button className="ctrl main" data-testid="play-toggle" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} disabled={isReader && !helpMode}>
                   {playing ? "❚❚ Pause" : "▶ Play"}
                 </button>
-                <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} aria-label="My turn" disabled={artifact.mode !== "play"}>My turn</button>
+                <button className="ctrl" data-testid="my-turn" onClick={jumpToMyTurn} disabled={artifact.mode !== "play"}>{nextTurn === undefined ? COPY.finish : COPY.myTurn}</button>
               </div>
               <p className="stage-time" aria-hidden="true"><span data-testid="line-progress">Line {Math.max(1, visibleIndex + 1)} of {total}</span><span className="mid">Tap the line for its meaning</span><span>{Math.floor((segment?.durationMs ?? 0) / 1000)}s</span></p>
             </>

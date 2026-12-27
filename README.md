@@ -37,7 +37,11 @@ The three classics are voiced in advance, so watching them costs nothing. Sarvam
 
 ## Privacy
 
-The line you read is sent to Sarvam to check the words, and we don't keep it. The recording for your replay stays in the browser tab. Photos are not stored; the text and voices made from them expire after 7 days. Details: [PRIVACY.md](PRIVACY.md).
+The line you read is sent to Sarvam to check the words, and we don't keep it. The recording for your replay stays in the browser tab unless you save it to your own device. Photos are not stored; the text and voices made from them expire after 7 days. Details: [PRIVACY.md](PRIVACY.md).
+
+## What a reader's test changed
+
+On 27 Dec we watched a reader try Idgah on an iPhone. They could not hear a line they had just read, "My turn" sent them back to the first scene after their last line, and they could not find how to save. The same evening we added Hear yourself, made "My turn" only go forward and end in Finish, and added Save my play, which joins the whole scene into one sound file on the reader's device.
 
 ## What was made when
 
@@ -97,7 +101,10 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | Anchored timings are valid or explicitly null, never interpolated | `tests/player/timeline.test.ts::anchored word timeline idgah: timings are monotonic, anchored saaras or explicitly null, last word ends at line end` |
 | Reader line is silent before the turn; help plays cast voice without counting | `tests/e2e/act.spec.ts::the reader's turn reader line is not voiced before the turn; Hear it first plays cast voice without counting; tap advances without counting` |
 | A good read shows matched words, no Continue, and advances within 2.5 s | `tests/e2e/act.spec.ts::the reader's turn a good read shows heard words with every matched word highlighted, no Continue button, and advances within 2.5 s` |
-| Performance shows applause, lead light and two buttons; no recording in storage | `tests/e2e/performance.spec.ts::Watch your performance finishing the scene shows performance mode with applause, lead light and two buttons; Read it again restarts` |
+| Performance shows applause, lead light and its buttons; no recording in storage | `tests/e2e/performance.spec.ts::Watch your performance finishing the scene shows performance mode with applause, lead light and its buttons; Watch it again restarts` |
+| After reading a line the reader can hear it, and the play then moves on | `tests/e2e/stranger.spec.ts::what the first-time reader asked for after reading a line the reader can hear it, and the play then moves on` |
+| My turn only moves forward, then becomes Finish and opens the performance | `tests/e2e/stranger.spec.ts::what the first-time reader asked for My turn only moves forward, then becomes Finish and opens the performance` |
+| Save my play makes one sound file of the whole scene with the recorded line in it, and uploads nothing | `tests/e2e/stranger.spec.ts::what the first-time reader asked for Save my play makes one sound file of the whole scene with the recorded line in it, and uploads nothing` |
 | Puppets fill 45–55% of stage height and reduced motion removes animation | `tests/e2e/stage.spec.ts::stage at 390 puppets fill 45-55% of the stage, one lit figure, You badge, meaning default hides in one tap, three controls` |
 | Bundled plays work with zero Sarvam calls | `tests/e2e/three-pages.spec.ts::idgah: bundled play runs with zero Sarvam calls, word highlight, meaning and recall` |
 | First visit has no due card; due profile sees it and answers to a next date | `tests/e2e/recall.spec.ts::recall and due card first visit has no due card; a due item greets on landing and answering shows the next date` |
@@ -118,7 +125,7 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | Real-time performance replay advances, plays the recorded blob, reaches the last line, then applause (all three stories) | `tests/e2e/replay-real.spec.ts::idgah: real-time scene -> read one line -> replay advances, plays recorded blob, reaches last line, then applause` |
 | Claims check fails on a missing or failing test | `tests/scripts/claims.test.ts::claims check fails when the named test is absent` |
 | Local submission check passes on the repo | `tests/scripts/submission.test.ts::submission check passes the local check on the actual repo` |
-| Speech check outcomes (good, wrong, provider error, quota limit) flow through to the performance and keep the latest recording | `tests/e2e/speech.spec.ts::speech check outcomes through the performance good read counts once, replays the recorded blob, and Read it again keeps the count and resets the replay` |
+| Speech check outcomes (good, wrong, provider error, quota limit) flow through to the performance and keep the latest recording | `tests/e2e/speech.spec.ts::speech check outcomes through the performance good read counts once, replays the recorded blob, and Watch it again keeps the count and resets the replay` |
 | A failed read keeps the recording and shows heard words/help without counting | `tests/e2e/speech.spec.ts::speech check outcomes through the performance wrong read keeps the line, shows heard words and help, and keeps the latest recording for the performance` |
 | Provider errors and quota limits show friendly copy with no provider names/codes | `tests/e2e/speech.spec.ts::speech check outcomes through the performance provider error and quota limit show friendly copy without provider names/codes, and keep the recording` |
 | Puppet drawings (getBBox) fill the stage scale, feet align, labels sit under feet, You badge above the reader's head | `tests/e2e/stage.spec.ts::stage at 390 puppets fill 45-55% of the stage, one lit figure, You badge, meaning default hides in one tap, three controls` |
