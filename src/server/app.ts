@@ -233,10 +233,8 @@ export async function handleRequest(
           try {
             transcript = (await provideClient.dictate({ audio: bytes, mime, languageCode: language })).text ?? "";
           } catch (dictateErr) {
-            const status = typeof (dictateErr as { status?: unknown })?.status === "number" ? (dictateErr as { status: number }).status : 0;
-            const retryable = dictateErr instanceof SarvamFailure && (dictateErr.status === 408 || dictateErr.status === 429 || dictateErr.status >= 500)
-              || (status === 408 || status === 429 || status >= 500);
-            if (!retryable) throw dictateErr;
+            const status = dictateErr instanceof SarvamFailure ? dictateErr.status : 0;
+            if (status !== 408 && status !== 429 && status < 500) throw dictateErr;
             await beginAttempt(env, lease, now());
             const result = await provideClient.stt({ audio: bytes, mime, languageCode: language });
             transcript = result.transcript ?? "";

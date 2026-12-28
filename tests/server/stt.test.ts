@@ -3,6 +3,7 @@ import { istDayKey } from "../../src/server/pricing";
 import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
 import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
+import { HttpSarvamClient } from "../../src/server/sarvam/live";
 import { ERR, LANGUAGES, LIMITS } from "../../src/shared/contracts";
 
 let env: ReturnType<typeof makeEnv>;
@@ -252,6 +253,22 @@ describe("POST /api/stt validation and product rules", () => {
     const id = (await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id;
     const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?").bind(id, istDayKey(Date.now())).first<{ spent_paise: number }>();
     expect(spent?.spent_paise).toBe(5);
+  });
+
+  it("sends Dictate only the recording and the language, spelling Odia its way", async () => {
+    const original = globalThis.fetch;
+    const sent: [string, [string, unknown][]][] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      sent.push([url, [...(init.body as FormData).entries()].map(([k, v]) => [k, typeof v === "string" ? v : "audio"])]);
+      return new Response(JSON.stringify({ text: "tidy", transcript: "um tidy", degraded: null }));
+    }) as typeof fetch;
+    try {
+      const live = new HttpSarvamClient("test");
+      for (const languageCode of ["od-IN", "hi-IN"]) {
+        expect(await live.dictate({ audio: wavOfMs(100), mime: "audio/wav", languageCode })).toEqual({ text: "tidy" });
+      }
+    } finally { globalThis.fetch = original; }
+    expect(sent).toEqual(["or-IN", "hi-IN"].map((code) => ["https://api.sarvam.ai/v2/dictate", [["file", "audio"], ["language_code", code]]]));
   });
 
   it("accepts every allowlisted story language", async () => {

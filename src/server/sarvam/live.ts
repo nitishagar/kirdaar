@@ -176,7 +176,7 @@ export class HttpSarvamClient implements SarvamClient {
   async dictate(req: { audio: Uint8Array; mime: string; languageCode: string }): Promise<{ text: string }> {
     const form = new FormData();
     form.set("file", new Blob([req.audio as BlobPart], { type: req.mime }), audioFilename(req.mime));
-    form.set("language_code", req.languageCode);
+    form.set("language_code", req.languageCode === "od-IN" ? "or-IN" : req.languageCode); // Dictate alone spells Odia or-IN
     const response = await this.request("/v2/dictate", { method: "POST", body: form });
     const body = (await response.json()) as { text?: unknown };
     return { text: String(body.text ?? "") };

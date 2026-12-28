@@ -78,7 +78,7 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             <h1>A page becomes a small stage.</h1>
             <p className="lead">Kirdaar turns a public-domain story or a page you photograph into a voiced play, with your own lines waiting for you.</p>
             <section className="credit-block" data-testid="products">
-              <h2>The six Sarvam AI tools</h2>
+              <h2>The Sarvam AI tools</h2>
               <ul className="product-list">
                 {PRODUCT_NAMES.map((name) => <li key={name} data-testid={`product-${name}`}><strong>{name}</strong></li>)}
               </ul>

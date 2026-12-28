@@ -47,7 +47,7 @@ describe("reading-flow copy discipline", () => {
     expect(landing).toContain(PROVIDER_LINE);
     expect(landing).not.toMatch(/never leave/i);
   });
-  it("/how-it-works names all five Sarvam products", () => {
+  it("/how-it-works names every Sarvam product", () => {
     const how = decode(renderToStaticMarkup(createElement(InfoPage, { kind: "how-it-works", navigate: () => undefined })));
     for (const name of PRODUCT_NAMES) expect(how).toContain(name);
     expect(how).toContain(PROVIDER_LINE);
