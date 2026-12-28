@@ -1,6 +1,6 @@
 // Network client for Sarvam AI. Reads its key only at call time; never logs requests or the key.
 import { ERR } from "../../shared/contracts";
-import { SarvamFailure, type SarvamClient, type TimedWord } from "../../shared/sarvam";
+import { SarvamFailure, type DecisionRequest, type SarvamClient, type TimedWord } from "../../shared/sarvam";
 import { fromBase64 } from "../../shared/base64";
 
 const API_ORIGIN = "https://api.sarvam.ai";
@@ -194,5 +194,22 @@ export class HttpSarvamClient implements SarvamClient {
     });
     const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };
     return String(body.choices?.[0]?.message?.content ?? "");
+  }
+
+  /** Sarvam Prism: pick one described option and say how likely it is. It writes no text. */
+  async decide(req: DecisionRequest): Promise<{ choice: string; probability: number }> {
+    const response = await this.request("/v2/systemone", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "sarvam-prism",
+        state: req.state,
+        questions: { verdict: { type: "choice", instructions: req.instructions, criteria: req.choices } },
+      }),
+    });
+    const body = (await response.json()) as { answers?: { verdict?: { choice?: string; probabilities?: Record<string, number> } } };
+    const choice = body.answers?.verdict?.choice;
+    if (!choice) throw new SarvamFailure(ERR.PROVIDER_ERROR, "Prism returned no decision.");
+    return { choice, probability: Number(body.answers?.verdict?.probabilities?.[choice] ?? 0) };
   }
 }

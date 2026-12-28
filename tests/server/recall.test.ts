@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleRequest } from "../../src/server/app";
 import { makeEnv } from "../helpers/env";
+import { FakeSarvamClient, SarvamFailure } from "../../src/shared/sarvam";
+import { ERR } from "../../src/shared/contracts";
 
 let env: ReturnType<typeof makeEnv>;
 beforeEach(() => { env = makeEnv(); });
@@ -11,6 +13,39 @@ async function profileCookie(): Promise<{ cookie: string; id: string }> {
   const res = await call("/api/profile");
   return { cookie: (res.headers.get("set-cookie") || "").split(";")[0], id: ((await res.json()) as { id: string }).id };
 }
+
+describe("recall answers in the reader's own words", () => {
+  async function answerWith(client: FakeSarvamClient, answer: string) {
+    const { cookie } = await profileCookie();
+    const res = await handleRequest(new Request("https://kirdaar.applair.in/api/recall/answer", {
+      method: "POST", headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ storyId: "idgah", itemId: "idgah-q2", answer }),
+    }), env, undefined, { sarvam: client });
+    return { status: res.status, body: (await res.json()) as { grade: number; written: boolean } };
+  }
+  it("a right answer that shares no word with the key points is full marks, and a wrong one is not", async () => {
+    const client = new FakeSarvamClient();
+    const right = await answerWith(client, "जैसे सिपाही अपनी राइफल रखता है वैसे");
+    expect(right.body).toMatchObject({ grade: 3, written: true });
+    const sent = client.calls.find((c) => c.api === "decide")!.args.state as Record<string, string>;
+    expect(sent.correct_answer).toBe("मानो बन्दूक है");
+    expect(sent.child_answer).toBe("जैसे सिपाही अपनी राइफल रखता है वैसे");
+    client.verdict = "part";
+    expect((await answerWith(client, "कंधे पर")).body.grade).toBe(2);
+    client.verdict = "wrong";
+    expect((await answerWith(client, "चिमटा कंधे पर मशक जैसा")).body.grade).toBe(0);
+  });
+  it("falls back to word matching when Prism fails or the budget is used up, and spends nothing on taps or empty answers", async () => {
+    const client = new FakeSarvamClient();
+    client.failures.decide = new SarvamFailure(ERR.PROVIDER_ERROR, "down", 503);
+    expect((await answerWith(client, "चिमटा कंधा बन्दूक")).body).toMatchObject({ grade: 3, written: true });
+    env = makeEnv({ DAILY_CAP_PAISE: "0", TOTAL_CAP_PAISE: "0", VISITOR_CAP_PAISE: "0" });
+    const quiet = new FakeSarvamClient();
+    expect((await answerWith(quiet, "चिमटा कंधा बन्दूक")).status).toBe(200);
+    expect((await answerWith(quiet, "  ")).body.grade).toBe(0);
+    expect(quiet.calls).toHaveLength(0);
+  });
+});
 
 describe("recall API", () => {
   it("first-visit due list is empty; preview writes nothing; a real answer writes the next 09:00 IST date; double submit writes once", async () => {

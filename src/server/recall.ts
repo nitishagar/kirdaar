@@ -2,7 +2,7 @@
 import { ERR, type PageArtifact, type RecallQuestion } from "../shared/contracts";
 import { validateChoiceQuestion } from "../shared/artifact";
 import { istDateString, reviewAfter, type RecallProgress } from "../reading/schedule";
-import { gradePickedOption, gradeSpokenAnswer, type GradeResult } from "../reading/recall";
+import { gradePickedOption, type GradeResult } from "../reading/recall";
 import type { Env } from "./types";
 
 export type RecallView = RecallQuestion & {
@@ -87,6 +87,7 @@ export async function answerQuestion(
   artifact: PageArtifact,
   input: AnswerInput,
   nowMs: number,
+  judge: (question: RecallQuestion, answer: string) => Promise<GradeResult>,
 ): Promise<{
   grade: number;
   matchedKeyPoints: number;
@@ -109,7 +110,7 @@ export async function answerQuestion(
     }
     graded = gradePickedOption(question, input.optionIndex);
   } else {
-    graded = gradeSpokenAnswer(String(input.answer ?? ""), question);
+    graded = await judge(question, String(input.answer ?? ""));
   }
   const existing = await env.DB.prepare(
     "SELECT due_at, interval_days, ease, reps, updated_at FROM recall WHERE profile_id = ? AND item_id = ?",

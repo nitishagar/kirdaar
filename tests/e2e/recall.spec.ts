@@ -59,6 +59,10 @@ test.describe("recall and due card", () => {
     await tap(page, "recall-voice");
     await expect(page.getByTestId("recall-answer")).toBeVisible();
     await expect(page.getByTestId("recall-answer")).toHaveValue("चिमटा");
+    await expect(page.getByTestId("recall-privacy-sentence")).toContainText("An answer in your own words is sent to Sarvam");
+    await page.getByTestId("recall-answer").fill("दादी का हाथ रोटी बनाते समय जल जाता था");
+    await page.getByTestId("recall-submit").click();
+    await expect(page.getByTestId("recall-result")).toContainText("Well remembered");
   });
 
   test("preview writes nothing; a real answer saves a date that survives reload", async ({ page }) => {

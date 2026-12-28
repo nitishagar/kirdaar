@@ -2,6 +2,10 @@
 
 Kirdaar has no accounts, no ads and no third-party analytics. The bundled plays work with no microphone and no upload.
 
+## Answering a story question
+
+If you type or speak an answer in your own words, the words are sent to Sarvam to check what they mean. Kirdaar does not keep the answer, only the next date and how well it went. Tapping one of the three choices sends nothing to Sarvam.
+
 ## Reading aloud
 
 When you read aloud, that line is sent to Sarvam to check the words. We don't keep it. The recording for your performance stays in this tab.

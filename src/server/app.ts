@@ -20,6 +20,7 @@ import {
   type ProfileSession,
 } from "./profile";
 import { answerQuestion, dueQuestions, promptForStory } from "./recall";
+import { judgeAnswer } from "./judge";
 import {
   QuotaExceeded,
   commitQuota,
@@ -168,7 +169,10 @@ export async function handleRequest(
         answer: typeof body.answer === "string" ? body.answer.slice(0, 2000) : undefined,
         preview: !!body.preview,
         expectedUpdatedAt: body.expectedUpdatedAt === undefined ? undefined : body.expectedUpdatedAt === null ? null : Number(body.expectedUpdatedAt),
-      }, now());
+      }, now(), async (question, answer) => {
+        const ipHash = await hashClientIp(clientIp(request), env.IP_HASH_SALT ?? "kirdaar");
+        return judgeAnswer(env, provideClient, { profileId: profile.profileId, ipHash }, question, answer, now());
+      });
       return finish(attachCookie(respondJson(result), profile));
     }
 

@@ -1,5 +1,5 @@
 // Upper-bound price table in paise, from the rates recorded in the plan/research.
-export type BillableOp = "vision" | "cast" | "tts" | "stt" | "translate" | "chat";
+export type BillableOp = "vision" | "cast" | "tts" | "stt" | "translate" | "chat" | "decide";
 
 export function upperBoundPaise(op: BillableOp, size: { chars?: number; seconds?: number; pages?: number } = {}): number {
   switch (op) {
@@ -9,6 +9,7 @@ export function upperBoundPaise(op: BillableOp, size: { chars?: number; seconds?
     case "translate": return Math.max(1, Math.ceil(((size.chars ?? 1) / 1000) * 200));
     case "stt": return Math.max(1, Math.ceil(((size.seconds ?? 1) / 60) * 49));
     case "chat": return 40;
+    case "decide": return 1; // Prism: ₹4 per million input tokens, a few hundred tokens a question
   }
 }
 

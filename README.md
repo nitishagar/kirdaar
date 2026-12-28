@@ -26,14 +26,15 @@ Reading aloud makes a reader do the work rather than listen to it, and a part in
 | Step | Sarvam model |
 |---|---|
 | Read the photographed page | Vision (Document AI) |
-| Work out who says each quoted line | Sarvam 105B |
+| Work out who says each quoted line | Sarvam 105B, through Token Factory |
 | Give each character a voice | Bulbul v4-flash (v3 for some Bengali voices, so characters sound different) |
 | Hear the reader, and time each word for highlighting | Saaras v4 |
 | English meaning for a photographed page | Mayura |
+| Judge a remembered answer given in your own words | Sarvam Prism |
 
 Voices, listening and reading by Sarvam AI. Code splits quotes from narration and the model only names the speaker, so it can never rewrite the author's words. Casting can still be wrong, so tapping a line changes who says it.
 
-The three classics are voiced in advance, so watching them costs nothing. Sarvam is called when you read aloud, answer a question by voice, or bring your own page. Each reader has a daily limit, and hard spending caps are checked before every paid call.
+The three classics are voiced in advance, so watching them costs nothing. Sarvam is called when you read aloud, answer a question in your own words, or bring your own page. Each reader has a daily limit, and hard spending caps are checked before every paid call.
 
 ## Privacy
 
@@ -92,6 +93,7 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | STT 402 refunds the quota hold and cap refusal makes no call | `tests/server/stt.test.ts::POST /api/stt validation and product rules a 402 refunds the quota hold; a cap refusal leaves quota unchanged and makes no call` |
 | Quota caps hold 60 read-aloud/day and 3 uploads/day with concurrency safety | `tests/server/quota.test.ts::profile quotas and holds concurrent holds at cap-1 allow exactly one` |
 | Salted IP-day caps 40 new profiles and 200 paid calls and purges after 2 days | `tests/server/quota.test.ts::salted ip_day caps caps 40 new profiles and 200 paid calls per salted IP per day` |
+| A right answer in the reader's own words gets full marks | `tests/server/recall.test.ts::recall answers in the reader's own words a right answer that shares no word with the key points is full marks, and a wrong one is not` |
 | Recall schedule uses 09:00 IST and 1/3/7 day intervals | `tests/reading/schedule.test.ts::schedule due at exactly 09:00 IST on target day, before/at/after boundary` |
 | Recall preview writes nothing and a real answer writes the next date | `tests/server/recall.test.ts::recall API first-visit due list is empty; preview writes nothing; a real answer writes the next 09:00 IST date; double submit writes once` |
 | Bundled voices are Bulbul v4-flash, distinct per speaker, no placeholder | `tests/shared/voices.test.ts::shipped manifests and voices idgah: Bulbul v4-flash voices, distinct per speaker, no placeholder audio` |

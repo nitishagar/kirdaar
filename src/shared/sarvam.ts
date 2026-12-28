@@ -15,6 +15,8 @@ export class SarvamFailure extends Error {
 
 export type TimedWord = { text: string; startMs: number; endMs: number };
 
+export type DecisionRequest = { state: Record<string, string>; instructions: string; choices: Record<string, string> };
+
 export interface SarvamClient {
   visionSubmit(req: { bytes: Uint8Array; mime: string; language: string }): Promise<{ jobId: string }>;
   visionStatus(jobId: string): Promise<{ status: "running" | "completed" | "failed" }>;
@@ -23,6 +25,7 @@ export interface SarvamClient {
   stt(req: { audio: Uint8Array; mime: string; languageCode: string; timestamps?: boolean }): Promise<{ transcript: string; words?: TimedWord[] }>;
   translate(req: { text: string; source: string; target: string }): Promise<{ text: string }>;
   chat(req: { messages: { role: "system" | "user" | "assistant"; content: string }[]; maxTokens?: number; responseFormat?: "json" }): Promise<string>;
+  decide(req: DecisionRequest): Promise<{ choice: string; probability: number }>;
 }
 
 export type RecordedCall = { api: string; args: Record<string, unknown> };
@@ -43,9 +46,10 @@ function synthWav(ms: number, tone = 240): Uint8Array {
 
 export class FakeSarvamClient implements SarvamClient {
   calls: RecordedCall[] = [];
-  failures: Partial<Record<"visionSubmit" | "visionStatus" | "visionResult" | "tts" | "stt" | "translate" | "chat", SarvamFailure>> = {};
+  failures: Partial<Record<"visionSubmit" | "visionStatus" | "visionResult" | "tts" | "stt" | "translate" | "chat" | "decide", SarvamFailure>> = {};
   pageText = "दुकानदार ने कहा—“यह कितना है?” हामिद ने कहा—“तीन पैसे।”";
   transcriptText = "";
+  verdict = "right";
   translationText = "This is a test page.";
   sttTimedWords: TimedWord[] | null = null;
   private jobPolls = new Map<string, number>();
@@ -100,6 +104,10 @@ export class FakeSarvamClient implements SarvamClient {
       }
     } catch { /* plain chat is fine */ }
     return "{}";
+  }
+  async decide(req: DecisionRequest) {
+    this.log("decide", { state: req.state, choices: Object.keys(req.choices) });
+    return { choice: this.verdict, probability: 0.9 };
   }
 }
 

@@ -10,7 +10,7 @@ Track: Read More Books
 
 Start with Premchand's Idgah (Hindi), Tagore's Kabuliwala (Bengali) or Kalki's Ponniyin Selvan (Tamil), or photograph a page of your own book in any of ten Indian languages.
 
-**How it uses Sarvam:** Vision reads the photographed page. Sarvam 105B names who says each quoted line. Bulbul gives each character a voice. Saaras hears the reader and times each word for highlighting. Mayura gives the English meaning.
+**How it uses Sarvam:** Vision reads the photographed page. Sarvam 105B, called through Token Factory, names who says each quoted line. Bulbul gives each character a voice. Saaras hears the reader and times each word for highlighting. Mayura gives the English meaning. Prism judges the next-day answer by its meaning, so children can use their own words.
 
 **Links:** https://kirdaar.applair.in and https://github.com/nitishagar/kirdaar
 
