@@ -23,6 +23,7 @@ export interface SarvamClient {
   visionResult(jobId: string): Promise<{ text: string; pages: number }>;
   tts(req: { text: string; languageCode: string; speaker: string; model?: string; pace?: number }): Promise<{ audio: Uint8Array; mime: string }>;
   stt(req: { audio: Uint8Array; mime: string; languageCode: string; timestamps?: boolean }): Promise<{ transcript: string; words?: TimedWord[] }>;
+  dictate(req: { audio: Uint8Array; mime: string; languageCode: string }): Promise<{ text: string }>;
   translate(req: { text: string; source: string; target: string }): Promise<{ text: string }>;
   chat(req: { messages: { role: "system" | "user" | "assistant"; content: string }[]; maxTokens?: number; responseFormat?: "json" }): Promise<string>;
   decide(req: DecisionRequest): Promise<{ choice: string; probability: number }>;
@@ -46,9 +47,10 @@ function synthWav(ms: number, tone = 240): Uint8Array {
 
 export class FakeSarvamClient implements SarvamClient {
   calls: RecordedCall[] = [];
-  failures: Partial<Record<"visionSubmit" | "visionStatus" | "visionResult" | "tts" | "stt" | "translate" | "chat" | "decide", SarvamFailure>> = {};
+  failures: Partial<Record<"visionSubmit" | "visionStatus" | "visionResult" | "tts" | "stt" | "dictate" | "translate" | "chat" | "decide", SarvamFailure>> = {};
   pageText = "दुकानदार ने कहा—“यह कितना है?” हामिद ने कहा—“तीन पैसे।”";
   transcriptText = "";
+  dictateText = "";
   verdict = "right";
   translationText = "This is a test page.";
   sttTimedWords: TimedWord[] | null = null;
@@ -85,6 +87,10 @@ export class FakeSarvamClient implements SarvamClient {
   async stt(req: { audio: Uint8Array; mime: string; languageCode: string; timestamps?: boolean }) {
     this.log("stt", { bytes: req.audio.length, mime: req.mime, languageCode: req.languageCode, timestamps: req.timestamps });
     return { transcript: this.transcriptText, ...(req.timestamps ? { words: this.sttTimedWords ?? [] } : {}) };
+  }
+  async dictate(req: { audio: Uint8Array; mime: string; languageCode: string }) {
+    this.log("dictate", { bytes: req.audio.length, mime: req.mime, languageCode: req.languageCode });
+    return { text: this.dictateText };
   }
   async translate(req: { text: string; source: string; target: string }) {
     this.log("translate", { text: req.text, source: req.source, target: req.target });

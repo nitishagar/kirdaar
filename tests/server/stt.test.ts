@@ -183,6 +183,77 @@ describe("POST /api/stt validation and product rules", () => {
     expect(spent?.spent_paise).toBe(25);
   });
 
+  it("uses Dictate only when for=answer and returns the tidied text as the transcript", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    client.transcriptText = "raw words";
+    client.dictateText = "tidied words";
+    const raw = await postStt(cookie, wavOfMs(1000), "hi-IN", "audio/wav", client);
+    expect(raw.status).toBe(200);
+    expect((await raw.json()).transcript).toBe("raw words");
+    expect(client.calls.map((c) => c.api)).toEqual(["stt"]);
+    const tidied = await call(`/api/stt?language=hi-IN&for=answer`, {
+      method: "POST", headers: { cookie, "content-type": "audio/wav", "cf-connecting-ip": "10.3.0.1" }, body: wavOfMs(1000) as unknown as BodyInit,
+    }, client, env);
+    expect(tidied.status).toBe(200);
+    const body = await tidied.json();
+    expect(body.transcript).toBe("tidied words");
+    expect(body.quota).toEqual({ used: 2, cap: 60 });
+    expect(client.calls.map((c) => c.api)).toEqual(["stt", "dictate"]);
+    expect(client.calls[1].args.languageCode).toBe("hi-IN");
+  });
+
+  it("falls back to Saaras once in the same reservation when Dictate fails with 503", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    client.transcriptText = "raw fallback";
+    client.dictateText = "unused";
+    client.failures.dictate = new SarvamFailure(ERR.PROVIDER_ERROR, "down", 503);
+    const res = await call(`/api/stt?language=hi-IN&for=answer`, {
+      method: "POST", headers: { cookie, "content-type": "audio/wav", "cf-connecting-ip": "10.3.0.2" }, body: wavOfMs(6000) as unknown as BodyInit,
+    }, client, env);
+    expect(res.status).toBe(200);
+    expect((await res.json()).transcript).toBe("raw fallback");
+    expect(client.calls.map((c) => c.api)).toEqual(["dictate", "stt"]);
+    const reservations = await env.db.prepare("SELECT COUNT(*) AS n FROM reservation").first<{ n: number }>();
+    expect(reservations?.n).toBe(1);
+    const quota = await env.db.prepare("SELECT used FROM quota WHERE kind = 'readaloud'").first<{ used: number }>();
+    expect(quota?.used).toBe(1);
+  });
+
+  it("does not fall back on 402 and refunds the quota hold for a Dictate answer", async () => {
+    const cookie = await cookieFor();
+    const client = new FakeSarvamClient();
+    client.failures.dictate = new SarvamFailure(ERR.CREDIT_EMPTY, "no credit", 402);
+    const res = await call(`/api/stt?language=hi-IN&for=answer`, {
+      method: "POST", headers: { cookie, "content-type": "audio/wav", "cf-connecting-ip": "10.3.0.3" }, body: wavOfMs(1000) as unknown as BodyInit,
+    }, client, env);
+    expect(res.status).toBe(402);
+    expect(client.calls.map((c) => c.api)).toEqual(["dictate"]);
+    const quota = await env.db.prepare("SELECT used FROM quota WHERE kind = 'readaloud'").first<{ used: number }>();
+    expect(quota?.used ?? 0).toBe(0);
+    const hold = await env.db.prepare("SELECT state FROM quota_hold ORDER BY rowid DESC LIMIT 1").first<{ state: string }>();
+    expect(hold?.state).toBe("refunded");
+  });
+
+  it("reserves Dictate's 30 s upper bound and settles at 50 paise per minute rounded up", async () => {
+    const e = makeEnv();
+    const cookie = await cookieFor(e);
+    const client = new FakeSarvamClient();
+    client.dictateText = "tidied";
+    const res = await call(`/api/stt?language=hi-IN&for=answer`, {
+      method: "POST", headers: { cookie, "content-type": "audio/wav", "cf-connecting-ip": "10.9.9.11" }, body: wavOfMs(6000) as unknown as BodyInit,
+    }, client, e);
+    expect(res.status).toBe(200);
+    const reservation = await e.db.prepare("SELECT est_paise, actual_paise, state FROM reservation ORDER BY rowid DESC LIMIT 1").first<{ est_paise: number; actual_paise: number; state: string }>();
+    expect(reservation?.est_paise).toBe(25);
+    expect(reservation?.actual_paise).toBe(5);
+    expect(reservation?.state).toBe("committed");
+    const id = (await e.db.prepare("SELECT id FROM profile LIMIT 1").first<{ id: string }>())!.id;
+    const spent = await e.db.prepare("SELECT spent_paise FROM budget WHERE scope = 'visitor:' || ? || ':' || ?").bind(id, istDayKey(Date.now())).first<{ spent_paise: number }>();
+    expect(spent?.spent_paise).toBe(5);
+  });
+
   it("accepts every allowlisted story language", async () => {
     for (const lang of LANGUAGES) {
       const e = makeEnv();

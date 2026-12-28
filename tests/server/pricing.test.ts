@@ -18,6 +18,11 @@ describe("upper-bound pricing", () => {
     expect(upperBoundPaise("stt", { seconds: 60 })).toBe(49);
     expect(upperBoundPaise("stt", { seconds: 30 })).toBeGreaterThanOrEqual(Math.ceil((0.5) * 49));
   });
+  it("Dictate bound covers 50 paise/min rounded up", () => {
+    expect(upperBoundPaise("dictate", { seconds: 30 })).toBe(25);
+    expect(upperBoundPaise("dictate", { seconds: 60 })).toBe(50);
+    expect(upperBoundPaise("dictate", { seconds: 1 })).toBe(1);
+  });
   it("cast/chat bound covers 105B worst documented input+output", () => {
     const documentedPaise = ((3000 / 1_000_000) * 10 + (1400 / 1_000_000) * 25) * 100;
     expect(upperBoundPaise("cast")).toBeGreaterThanOrEqual(documentedPaise);

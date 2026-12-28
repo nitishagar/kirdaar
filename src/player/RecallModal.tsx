@@ -19,6 +19,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
   const [showType, setShowType] = useState(false);
   const [promptPlaying, setPromptPlaying] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [tidied, setTidied] = useState(false);
   const recorderRef = useRef<LiveRecorder | null>(null);
   const closedRef = useRef(false);
   const promptAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -101,12 +102,12 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
       setBusy(true);
       try {
         const { audio, mime } = await rec.finish();
-        const res = await fetch(`/api/stt?language=${encodeURIComponent(langCode)}`, { method: "POST", headers: { "content-type": mime || "audio/webm" }, body: audio });
+        const res = await fetch(`/api/stt?language=${encodeURIComponent(langCode)}&for=answer`, { method: "POST", headers: { "content-type": mime || "audio/webm" }, body: audio });
         const data = (await res.json()) as { transcript?: string; message?: string };
         if (!res.ok) {
           const code = (data as { error?: string }).error || "";
           setError(code === "QUOTA_REACHED" ? "You've reached today's read-aloud limit. Tap an answer instead." : "We couldn't hear that. Try again, or tap an answer.");
-        } else if (data.transcript) { setAnswer(data.transcript); setSelected(null); setShowType(true); }
+        } else if (data.transcript) { setAnswer(data.transcript); setSelected(null); setShowType(true); setTidied(true); }
         else setError("We couldn't hear that. Try again, or tap an answer.");
       } catch { setError("Recording failed; tap an answer instead."); }
       finally { setBusy(false); }
@@ -122,7 +123,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
   }
 
   function nextQuestion() {
-    setResult(null); setSelected(null); setAnswer("");
+    setResult(null); setSelected(null); setAnswer(""); setTidied(false);
     setIndex((i) => Math.min((items?.length ?? 1) - 1, i + 1));
   }
 
@@ -160,7 +161,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
             {item.question_en && <p className="muted small">{item.question_en}</p>}
             <div className="recall-options" role="group" aria-label="Answer choices">
               {item.options.map((option, i) => (
-                <button key={i} className={`recall-option${selected === i ? " selected" : ""}`} data-testid={`recall-option-${i}`} aria-pressed={selected === i} onClick={() => { setSelected(i); setAnswer(""); }}>
+                <button key={i} className={`recall-option${selected === i ? " selected" : ""}`} data-testid={`recall-option-${i}`} aria-pressed={selected === i} onClick={() => { setSelected(i); setAnswer(""); setTidied(false); }}>
                   {option.text}
                 </button>
               ))}
@@ -168,7 +169,8 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
             {showType ? (
               <>
                 <label className="field-label" htmlFor="recall-answer">Type what you remember</label>
-                <textarea id="recall-answer" data-testid="recall-answer" rows={2} value={answer} onChange={(e) => { setAnswer(e.target.value); setSelected(null); }} placeholder="Type what you remember…" />
+                <textarea id="recall-answer" data-testid="recall-answer" rows={2} value={answer} onChange={(e) => { setAnswer(e.target.value); setSelected(null); setTidied(false); }} placeholder="Type what you remember…" />
+                {tidied && <p className="muted small" data-testid="recall-tidied">We tidied what you said. Change anything we got wrong.</p>}
               </>
             ) : (
               <button className="link-btn" data-testid="recall-type-link" onClick={() => setShowType(true)}>Type an answer instead</button>

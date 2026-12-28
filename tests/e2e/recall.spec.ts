@@ -50,7 +50,11 @@ test.describe("recall and due card", () => {
 
   test("voice answer shows its transcript and the privacy notice before the mic", async ({ page }) => {
     await installFakeMic(page);
-    await page.route("**/api/stt**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "चिमटा" }) }));
+    let sttUrl = "";
+    await page.route("**/api/stt**", (route) => {
+      sttUrl = route.request().url();
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ transcript: "चिमटा" }) });
+    });
     await page.goto("/read/idgah");
     await tap(page, "menu-button");
     await tap(page, "menu-recall");
@@ -59,8 +63,11 @@ test.describe("recall and due card", () => {
     await tap(page, "recall-voice");
     await expect(page.getByTestId("recall-answer")).toBeVisible();
     await expect(page.getByTestId("recall-answer")).toHaveValue("चिमटा");
+    expect(sttUrl).toContain("for=answer");
+    await expect(page.getByTestId("recall-tidied")).toHaveText("We tidied what you said. Change anything we got wrong.");
     await expect(page.getByTestId("recall-privacy-sentence")).toContainText("An answer in your own words is sent to Sarvam");
     await page.getByTestId("recall-answer").fill("दादी का हाथ रोटी बनाते समय जल जाता था");
+    await expect(page.getByTestId("recall-tidied")).toHaveCount(0);
     await page.getByTestId("recall-submit").click();
     await expect(page.getByTestId("recall-result")).toContainText("Well remembered");
   });

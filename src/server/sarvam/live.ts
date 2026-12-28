@@ -43,6 +43,11 @@ export async function zipMarkdown(bytes: Uint8Array): Promise<string> {
   return "";
 }
 
+function audioFilename(mime: string): string {
+  const ext = mime.includes("wav") ? "wav" : mime.includes("ogg") ? "ogg" : "webm";
+  return `speech.${ext}`;
+}
+
 function toWordTimings(raw: unknown): TimedWord[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const words: TimedWord[] = [];
@@ -156,8 +161,7 @@ export class HttpSarvamClient implements SarvamClient {
 
   async stt(req: { audio: Uint8Array; mime: string; languageCode: string; timestamps?: boolean }): Promise<{ transcript: string; words?: TimedWord[] }> {
     const form = new FormData();
-    const ext = req.mime.includes("wav") ? "wav" : req.mime.includes("ogg") ? "ogg" : "webm";
-    form.set("file", new Blob([req.audio as BlobPart], { type: req.mime }), `speech.${ext}`);
+    form.set("file", new Blob([req.audio as BlobPart], { type: req.mime }), audioFilename(req.mime));
     form.set("model", "saaras:v4");
     form.set("language_code", req.languageCode);
     form.set("mode", "transcribe");
@@ -167,6 +171,15 @@ export class HttpSarvamClient implements SarvamClient {
     const transcript = String(body.transcript ?? "");
     const words = toWordTimings(body.words ?? body.timestamps ?? (body.result as Record<string, unknown> | undefined)?.words);
     return { transcript, ...(words ? { words } : {}) };
+  }
+
+  async dictate(req: { audio: Uint8Array; mime: string; languageCode: string }): Promise<{ text: string }> {
+    const form = new FormData();
+    form.set("file", new Blob([req.audio as BlobPart], { type: req.mime }), audioFilename(req.mime));
+    form.set("language_code", req.languageCode);
+    const response = await this.request("/v2/dictate", { method: "POST", body: form });
+    const body = (await response.json()) as { text?: unknown };
+    return { text: String(body.text ?? "") };
   }
 
   async translate(req: { text: string; source: string; target: string }): Promise<{ text: string }> {

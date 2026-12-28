@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import { tap } from "./util";
 
 const BANNED = ["credit", "Step two", "writes nothing", "1 → 3 → 7", "Numbers are real", "3 controls", "hi-IN", "402"];
-const PRODUCTS = ["Bulbul", "Saaras", "Vision", "105B", "Prism", "Mayura"];
+const PRODUCTS = ["Bulbul", "Saaras", "Dictate", "Vision", "105B", "Prism", "Mayura"];
 
 async function bodyText(page: import("@playwright/test").Page): Promise<string> {
   return page.evaluate(() => document.body.innerText);

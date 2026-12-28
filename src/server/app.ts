@@ -30,7 +30,7 @@ import {
   reserveQuota,
   hashClientIp,
 } from "./quota";
-import { SpendError, reserveBudget, releaseReservation, settleReservation, markProviderCalled } from "./ledger";
+import { SpendError, beginAttempt, reserveBudget, releaseReservation, settleReservation, markProviderCalled } from "./ledger";
 import { upperBoundPaise } from "./pricing";
 import { estimateUtteranceMs, parseAudioDurationMs } from "../reading/follow";
 import { parseWav } from "../shared/wav";
@@ -216,19 +216,38 @@ export async function handleRequest(
       if (!(await reservePaidCallForIp(env, saltedIp, now()))) {
         return finish(attachCookie(respondError(ERR.CAP_REACHED, "The voice budget is used up right now; tap to continue instead.", 402), profile));
       }
-      const estimate = upperBoundPaise("stt", { seconds: 30 });
+      const isAnswer = url.searchParams.get("for") === "answer";
+      const op = isAnswer ? "dictate" : "stt";
+      const estimate = upperBoundPaise(op, { seconds: 30 });
       const trustedMeasured = mime.includes("wav") && measured !== null;
-      const actualEstimate = trustedMeasured ? Math.max(1, Math.ceil((measured! / 1000 / 60) * 49)) : estimate;
-      const lease = await reserveBudget(env, { op: "stt", estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
+      const actualFor = (ratePaise: number) => (trustedMeasured ? Math.max(1, Math.ceil((measured! / 1000 / 60) * ratePaise)) : estimate);
+      let actualEstimate = actualFor(isAnswer ? 50 : 49);
+      const lease = await reserveBudget(env, { op, estimatePaise: estimate, visitorId: profile.profileId, nowMs: now() });
       if (lease.replay && lease.cached) return finish(attachCookie(respondJson(lease.cached), profile));
       await markProviderCalled(env, lease, now());
       let hold: string | null = null;
       try {
         hold = await reserveQuota(env, profile.profileId, "readaloud", now());
-        const result = await provideClient.stt({ audio: bytes, mime, languageCode: language });
+        let transcript: string;
+        if (isAnswer) {
+          try {
+            transcript = (await provideClient.dictate({ audio: bytes, mime, languageCode: language })).text ?? "";
+          } catch (dictateErr) {
+            const status = typeof (dictateErr as { status?: unknown })?.status === "number" ? (dictateErr as { status: number }).status : 0;
+            const retryable = dictateErr instanceof SarvamFailure && (dictateErr.status === 408 || dictateErr.status === 429 || dictateErr.status >= 500)
+              || (status === 408 || status === 429 || status >= 500);
+            if (!retryable) throw dictateErr;
+            await beginAttempt(env, lease, now());
+            const result = await provideClient.stt({ audio: bytes, mime, languageCode: language });
+            transcript = result.transcript ?? "";
+            actualEstimate = actualFor(49);
+          }
+        } else {
+          transcript = (await provideClient.stt({ audio: bytes, mime, languageCode: language })).transcript ?? "";
+        }
         await commitQuota(env, hold);
         hold = null;
-        const payload = { transcript: result.transcript ?? "" };
+        const payload = { transcript };
         await settleReservation(env, lease, actualEstimate, payload, now());
         const used = await quotaUsed(env, profile.profileId, "readaloud", now());
         return finish(attachCookie(respondJson({ ...payload, quota: used }), profile));

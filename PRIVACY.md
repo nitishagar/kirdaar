@@ -4,7 +4,7 @@ Kirdaar has no accounts, no ads and no third-party analytics. The bundled plays 
 
 ## Answering a story question
 
-If you type or speak an answer in your own words, the words are sent to Sarvam to check what they mean. Kirdaar does not keep the answer, only the next date and how well it went. Tapping one of the three choices sends nothing to Sarvam.
+If you type or speak an answer in your own words, the words are sent to Sarvam to check what they mean. A spoken answer is also tidied by Sarvam, which removes hesitations and taken-back words, and is not kept. Kirdaar does not keep the answer, only the next date and how well it went. Tapping one of the three choices sends nothing to Sarvam.
 
 ## Reading aloud
 
