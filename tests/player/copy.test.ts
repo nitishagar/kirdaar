@@ -52,4 +52,24 @@ describe("reading-flow copy discipline", () => {
     for (const name of PRODUCT_NAMES) expect(how).toContain(name);
     expect(how).toContain(PROVIDER_LINE);
   });
+  it("how-it-works shows one plain row per tool in order", () => {
+    const how = decode(renderToStaticMarkup(createElement(InfoPage, { kind: "how-it-works", navigate: () => undefined })));
+    const rows: Array<[string, string]> = [
+      ["Vision", "reads your page"],
+      ["105B", "works out who says each line"],
+      ["Bulbul", "gives each character a voice"],
+      ["Saaras", "hears you read and times the words"],
+      ["Dictate", "tidies a spoken answer"],
+      ["Prism", "judges what your answer means"],
+      ["Mayura", "writes the English meanings"],
+    ];
+    let last = -1;
+    for (const [name, text] of rows) {
+      const at = how.indexOf(`data-testid="product-${name}"`);
+      expect(at, name).toBeGreaterThan(last);
+      last = at;
+      const end = how.indexOf("</li>", at);
+      expect(how.slice(at, end)).toContain(text);
+    }
+  });
 });

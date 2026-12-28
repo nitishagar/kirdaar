@@ -1,4 +1,4 @@
-import { COPY, PRIVACY_SENTENCE, PRODUCT_NAMES } from "./copy";
+import { COPY, PRIVACY_SENTENCE, PRODUCTS } from "./copy";
 
 const SOURCES = [
   { id: "idgah", title: "ईदगाह", author: "प्रेमचंद (Premchand, d. 1936)", work: "ईदगाह (Idgah)", url: "https://hi.wikisource.org/wiki/प्रेमचंद_की_सर्वश्रेष्ठ_कहानियां/ईदगाह" },
@@ -80,9 +80,10 @@ export function InfoPage({ kind, navigate }: { kind: "credits" | "privacy" | "ho
             <section className="credit-block" data-testid="products">
               <h2>The Sarvam AI tools</h2>
               <ul className="product-list">
-                {PRODUCT_NAMES.map((name) => <li key={name} data-testid={`product-${name}`}><strong>{name}</strong></li>)}
+                {PRODUCTS.map(({ name, does }) => (
+                  <li key={name} data-testid={`product-${name}`}><strong>{name}</strong><span>{does}</span></li>
+                ))}
               </ul>
-              <p>{COPY.productSummary}</p>
             </section>
             <section className="credit-block">
               <h2>What we keep</h2>

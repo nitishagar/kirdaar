@@ -6,7 +6,17 @@ export const ANSWER_PRIVACY = "An answer in your own words is sent to Sarvam to 
 
 export const PROVIDER_LINE = "Voices, listening and reading by Sarvam AI";
 
-export const PRODUCT_NAMES = ["Bulbul", "Saaras", "Dictate", "Vision", "105B", "Prism", "Mayura"] as const;
+export const PRODUCTS = [
+  { name: "Vision", does: "reads your page" },
+  { name: "105B", does: "works out who says each line" },
+  { name: "Bulbul", does: "gives each character a voice" },
+  { name: "Saaras", does: "hears you read and times the words" },
+  { name: "Dictate", does: "tidies a spoken answer" },
+  { name: "Prism", does: "judges what your answer means" },
+  { name: "Mayura", does: "writes the English meanings" },
+] as const;
+
+export const PRODUCT_NAMES = PRODUCTS.map((product) => product.name);
 
 
 
@@ -26,7 +36,6 @@ export const CAST_NOTE = "Casting may be wrong — tap a line to change who says
 export const COPY = {
   providerLabel: "Voices, listening and reading by Sarvam AI",
   providerLine: "Voices, listening and reading by Sarvam AI",
-  productSummary: "Bulbul speaks each character with a distinct voice, Saaras listens to your read-aloud line and anchors the word timings, Dictate tidies a spoken answer, Vision reads a photographed page, 105B casts the speakers, Prism judges what your remembered answer means, and Mayura writes line-by-line English meanings.",
   appTitle: "Kirdaar",
   tagline: "You're in the book.",
   enterPlay: "Enter the play",

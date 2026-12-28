@@ -26,7 +26,9 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const cameraRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const openStageRef = useRef<HTMLButtonElement | null>(null);
   const cancelledRef = useRef(false);
+  const userScrolledRef = useRef(false);
   const [languageKey, setLanguageKey] = useState("hindi");
   const language = LANG_CHOICES.find((c) => c.key === languageKey)?.code ?? "hi-IN";
   const [phase, setPhase] = useState<Phase>("idle");
@@ -52,7 +54,16 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
   }
 
   useEffect(() => { void refreshPagesLeft(); }, []);
+  useEffect(() => {
+    const onScroll = () => { userScrolledRef.current = true; };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => () => { cancelledRef.current = true; audioRef.current?.pause(); }, []);
+  useEffect(() => {
+    if (phase !== "done" || userScrolledRef.current) return;
+    openStageRef.current?.scrollIntoView({ block: "nearest" });
+  }, [phase]);
 
   function reset() {
     cancelledRef.current = false;
@@ -73,7 +84,7 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
     await new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  async function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined, langCode: LanguageCode = language) {
     if (!file) return;
     reset();
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { fail("INVALID_INPUT", "Send a PNG, JPEG or WebP photo."); return; }
@@ -85,7 +96,7 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
     try {
       const form = new FormData();
       form.set("image", file);
-      form.set("language", language);
+      form.set("language", langCode);
       const parseRes = await fetch("/api/page/parse", { method: "POST", body: form });
       const parsed = (await parseRes.json()) as { jobId?: string; error?: string; message?: string };
       if (!parseRes.ok || !parsed.jobId) { fail(parsed.error || "INVALID_INPUT", parsed.message || ""); return; }
@@ -154,10 +165,25 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
       setMessage("Your page is ready");
       setQuotaNote("The photo was read once and not kept.");
       void refreshPagesLeft();
-      const artifact = buildArtifact(castData, completed as LineResponse[], language, id);
+      const artifact = buildArtifact(castData, completed as LineResponse[], langCode, id);
       sessionStorage.setItem("kirdaar-live-artifact", JSON.stringify(artifact));
     } catch {
       fail("PROVIDER_ERROR", "We could not reach the server.");
+    }
+  }
+
+  async function useSample() {
+    if (working || usedUp) return;
+    setLanguageKey("hindi");
+    reset();
+    try {
+      const res = await fetch("/sample/page-hindi.jpg");
+      if (!res.ok) throw new Error("Could not fetch the sample page.");
+      const blob = await res.blob();
+      const file = new File([blob], "page-hindi.jpg", { type: blob.type || "image/jpeg" });
+      await onFile(file, "hi-IN");
+    } catch {
+      fail("PROVIDER_ERROR", "We could not load the sample page. Check your connection and try again.");
     }
   }
 
@@ -228,7 +254,11 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" data-testid="upload-camera-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
           {hasTouch() && <button className="btn primary block" data-testid="upload-camera" disabled={working || usedUp} onClick={() => pick(cameraRef.current)}>📷 Take a photo</button>}
           <button className="btn ghost block" data-testid="upload-choose" disabled={working || usedUp} onClick={() => pick(inputRef.current)}>Choose a photo</button>
-          <p className="small" data-testid="upload-message" role="status">{message || COPY.ownPagePrivacy}</p>
+          <button className="btn ghost block sample-btn" data-testid="upload-sample" disabled={working || usedUp} onClick={useSample}>
+            <img className="sample-thumb" src="/sample/page-hindi.jpg" alt="" width={34} height={38} />
+            <span>No book nearby? Use our page</span>
+          </button>
+          <p className="small upload-message" data-testid="upload-message" role="status">{message || COPY.ownPagePrivacy}</p>
           {pagesLeft !== null && !working && !error && (
             <p className="small" data-testid="upload-pages-left">{usedUp ? COPY.pagesUsedUp : `${pagesLeft} ${pagesLeft === 1 ? "page" : "pages"} left today.`}</p>
           )}
@@ -241,6 +271,9 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
             <div className={`step${phase === "voicing" ? " now" : phase === "done" ? " done" : " todo"}`} data-testid="step-voicing"><span className="st">{phase === "done" ? "✓" : "3"}</span><span>{total ? `Voicing line ${Math.min(total, voiced + (phase === "done" ? 0 : 1))} of ${total}` : "Voicing each line"}</span></div>
             <div className={`step${phase === "done" ? " done" : " todo"}`} data-testid="step-meanings"><span className="st">{phase === "done" ? "✓" : "4"}</span><span>English meanings line by line</span></div>
             <div className="progresslane"><i style={{ width: `${total ? Math.round((voiced / total) * 100) : 10}%` }} /></div>
+            {doneAll && (
+              <button ref={openStageRef} className="btn primary block" data-testid="upload-open-stage" onClick={() => navigate("/read/live")}>Open the stage</button>
+            )}
             {quotaNote && <p className="small" data-testid="upload-quota-note">{quotaNote}</p>}
           </div>
         )}
@@ -276,7 +309,6 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
         )}
         {doneAll && (
           <div className="upload-actions">
-            <button className="btn primary" data-testid="upload-open-stage" onClick={() => navigate("/read/live")}>Open the stage</button>
             <button className="btn ghost" data-testid="upload-back-plays" onClick={() => navigate("/")}>{COPY.backToPlays}</button>
           </div>
         )}

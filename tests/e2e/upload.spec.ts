@@ -100,11 +100,92 @@ test.describe("own page upload", () => {
     await expect(page.getByTestId("meaning-toggle")).toBeVisible();
   });
 
+  test("sample page button parses our Hindi page once even when another language was chosen", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = window.fetch.bind(window);
+      const w = window as unknown as { __parseCalls?: number };
+      w.__parseCalls = 0;
+      window.fetch = (input, init) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (url.includes("/api/page/parse") && init?.body instanceof FormData) {
+          w.__parseCalls = (w.__parseCalls ?? 0) + 1;
+          document.documentElement.dataset.sentLanguage = String(init.body.get("language"));
+        }
+        return real(input, init);
+      };
+    });
+    await page.route("**/api/page/parse", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.continue();
+    });
+    await page.goto("/upload");
+    await page.getByLabel("Story language").selectOption({ label: "Odia" });
+    const sample = page.getByTestId("upload-sample");
+    await expect(sample).toContainText("No book nearby? Use our page");
+    await expect(sample.locator("img")).toHaveAttribute("src", "/sample/page-hindi.jpg");
+    await sample.click();
+    await expect(sample).toBeDisabled();
+    await expect(page.getByLabel("Story language")).toHaveValue("hindi");
+    await waitForOpen(page);
+    await expect(page.getByTestId("upload-file-name")).toContainText("Hindi");
+    await expect(page.locator("html")).toHaveAttribute("data-sent-language", "hi-IN");
+    expect(await page.evaluate(() => (window as unknown as { __parseCalls?: number }).__parseCalls)).toBe(1);
+    await expect(page.getByTestId("step-meanings")).toContainText("✓");
+  });
+
+  test("a sample page that cannot be fetched shows the normal error", async ({ page }) => {
+    await page.route("**/sample/page-hindi.jpg", (route) => route.abort());
+    await page.goto("/upload");
+    await page.getByTestId("upload-sample").click();
+    await expect(page.getByTestId("upload-error")).toBeVisible();
+    await expect(page.getByTestId("upload-back")).toContainText("Back to the plays");
+    await expect(page.getByTestId("upload-sample")).toBeEnabled();
+  });
+
+  test("when the page is ready Open the stage sits in the progress card on screen at 390x844", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/upload");
+    const gap = await page.evaluate(() => {
+      const choose = document.querySelector('[data-testid="upload-choose"]')!.getBoundingClientRect();
+      const message = document.querySelector('[data-testid="upload-message"]')!;
+      return { margin: parseFloat(getComputedStyle(message).marginTop), gap: message.getBoundingClientRect().top - choose.bottom };
+    });
+    expect(gap.margin).toBeGreaterThanOrEqual(8);
+    expect(gap.gap).toBeGreaterThanOrEqual(8);
+    await page.getByTestId("upload-file").setInputFiles({ name: "page.png", mimeType: "image/png", buffer: PNG });
+    await waitForOpen(page);
+    const info = await page.evaluate(() => {
+      const btn = document.querySelector('[data-testid="upload-open-stage"]') as HTMLElement | null;
+      const progress = document.querySelector('[data-testid="upload-progress"]') as HTMLElement | null;
+      const cast = document.querySelector('[data-testid="upload-cast"]') as HTMLElement | null;
+      const back = document.querySelector('[data-testid="upload-back-plays"]') as HTMLElement | null;
+      if (!btn || !progress || !cast) return null;
+      const r = btn.getBoundingClientRect();
+      return {
+        count: document.querySelectorAll('[data-testid="upload-open-stage"]').length,
+        inProgress: progress.contains(btn),
+        beforeCast: !!(btn.compareDocumentPosition(cast) & Node.DOCUMENT_POSITION_FOLLOWING),
+        top: r.top, bottom: r.bottom, viewport: innerHeight,
+        hasNote: progress.textContent?.includes("The photo was read once and not kept.") ?? false,
+        hasBack: !!back,
+      };
+    });
+    expect(info).not.toBeNull();
+    expect(info!.count).toBe(1);
+    expect(info!.inProgress).toBe(true);
+    expect(info!.beforeCast).toBe(true);
+    expect(info!.hasNote).toBe(true);
+    expect(info!.hasBack).toBe(true);
+    expect(info!.top).toBeGreaterThanOrEqual(0);
+    expect(info!.bottom).toBeLessThanOrEqual(info!.viewport);
+  });
+
   test("a reader with no pages left is told before taking a photo", async ({ page }) => {
     await page.route("**/api/page/left", (route) => route.fulfill({ json: { left: 0, perDay: 3 } }));
     await page.goto("/upload");
     await expect(page.getByTestId("upload-pages-left")).toContainText("used all your pages for today");
     await expect(page.getByTestId("upload-choose")).toBeDisabled();
+    await expect(page.getByTestId("upload-sample")).toBeDisabled();
   });
 
   test("a page refused by the server stops saying it is being read and offers one way back", async ({ page }) => {

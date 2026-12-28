@@ -15,7 +15,7 @@ Live: https://kirdaar.applair.in (free, no account) · [97-second demo video](ht
 3. **You hear yourself in the play.** At the end the whole scene plays again with your recording in the cast.
 4. **A character comes back tomorrow.** They ask you what happened. Get it right and they wait 3 days, then 7.
 
-It works with three classics out of the box: Premchand's *Idgah* (Hindi), Tagore's *Kabuliwala* (Bengali) and Kalki's *Ponniyin Selvan* (Tamil). Or photograph a page of your own book in any of ten Indian languages, and it is read, cast and voiced in front of you.
+It works with three classics out of the box: Premchand's *Idgah* (Hindi), Tagore's *Kabuliwala* (Bengali) and Kalki's *Ponniyin Selvan* (Tamil). Or photograph a page of your own book in any of ten Indian languages, and it is read, cast and voiced in front of you. No book nearby? The upload screen has a sample Hindi page to try.
 
 ## Why this helps people read more and remember
 
@@ -55,10 +55,17 @@ A throwaway prototype on 23 Dec tried out the idea. The app was written again fr
 npm ci
 npm run db:migrate
 npm run build
-npm run gate      # types, lint, unit, browser (Chromium + WebKit), accessibility, sources, claims, secrets
+node scripts/test-serve.mjs --port 8787 --public on
 ```
 
-`node scripts/test-serve.mjs --port 8787 --public on` serves the app with a stand-in for Sarvam, so no key is needed. It runs on Cloudflare Workers with D1 and KV; the front end is React and Vite. Production needs `SARVAM_API_KEY` as a Worker secret and stays closed until `PUBLIC_ACCESS` is `on`.
+Open http://127.0.0.1:8787. The server uses a stand-in for Sarvam, so no key is needed. It runs on Cloudflare Workers with D1 and KV; the front end is React and Vite. Production needs `SARVAM_API_KEY` as a Worker secret and stays closed until `PUBLIC_ACCESS` is `on`.
+
+The full gate runs types, lint, unit tests, browser tests (Chromium and WebKit), accessibility, sources, claims, secrets and commits. It needs Playwright's browsers once:
+
+```bash
+npx playwright install chromium webkit
+npm run gate
+```
 
 ## Known limits
 
@@ -142,3 +149,12 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | A spoken answer is tidied by Dictate and falls back once to Saaras on a 5xx | `tests/server/stt.test.ts::POST /api/stt validation and product rules falls back to Saaras once in the same reservation when Dictate fails with 503` |
 | Menus trap focus and close with Escape | `tests/e2e/layout.spec.ts::layout and targets menus trap focus and close with Escape` |
 | Health exposes only ok/version/public and /api/budget is gone | `tests/server/hygiene.test.ts::surface hygiene health exposes only ok/version/public; /api/budget is gone` |
+| Recall answer order moves the right choice around across all nine questions | `tests/reading/order.test.ts::recall answer order no place holds the right answer more than four times out of nine` |
+| The first screen says you're in the book above the hero and keeps Enter the play on screen at 360x640 | `tests/e2e/layout.spec.ts::layout and targets first screen puts the promise above the hero and keeps Enter the play on screen at 360x640` |
+| Check my answer looks active only when ready and badge colours follow the grade | `tests/e2e/recall.spec.ts::recall and due card Check my answer looks active only when an answer is ready, and the badge colour follows the grade` |
+| A line whose audio fails to load says why and clears when it plays | `tests/e2e/connection.spec.ts::a line whose audio fails to load says why next to Tap to play and clears when it plays` |
+| Own pages hide A question from yesterday in the menu | `tests/e2e/upload.spec.ts::own page upload a page of the reader's own hides 'A question from yesterday' in the menu` |
+| The sample page parses once as Hindi even when another language was chosen | `tests/e2e/upload.spec.ts::own page upload sample page button parses our Hindi page once even when another language was chosen` |
+| A sample page that cannot be fetched shows the normal error | `tests/e2e/upload.spec.ts::own page upload a sample page that cannot be fetched shows the normal error` |
+| Open the stage sits in the progress card on screen at 390x844 when the page is ready | `tests/e2e/upload.spec.ts::own page upload when the page is ready Open the stage sits in the progress card on screen at 390x844` |
+| How it works shows one plain row per tool in order | `tests/player/copy.test.ts::reading-flow copy discipline how-it-works shows one plain row per tool in order` |

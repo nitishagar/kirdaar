@@ -195,8 +195,9 @@ textarea { width: 100%; border-radius: 12px; border: 1px solid var(--line); back
 .credit-block dt { min-width: 76px; font-weight: 700; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .credit-block dd { margin: 0; overflow-wrap: anywhere; }
 .credit-block li { margin-bottom: 6px; }
-.product-list { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 10px; }
-.product-list li { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 12px; margin: 0; }
+.product-list { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.product-list li { display: flex; align-items: baseline; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; margin: 0; }
+.product-list li span { color: var(--ink-2); }
 .storytext { font-family: var(--script); font-size: 1.05rem; line-height: 1.85; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
 .gap-mark { text-align: center; color: var(--muted); }
 .readon-stats { display: flex; gap: 10px; margin: 12px 0; }
@@ -230,6 +231,9 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .step.now .st { background: var(--gold); color: #25130f; }
 .step.done .st { background: var(--ok); color: #fff; }
 .upload-main .sheet .btn.block { margin-top: 12px; }
+.sample-btn { gap: 10px; }
+.sample-thumb { width: 34px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.upload-message { margin-top: 10px; }
 .upload-line-text { font-family: var(--script); font-size: 1.1rem; margin: 8px 0; }
 .row.between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .upload-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
