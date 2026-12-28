@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import { tap } from "./util";
 
 const BANNED = ["credit", "Step two", "writes nothing", "1 → 3 → 7", "Numbers are real", "3 controls", "hi-IN", "402"];
-const PRODUCTS = ["Bulbul", "Saaras", "Vision", "105B", "Mayura"];
+const PRODUCTS = ["Bulbul", "Saaras", "Vision", "105B", "Prism", "Mayura"];
 
 async function bodyText(page: import("@playwright/test").Page): Promise<string> {
   return page.evaluate(() => document.body.innerText);
@@ -24,7 +24,7 @@ test.describe("copy discipline", () => {
     expect(await bodyText(page)).not.toMatch(/never leave/i);
   });
 
-  test("reading-flow screens contain no banned builder talk or product names; How it works lists all five", async ({ page }) => {
+  test("reading-flow screens contain no banned builder talk or product names; How it works lists them all", async ({ page }) => {
     for (const path of ["/", "/read/fixture", "/upload", "/readon/idgah", "/privacy", "/credits"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -44,7 +44,7 @@ test.describe("copy discipline", () => {
     await tap(page, "menu-recall");
     await expect(page.getByTestId("recall-question")).toBeVisible();
     await expect(page.getByTestId("recall-privacy-sentence")).toHaveText(
-      "When you read aloud, that line is sent to Sarvam to check the words. We don't keep it. The recording for your performance stays in this tab.",
+      "When you read aloud, that line is sent to Sarvam to check the words. We don't keep it. The recording for your performance stays in this tab. An answer in your own words is sent to Sarvam to check what it means. We don't keep it.",
     );
     const recallText = await bodyText(page);
     for (const banned of BANNED) {
