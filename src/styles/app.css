@@ -361,3 +361,23 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .perf-actions .btn { padding: 0 10px; }
 /* When space is short the faint lines above and below give way, never the reader's current line or its meaning. */
 .stage-lines .line.current { flex: none; }
+/* A phone browser's own bars leave less height than the screen has. There the puppets give up room, so the buttons stay in view. */
+@media (max-width: 520px) and (max-height: 780px) {
+  .reader-shell { --stage-h: clamp(470px, calc(100svh - 142px), 620px); --turn-h: clamp(400px, calc(100svh - 226px), 450px); }
+  .reader-shell:not(.turning) .stage { height: var(--stage-h); }
+  .reader-shell:not(.turning) .puppets { height: calc(var(--stage-h) - 273px); }
+  .reader-shell.has-kept:not(.turning) .stage { height: calc(var(--stage-h) - 52px); }
+  .reader-shell.has-kept:not(.turning) .puppets { height: calc(var(--stage-h) - 325px); }
+  .reader-shell.turning .stage { height: var(--turn-h); }
+  .reader-shell.turning .puppets { height: calc(var(--turn-h) - 243px); }
+  .reader-shell.has-kept.turning .stage { height: calc(var(--turn-h) - 44px); }
+  .reader-shell.has-kept.turning .puppets { height: calc(var(--turn-h) - 287px); }
+}
+@media (max-width: 520px) and (max-height: 780px) { .reader-shell.turning[data-lang="ta-IN"] .stage-lines .line.dim { display: none; } }
+/* Tamil lines and long lines take the room they need from the puppets instead of being cut off. */
+.reader-shell[data-lang="ta-IN"] .stage .puppets, .reader-shell .stage:has(.line.current.long, .line.current.very-long) .puppets { flex: 0 1000 auto; min-height: 120px; }
+.reader-shell[data-lang="ta-IN"] .stage .lines.stage-lines, .reader-shell .stage .lines.stage-lines:has(.line.current.long, .line.current.very-long) { flex: 1 1 auto; }
+/* The full credit is under the stage; on the stage it stays on one line. */
+.stage-foot { flex-wrap: nowrap; }
+.stage-foot span:first-child { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-foot span:last-child { flex: none; }
