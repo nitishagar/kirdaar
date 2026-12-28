@@ -47,6 +47,44 @@ test.describe("layout and targets", () => {
     expect(small).toEqual([]);
   });
 
+  test("first screen puts the promise above the hero and keeps Enter the play on screen at 360x640", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("/");
+    await expect(page.getByTestId("hero")).toBeVisible();
+    await expect(page.getByTestId("due-card")).toHaveCount(0);
+    const promise = page.getByTestId("promise");
+    await expect(promise).toBeVisible();
+    await expect(promise).toContainText("You're in the book.");
+    await expect(promise).toContainText("Read one character's lines aloud. The others have voices already, and at the end you hear the whole scene with yours in it.");
+    const info = await page.evaluate(() => {
+      const rect = (sel: string) => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().toJSON() : null; };
+      const promiseEl = document.querySelector('[data-testid="promise"]');
+      const promiseTitle = promiseEl?.querySelector(".promise-title");
+      const h1 = document.querySelector("h1");
+      const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6")).map((h) => Number(h.tagName.slice(1)));
+      return {
+        promise: rect('[data-testid="promise"]'), topbar: rect(".topbar"), hero: rect('[data-testid="hero"]'),
+        cta: rect('[data-testid="story-idgah"]'), tiny: rect(".hero .tiny"),
+        promiseSize: promiseTitle ? parseFloat(getComputedStyle(promiseTitle).fontSize) : 0,
+        h1Size: h1 ? parseFloat(getComputedStyle(h1).fontSize) : 0,
+        h1Count: document.querySelectorAll("h1").length, headings, viewport: innerHeight,
+      };
+    });
+    expect(info.promise && info.topbar && info.hero && info.cta && info.tiny).toBeTruthy();
+    expect(info.promise!.top).toBeGreaterThanOrEqual(info.topbar!.bottom - 1);
+    expect(info.promise!.bottom).toBeLessThanOrEqual(info.hero!.top + 1);
+    expect(info.promiseSize).toBeGreaterThan(0);
+    expect(info.promiseSize).toBeLessThan(info.h1Size);
+    expect(info.cta!.bottom).toBeLessThanOrEqual(info.viewport);
+    expect(info.tiny!.bottom).toBeLessThanOrEqual(info.viewport);
+    expect(info.h1Count).toBe(1);
+    expect(info.headings[0]).toBe(1);
+    for (let i = 1; i < info.headings.length; i++) {
+      expect(info.headings[i] - info.headings[i - 1]).toBeLessThanOrEqual(1);
+      expect(info.headings[i] - info.headings[i - 1]).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   test("stage, upload, recall and info screens have no overflow at 360 and tap targets >= 44 px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     const check = async (path: string, setup?: () => Promise<void>) => {

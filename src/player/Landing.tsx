@@ -34,6 +34,10 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
         <button className="icon-btn" onClick={() => navigate("/privacy")} aria-label="Privacy">i</button>
       </header>
       <main className="landing-main">
+        <section className="promise" data-testid="promise">
+          <p className="promise-title">{COPY.tagline}</p>
+          <p className="promise-text">Read one character's lines aloud. The others have voices already, and at the end you hear the whole scene with yours in it.</p>
+        </section>
         {due.length > 0 && (
           <section className="due-card" data-testid="due-card">
             <div>
@@ -78,11 +82,6 @@ export function Landing({ navigate }: { navigate: (to: string) => void }) {
           <h3>{COPY.ownPageTitle}</h3>
           <p className="small">{COPY.ownPageBlurb}</p>
           <button className="btn ghost small block" data-testid="own-page-open" onClick={() => navigate("/upload")}>📷 {COPY.ownPageButton}</button>
-        </section>
-        <section className="how-strip">
-          <p className="eyebrow">A play you step into</p>
-          <h3>{COPY.tagline}</h3>
-          <p className="small">Tap a play, read your lines aloud, and hear the scene back with your own voice in it.</p>
         </section>
         {first && (
           <section className="readon-teaser">

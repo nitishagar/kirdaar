@@ -72,6 +72,45 @@ test.describe("recall and due card", () => {
     await expect(page.getByTestId("recall-result")).toContainText("Well remembered");
   });
 
+  test("Check my answer looks active only when an answer is ready, and the badge colour follows the grade", async ({ page }) => {
+    let grade = 0;
+    await page.route("**/api/recall/answer", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ grade, nextDueDate: "2027-01-01", intervalDays: 1, preview: false, written: false }) }));
+    await page.goto("/read/idgah");
+    await page.getByTestId("menu-button").click();
+    await page.getByTestId("menu-recall").click();
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    const submit = page.getByTestId("recall-submit");
+    const style = (locator: import("@playwright/test").Locator) => locator.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, color: s.color, shadow: s.boxShadow }; });
+    await expect(submit).toBeDisabled();
+    const off = await style(submit);
+    await page.getByTestId("recall-option-0").click();
+    await expect(submit).toBeEnabled();
+    const on = await style(submit);
+    expect(on.bg).not.toBe(off.bg);
+    await page.getByTestId("recall-type-link").click();
+    await page.getByTestId("recall-answer").fill("दादी की उँगलियाँ");
+    await expect(submit).toBeEnabled();
+    expect((await style(submit)).bg).toBe(on.bg);
+    await submit.click();
+    await expect(page.getByTestId("recall-result")).toContainText("Not quite");
+    const neutral = await style(page.locator(".grade-badge"));
+    await page.getByRole("button", { name: "Next question" }).click();
+    await page.getByTestId("recall-option-0").click();
+    grade = 2;
+    await submit.click();
+    await expect(page.getByTestId("recall-result")).toContainText("Nearly there");
+    const amber = await style(page.locator(".grade-badge"));
+    expect(amber.bg).not.toBe(neutral.bg);
+    await page.getByRole("button", { name: "Next question" }).click();
+    await page.getByTestId("recall-option-0").click();
+    grade = 3;
+    await submit.click();
+    await expect(page.getByTestId("recall-result")).toContainText("Well remembered");
+    const green = await style(page.locator(".grade-badge"));
+    expect(green.bg).not.toBe(amber.bg);
+    expect(green.bg).not.toBe(neutral.bg);
+  });
+
   test("preview writes nothing; a real answer saves a date that survives reload", async ({ page }) => {
     await page.goto("/read/idgah");
     await page.getByTestId("menu-button").click();

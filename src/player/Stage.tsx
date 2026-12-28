@@ -42,6 +42,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
   const [playing, setPlaying] = useState(false);
   const [playIntent, setPlayIntent] = useState(false);
   const [stalled, setStalled] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [activeWord, setActiveWord] = useState(-1);
   const [showMeaning, setShowMeaning] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,7 +78,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
       setArtifact(a);
       setShowMeaning(defaultMeaningVisible(a.langCode));
       setCurrent(0);
-      setStarted(false); setPlaying(false); setPlayIntent(false); setStalled(false); setAwaitingTurn(false);
+      setStarted(false); setPlaying(false); setPlayIntent(false); setStalled(false); setLoadError(false); setAwaitingTurn(false);
       setHelpMode(false); setHeard(null); setFeedback(""); setVerifiedCount(0);
       setPerformance(false); setRecording(false); setChecking(false); setLastRecorded(null);
       const first = a.segments[0];
@@ -480,6 +481,7 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
           {(!started || stalled) && !awaitingTurn && (
             <div className="stage-start">
               <button className="btn primary" data-testid="start-play" onClick={startPlay}>▶ Tap to play</button>
+              {loadError && <p className="stage-load-error" data-testid="stage-load-error" role="status">That voice didn't load. Check your connection, then tap to play.</p>}
             </div>
           )}
           <div className="puppets" data-testid="puppets">
@@ -521,10 +523,10 @@ export function Stage({ storyId, navigate }: { storyId: string; navigate: (to: s
             ref={audioRef}
             preload="auto"
             data-testid="player-audio"
-            onPlay={() => { setPlaying(true); setStarted(true); setStalled(false); }}
+            onPlay={() => { setPlaying(true); setStarted(true); setStalled(false); setLoadError(false); }}
             onPause={() => setPlaying(false)}
             onEnded={onEnded}
-            onError={() => { setPlaying(false); setStalled(true); setPlayIntent(false); }}
+            onError={() => { setPlaying(false); setStalled(true); setPlayIntent(false); setLoadError(true); }}
             onTimeUpdate={(e) => {
               if (!segment) return;
               const ms = e.currentTarget.currentTime * 1000;

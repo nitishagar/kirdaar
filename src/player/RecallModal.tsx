@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RecallQuestion } from "../shared/contracts";
 import { recordUtterance, hasMicrophone, type LiveRecorder } from "../reading/mic";
+import { answerOrder } from "../reading/recall";
 import { ANSWER_PRIVACY, PRIVACY_SENTENCE } from "./copy";
 import { PuppetFigure, figureForSpeaker } from "./Puppets";
 
@@ -160,9 +161,9 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
             <p className="recall-question" data-testid="recall-question">{item.question}</p>
             {item.question_en && <p className="muted small">{item.question_en}</p>}
             <div className="recall-options" role="group" aria-label="Answer choices">
-              {item.options.map((option, i) => (
+              {answerOrder(item.id, item.options.length).map((i) => (
                 <button key={i} className={`recall-option${selected === i ? " selected" : ""}`} data-testid={`recall-option-${i}`} aria-pressed={selected === i} onClick={() => { setSelected(i); setAnswer(""); setTidied(false); }}>
-                  {option.text}
+                  {item.options[i].text}
                 </button>
               ))}
             </div>
@@ -185,7 +186,7 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
         )}
         {result && item && (
           <div className="recall-result" data-testid="recall-result">
-            <p className="grade-badge">{result.grade === 3 ? "Well remembered" : result.grade > 0 ? "Nearly there" : "Not quite"}</p>
+            <p className={`grade-badge${result.grade === 3 ? " good" : result.grade > 0 ? " almost" : " neutral"}`}>{result.grade === 3 ? "Well remembered" : result.grade > 0 ? "Nearly there" : "Not quite"}</p>
             <p>{result.grade === 3 ? "You remembered all of it." : result.grade >= 1 ? "You remembered part of it — that is enough to keep going." : "No match this time; the story will come back sooner."}</p>
             <p data-testid="recall-next-date">Next recall: <strong>{result.nextDueDate}</strong> (in {result.intervalDays} day{result.intervalDays === 1 ? "" : "s"})</p>
             <p className="muted">{result.preview ? "Just trying it — your schedule was not changed." : "Saved to your reading schedule."}</p>

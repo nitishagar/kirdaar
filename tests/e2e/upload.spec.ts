@@ -88,6 +88,18 @@ test.describe("own page upload", () => {
     await expect(page.getByTestId("upload-pages-left")).toHaveText("2 pages left today.");
   });
 
+  test("a page of the reader's own hides 'A question from yesterday' in the menu", async ({ page }) => {
+    await page.goto("/upload");
+    await page.getByTestId("upload-file").setInputFiles({ name: "page.png", mimeType: "image/png", buffer: PNG });
+    await waitForOpen(page);
+    await page.getByTestId("upload-open-stage").click();
+    await expect(page.getByTestId("reader")).toBeVisible();
+    await page.getByTestId("menu-button").click();
+    await expect(page.getByTestId("menu")).toBeVisible();
+    await expect(page.getByTestId("menu-recall")).toHaveCount(0);
+    await expect(page.getByTestId("meaning-toggle")).toBeVisible();
+  });
+
   test("a reader with no pages left is told before taking a photo", async ({ page }) => {
     await page.route("**/api/page/left", (route) => route.fulfill({ json: { left: 0, perDay: 3 } }));
     await page.goto("/upload");

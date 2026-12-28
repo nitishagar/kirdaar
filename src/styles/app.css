@@ -55,6 +55,8 @@ p { margin: 0 0 10px; }
 .btn.small { min-height: 44px; padding: 0 16px; font-size: 0.9rem; border-radius: 11px; }
 .btn.block { width: 100%; }
 .btn.primary { background: var(--maroon); color: #fdf6e7; box-shadow: 0 6px 16px var(--shadow); }
+.btn.gold { background: var(--gold); color: #25130f; border-color: #b07a1d; box-shadow: 0 6px 16px var(--shadow); font-weight: 700; }
+.btn.gold:disabled { background: var(--paper-2); color: var(--muted); border-color: var(--line); box-shadow: none; }
 .btn.ghost { background: var(--card); border-color: var(--line-2); color: var(--ink); }
 .btn:hover { filter: brightness(1.04); }
 .link-btn { border: 0; background: none; color: var(--ink-2); min-height: 44px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
@@ -64,6 +66,9 @@ p { margin: 0 0 10px; }
 /* Landing */
 .landing-top { padding-top: 12px; }
 .landing-main { padding-bottom: 20px; }
+.promise { margin: 2px 0 14px; }
+.promise-title { font-family: var(--serif); font-weight: 600; font-size: 1.08rem; line-height: 1.25; color: var(--maroon); margin: 0 0 2px; }
+.promise-text { font-size: 0.86rem; line-height: 1.4; color: var(--ink-2); margin: 0; }
 .due-card { border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; margin: 8px 0 14px; box-shadow: 0 4px 12px var(--shadow); }
 .due-card > div { flex: 1; min-width: 0; }
 .due-card .eyebrow { margin-bottom: 2px; }
@@ -101,7 +106,8 @@ p { margin: 0 0 10px; }
 .reader-shell { min-height: 100vh; display: flex; flex-direction: column; max-width: 860px; margin: 0 auto; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 .stage-main { flex: 1; }
 .stage { position: relative; border-radius: 20px; background: radial-gradient(120% 90% at 50% 0%, #5a2a35 0%, #2b141c 60%, #1c0d12 100%); overflow: hidden; padding: 14px 14px 12px; box-shadow: 0 12px 28px var(--shadow); height: 640px; display: flex; flex-direction: column; }
-.stage-start { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(28, 13, 18, 0.45); }
+.stage-start { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 10px; padding: 16px; text-align: center; background: rgba(28, 13, 18, 0.45); }
+.stage-load-error { margin: 0; padding: 8px 12px; max-width: 290px; border-radius: 10px; background: rgba(28, 13, 18, 0.82); color: #fdf3df; font-size: 0.86rem; line-height: 1.35; }
 .puppets { position: relative; height: 47%; flex: none; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
 .puppet { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .puppet .name { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 0.68rem; color: #f6e2c2; font-weight: 650; white-space: nowrap; background: rgba(28, 13, 18, 0.82); padding: 1px 8px; border-radius: 99px; }
@@ -164,7 +170,9 @@ p { margin: 0 0 10px; }
 textarea { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: #fffaf0; padding: 10px 12px; resize: vertical; min-height: 64px; }
 .recall-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--ink-2); min-height: 44px; }
-.grade-badge { display: inline-block; background: var(--ok); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; margin: 0 0 8px; }
+.grade-badge { display: inline-block; background: #e6dfd2; color: #3a342c; border: 1px solid #c9bfae; border-radius: 999px; padding: 4px 12px; font-weight: 700; margin: 0 0 8px; }
+.grade-badge.good { background: var(--ok); color: #fff; border-color: var(--ok); }
+.grade-badge.almost { background: #f2c56b; color: #3b2500; border-color: #d4a44a; }
 
 /* Performance */
 .performance-shell { max-width: 720px; margin: 0 auto; padding: 0 16px 30px; }

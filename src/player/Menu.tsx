@@ -42,6 +42,7 @@ export function Menu(props: MenuProps) {
     return () => { document.removeEventListener("keydown", onKey); if (previous && document.contains(previous)) previous.focus(); };
   }, [open, onClose]);
   if (!open) return null;
+  const ownPage = artifact.storyId.startsWith("live-") || artifact.credits.author === "Your upload";
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div className="modal-card menu-card" role="dialog" aria-modal="true" aria-label="Menu" data-testid="menu" ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
@@ -66,9 +67,11 @@ export function Menu(props: MenuProps) {
               ))}
             </div>
           </div>
-          <button className="menu-item" data-testid="menu-recall" onClick={() => { onClose(); onRecall(); }}>
-            <span>A question from yesterday</span><span className="arrow">›</span>
-          </button>
+          {!ownPage && (
+            <button className="menu-item" data-testid="menu-recall" onClick={() => { onClose(); onRecall(); }}>
+              <span>A question from yesterday</span><span className="arrow">›</span>
+            </button>
+          )}
           <button className="menu-item" onClick={() => onNavigate(`/readon/${artifact.storyId}`)}>
             <span>Read on</span><span className="arrow">›</span>
           </button>

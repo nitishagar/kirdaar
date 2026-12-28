@@ -16,6 +16,18 @@ export function gradeSpokenAnswer(answer: string, question: RecallQuestion): Gra
   return { grade, matchedKeyPoints: matched, keyPoints: total, via: "answer" };
 }
 
+export function answerOrder(questionId: string, count: number): number[] {
+  const order = Array.from({ length: count }, (_, i) => i);
+  let seed = 5381;
+  for (let i = 0; i < questionId.length; i++) seed = ((seed << 5) + seed + questionId.charCodeAt(i)) >>> 0;
+  for (let i = count - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    const j = seed % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 export function gradePickedOption(question: RecallQuestion, index: number): GradeResult {
   const choice = question.options[index];
   const total = question.keyPoints.length;
