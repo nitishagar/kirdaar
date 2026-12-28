@@ -172,10 +172,11 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
     }
   }
 
-  async function useSample() {
+  async function trySample() {
     if (working || usedUp) return;
     setLanguageKey("hindi");
     reset();
+    setPhase("reading"); // a second tap while the picture loads must not spend another page
     try {
       const res = await fetch("/sample/page-hindi.jpg");
       if (!res.ok) throw new Error("Could not fetch the sample page.");
@@ -254,9 +255,9 @@ export function Upload({ navigate }: { navigate: (to: string) => void }) {
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" data-testid="upload-camera-file" onChange={(e) => onFile(e.target.files?.[0])} hidden />
           {hasTouch() && <button className="btn primary block" data-testid="upload-camera" disabled={working || usedUp} onClick={() => pick(cameraRef.current)}>📷 Take a photo</button>}
           <button className="btn ghost block" data-testid="upload-choose" disabled={working || usedUp} onClick={() => pick(inputRef.current)}>Choose a photo</button>
-          <button className="btn ghost block sample-btn" data-testid="upload-sample" disabled={working || usedUp} onClick={useSample}>
+          <button className="btn ghost block sample-btn" data-testid="upload-sample" disabled={working || usedUp} onClick={trySample}>
             <img className="sample-thumb" src="/sample/page-hindi.jpg" alt="" width={34} height={38} />
-            <span>No book nearby? Use our page</span>
+            <span>Try our sample page</span>
           </button>
           <p className="small upload-message" data-testid="upload-message" role="status">{message || COPY.ownPagePrivacy}</p>
           {pagesLeft !== null && !working && !error && (

@@ -121,9 +121,13 @@ test.describe("own page upload", () => {
     await page.goto("/upload");
     await page.getByLabel("Story language").selectOption({ label: "Odia" });
     const sample = page.getByTestId("upload-sample");
-    await expect(sample).toContainText("No book nearby? Use our page");
+    await expect(sample).toContainText("Try our sample page");
     await expect(sample.locator("img")).toHaveAttribute("src", "/sample/page-hindi.jpg");
-    await sample.click();
+    await page.route("**/sample/page-hindi.jpg", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await route.continue();
+    });
+    await sample.evaluate((button: HTMLButtonElement) => { button.click(); setTimeout(() => button.click(), 100); });
     await expect(sample).toBeDisabled();
     await expect(page.getByLabel("Story language")).toHaveValue("hindi");
     await waitForOpen(page);
