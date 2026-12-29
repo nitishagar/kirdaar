@@ -4071,6 +4071,10 @@
         "1": "/pages/_shared/audio/next-bn-IN-1.wav",
         "3": "/pages/_shared/audio/next-bn-IN-3.wav",
         "7": "/pages/_shared/audio/next-bn-IN-7.wav"
+      },
+      "storyLine": {
+        "text": "“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।” … “আমি চাই নি, সে আপনি দিলে।”",
+        "text_en": "“Why did you go to take a half-rupee coin from the Kabuliwala?” … “I didn’t ask for it; he gave it to me himself.”"
       }
     },
     {
@@ -4106,6 +4110,10 @@
         "1": "/pages/_shared/audio/next-bn-IN-1.wav",
         "3": "/pages/_shared/audio/next-bn-IN-3.wav",
         "7": "/pages/_shared/audio/next-bn-IN-7.wav"
+      },
+      "storyLine": {
+        "text": "“হামি সসুরকে মারবে।”",
+        "text_en": "“I will beat the father-in-law.”"
       }
     },
     {
@@ -4141,6 +4149,10 @@
         "1": "/pages/_shared/audio/next-bn-IN-1.wav",
         "3": "/pages/_shared/audio/next-bn-IN-3.wav",
         "7": "/pages/_shared/audio/next-bn-IN-7.wav"
+      },
+      "storyLine": {
+        "text": "“…তোমার ও ঝুলির ভিতর কী।” … “হাঁতি।”",
+        "text_en": "“…what is inside your bag?” … “An elephant.”"
       }
     }
   ],

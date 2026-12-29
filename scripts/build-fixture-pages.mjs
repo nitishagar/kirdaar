@@ -72,6 +72,7 @@ export function buildFixtureFromContent(contentPath, targetDir, visiting) {
       keyPoints: q.keyPoints, options: q.options.map((o) => ({ text: o.text, grade: o.grade, text_en: o.text_en })),
       promptAudio: `/pages/${story.storyId}/audio/recall-${i}.wav`,
       nextAskAudio: `/pages/${story.storyId}/audio/next-${i}.wav`,
+      storyLine: { text: q.where.quote, text_en: q.where.quote_en },
     })),
     readOn: story.readOn ? { sourceUrl: story.source.url, paragraphs: story.readOn.paragraphs, gaps: story.readOn.gaps, credits: "Public domain; Wikisource" } : null,
   };

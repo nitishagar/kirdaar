@@ -111,6 +111,74 @@ test.describe("recall and due card", () => {
     expect(green.bg).not.toBe(neutral.bg);
   });
 
+  test("story line is hidden before answering, then shown for a right and a wrong answer", async ({ page }) => {
+    await page.goto("/read/idgah");
+    await tap(page, "menu-button");
+    await tap(page, "menu-recall");
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    await expect(page.getByTestId("recall-story-line")).toHaveCount(0);
+    await tap(page, "recall-option-0");
+    await tap(page, "recall-submit");
+    const rightLine = page.getByTestId("recall-story-line");
+    await expect(rightLine).toBeVisible();
+    await expect(rightLine).toContainText("From the story");
+    await expect(rightLine).toContainText("हामिद ने अपराधी-भाव से कहा—तुम्हारी उँगलियाँ तवे से जल जाती थीं; इसलिए मैंने इसे लिया।");
+    await expect(rightLine).toContainText("Hamid said guiltily");
+    await expect(rightLine.locator(".story-line-text")).toHaveAttribute("lang", "hi-IN");
+    await page.getByRole("button", { name: "Next question" }).click();
+    await expect(page.getByTestId("recall-question")).toBeVisible();
+    await expect(page.getByTestId("recall-story-line")).toHaveCount(0);
+    await tap(page, "recall-option-1");
+    await tap(page, "recall-submit");
+    await expect(page.getByTestId("recall-result")).toContainText("No match this time");
+    await expect(page.getByTestId("recall-story-line")).toContainText("हामिद ने उसे इस तरह कन्धे पर रखा, मानों बन्दूक है");
+    await expect(page.getByTestId("recall-story-line")).toContainText("Hamid slung them on his shoulder as though it were a gun");
+  });
+
+  test("story line block fits 360x640 and 390x844 with nothing overlapping", async ({ page }) => {
+    for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/read/idgah");
+      await tap(page, "menu-button");
+      await tap(page, "menu-recall");
+      await expect(page.getByTestId("recall-question")).toBeVisible();
+      await tap(page, "recall-option-0");
+      await tap(page, "recall-submit");
+      await expect(page.getByTestId("recall-story-line")).toBeVisible();
+      const fit = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="recall-modal"]') as HTMLElement;
+        const lineEl = document.querySelector('[data-testid="recall-story-line"]') as HTMLElement;
+        const cr = card.getBoundingClientRect();
+        const lr = lineEl.getBoundingClientRect();
+        const rects = Array.from(document.querySelectorAll(".recall-result > *")).map((el) => ({
+          cls: (el as HTMLElement).className || el.tagName,
+          r: el.getBoundingClientRect(),
+        }));
+        const overlap = (a: DOMRect, b: DOMRect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        const overlaps: Array<[string, string]> = [];
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            if (overlap(rects[i].r, rects[j].r) > 0.5) overlaps.push([rects[i].cls, rects[j].cls]);
+          }
+        }
+        return {
+          docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cardOverflow: card.scrollWidth - card.clientWidth,
+          lineLeft: lr.left - cr.left,
+          lineRight: cr.right - lr.right,
+          lineWidth: lr.width,
+          overlaps,
+        };
+      });
+      expect(fit.docOverflow, JSON.stringify(viewport)).toBeLessThanOrEqual(1);
+      expect(fit.cardOverflow, JSON.stringify(viewport)).toBeLessThanOrEqual(1);
+      expect(fit.lineLeft, JSON.stringify(viewport)).toBeGreaterThanOrEqual(-1);
+      expect(fit.lineRight, JSON.stringify(viewport)).toBeGreaterThanOrEqual(-1);
+      expect(fit.lineWidth, JSON.stringify(viewport)).toBeGreaterThan(0);
+      expect(fit.overlaps, JSON.stringify(viewport)).toEqual([]);
+    }
+  });
+
   test("preview writes nothing; a real answer saves a date that survives reload", async ({ page }) => {
     await page.goto("/read/idgah");
     await page.getByTestId("menu-button").click();

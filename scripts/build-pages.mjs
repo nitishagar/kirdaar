@@ -321,6 +321,7 @@ for (const id of ids) {
       promptAudio: `/pages/${id}/audio/${file}`,
       nextAskAudio: nextAskAudios["1"],
       nextAskAudios,
+      storyLine: { text: q.where.quote, text_en: q.where.quote_en },
     });
   }
   const readOn = story.readOn ? {

@@ -52,6 +52,15 @@ const SCREENS: Array<{ name: string; go: (page: import("@playwright/test").Page)
       await p.getByTestId("performance").waitFor();
     } },
   { name: "recall", go: async (p) => { await p.goto("/read/idgah"); await tap(p, "menu-button"); await tap(p, "menu-recall"); await p.getByTestId("recall-question").waitFor(); } },
+  { name: "recall-answered", go: async (p) => {
+      await p.goto("/read/idgah");
+      await tap(p, "menu-button");
+      await tap(p, "menu-recall");
+      await p.getByTestId("recall-question").waitFor();
+      await tap(p, "recall-option-0");
+      await tap(p, "recall-submit");
+      await p.getByTestId("recall-story-line").waitFor();
+    } },
   { name: "readon", go: async (p) => { await p.goto("/readon/idgah"); await p.getByTestId("readon-text").waitFor(); } },
   { name: "upload", go: async (p) => { await p.goto("/upload"); await p.getByTestId("upload-page").waitFor(); } },
   { name: "credits", go: async (p) => { await p.goto("/credits"); await p.getByTestId("info-credits").waitFor(); } },

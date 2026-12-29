@@ -2789,6 +2789,10 @@
         "1": "/pages/_shared/audio/next-ta-IN-1.wav",
         "3": "/pages/_shared/audio/next-ta-IN-3.wav",
         "7": "/pages/_shared/audio/next-ta-IN-7.wav"
+      },
+      "storyLine": {
+        "text": "'இளவரசர் வந்து விட்டார்; பத்திரமாய் இருக்கிறார்' என்ற நல்ல சமாசாரத்தை முதலில் சொல்!",
+        "text_en": "First tell the good news: “The prince has arrived; he is safe!”"
       }
     },
     {
@@ -2824,6 +2828,10 @@
         "1": "/pages/_shared/audio/next-ta-IN-1.wav",
         "3": "/pages/_shared/audio/next-ta-IN-3.wav",
         "7": "/pages/_shared/audio/next-ta-IN-7.wav"
+      },
+      "storyLine": {
+        "text": "நிமித்தம் பார்ப்பதற்காகத் தங்கள் முகத்தைப் பார்க்கவில்லை. எங்கேயோ, எப்போதோ பார்த்த முகம்போல் இருக்கிறதே …",
+        "text_en": "I was not looking at your face in order to read omens. It seems like a face I have seen somewhere, sometime …"
       }
     },
     {
@@ -2860,6 +2868,10 @@
         "1": "/pages/_shared/audio/next-ta-IN-1.wav",
         "3": "/pages/_shared/audio/next-ta-IN-3.wav",
         "7": "/pages/_shared/audio/next-ta-IN-7.wav"
+      },
+      "storyLine": {
+        "text": "“அது என்ன ஆரவாரம்? கோபங்கொண்ட ஜனத்திரளின் கூக்குரல் போல் அல்லவா இருக்கிறது?”",
+        "text_en": "“What is that clamour? Doesn’t it sound like the shouts of an angry crowd?”"
       }
     }
   ],

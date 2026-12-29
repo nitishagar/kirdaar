@@ -188,6 +188,13 @@ export function RecallModal({ storyId, langCode, onClose, onSaved }: { storyId: 
           <div className="recall-result" data-testid="recall-result">
             <p className={`grade-badge${result.grade === 3 ? " good" : result.grade > 0 ? " almost" : " neutral"}`}>{result.grade === 3 ? "Well remembered" : result.grade > 0 ? "Nearly there" : "Not quite"}</p>
             <p>{result.grade === 3 ? "You remembered all of it." : result.grade >= 1 ? "You remembered part of it — that is enough to keep going." : "No match this time; the story will come back sooner."}</p>
+            {item.storyLine && (
+              <div className="recall-story-line" data-testid="recall-story-line">
+                <p className="eyebrow">From the story</p>
+                <p className="story-line-text" lang={langCode}>{item.storyLine.text}</p>
+                <p className="story-line-en">{item.storyLine.text_en}</p>
+              </div>
+            )}
             <p data-testid="recall-next-date">Next recall: <strong>{result.nextDueDate}</strong> (in {result.intervalDays} day{result.intervalDays === 1 ? "" : "s"})</p>
             <p className="muted">{result.preview ? "Just trying it — your schedule was not changed." : "Saved to your reading schedule."}</p>
             <div className="modal-actions">

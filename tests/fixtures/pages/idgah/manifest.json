@@ -3316,7 +3316,11 @@
         }
       ],
       "promptAudio": "/fixture/idgah/audio/recall-0.wav",
-      "nextAskAudio": "/fixture/idgah/audio/next-0.wav"
+      "nextAskAudio": "/fixture/idgah/audio/next-0.wav",
+      "storyLine": {
+        "text": "हामिद ने अपराधी-भाव से कहा—तुम्हारी उँगलियाँ तवे से जल जाती थीं; इसलिए मैंने इसे लिया।",
+        "text_en": "Hamid said guiltily, “Your fingers used to get burnt on the griddle, so I bought it.”"
+      }
     },
     {
       "id": "idgah-q2",
@@ -3346,7 +3350,11 @@
         }
       ],
       "promptAudio": "/fixture/idgah/audio/recall-1.wav",
-      "nextAskAudio": "/fixture/idgah/audio/next-1.wav"
+      "nextAskAudio": "/fixture/idgah/audio/next-1.wav",
+      "storyLine": {
+        "text": "हामिद ने उसे इस तरह कन्धे पर रखा, मानों बन्दूक है",
+        "text_en": "Hamid slung them on his shoulder as though it were a gun"
+      }
     },
     {
       "id": "idgah-q3",
@@ -3376,7 +3384,11 @@
         }
       ],
       "promptAudio": "/fixture/idgah/audio/recall-2.wav",
-      "nextAskAudio": "/fixture/idgah/audio/next-2.wav"
+      "nextAskAudio": "/fixture/idgah/audio/next-2.wav",
+      "storyLine": {
+        "text": "'छः पैसे लगेंगे।' … 'ठीक-ठीक पाँच पैसे लगेंगे…'",
+        "text_en": "“It will cost six paise.” … “Exactly five paise…”"
+      }
     }
   ],
   "readOn": {

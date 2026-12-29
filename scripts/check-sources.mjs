@@ -10,6 +10,7 @@ const sourcesDir = path.resolve(valueOf("--sources-dir", path.join(root, "source
 const includeFixture = !args.includes("--no-fixture");
 
 const clean = (s) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim();
+const storyLineClean = (s) => clean(s).replace(/[\u200b-\u200d\ufeff]/g, "").replace(/["'`]/g, "");
 const readSource = (name) => {
   const file = path.join(sourcesDir, name);
   if (!fs.existsSync(file)) return null;
@@ -68,10 +69,26 @@ for (const manifestFile of manifestFiles) {
     for (const q of manifest.recall || []) {
       const expected = content.recall.find((r) => r.id === q.id);
       if (!expected) findings.push(`${label}: recall ${q.id} not in content`);
-      else if (q.question !== expected.question) findings.push(`${label}: recall ${q.id} question differs from content`);
+      else {
+        if (q.question !== expected.question) findings.push(`${label}: recall ${q.id} question differs from content`);
+        const where = expected.where;
+        if (!where?.quote || !where?.quote_en) findings.push(`${label}: recall ${q.id} has no reviewed story line in content`);
+        else if (!q.storyLine || q.storyLine.text !== where.quote || q.storyLine.text_en !== where.quote_en) {
+          findings.push(`${label}: recall ${q.id} storyLine differs from reviewed content`);
+        }
+      }
     }
   } else if (!manifest.fixture) {
     findings.push(`${label}: missing content/${storyId}.json for meaning check`);
+  }
+  const storyLineHaystack = storyLineClean(`${manifest.sourceText ?? ""}\n${(manifest.readOn?.paragraphs ?? []).join("\n")}`);
+  for (const q of manifest.recall || []) {
+    if (!q.storyLine?.text) { findings.push(`${label}: recall ${q.id} missing storyLine`); continue; }
+    const parts = q.storyLine.text.split("…").map(storyLineClean).filter(Boolean);
+    if (!parts.length) findings.push(`${label}: recall ${q.id} story line is empty`);
+    for (const part of parts) {
+      if (!storyLineHaystack.includes(part)) findings.push(`${label}: recall ${q.id} story line not verbatim in story source: ${part.slice(0, 48)}`);
+    }
   }
   if (manifest.readOn) {
     if (manifest.readOn.sourceUrl !== storyMeta.url) findings.push(`${label}: read-on source URL is not the exact stored page URL`);

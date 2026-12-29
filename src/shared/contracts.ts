@@ -63,6 +63,7 @@ export type RecallQuestion = {
   promptAudio?: string;
   nextAskAudio?: string;
   nextAskAudios?: Record<string, string>;
+  storyLine?: { text: string; text_en: string };
 };
 
 export type SourceCredit = {

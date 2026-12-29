@@ -146,6 +146,7 @@ Every promise above and below names the test that checks it; `npm run check:clai
 | STT reserves the 30 s upper bound, commits actual duration, keeps no transcript copy | `tests/server/stt.test.ts::POST /api/stt validation and product rules reserves the 30 s upper bound (25 paise) and commits actual duration cost; no transcript idempotency copy` |
 | Ledger credits actual below estimate and only explicit idempotency keys write KV | `tests/server/ledger.test.ts::spend ledger settling below the estimate credits the difference and only explicit idem keys write KV` |
 | Voice answer shows its transcript and the recall modal shows the privacy notice | `tests/e2e/recall.spec.ts::recall and due card voice answer shows its transcript and the privacy notice before the mic` |
+| The story line behind an answer appears after a right or wrong answer, never before | `tests/e2e/recall.spec.ts::recall and due card story line is hidden before answering, then shown for a right and a wrong answer` |
 | A spoken answer is tidied by Dictate and falls back once to Saaras on a 5xx | `tests/server/stt.test.ts::POST /api/stt validation and product rules falls back to Saaras once in the same reservation when Dictate fails with 503` |
 | Menus trap focus and close with Escape | `tests/e2e/layout.spec.ts::layout and targets menus trap focus and close with Escape` |
 | Health exposes only ok/version/public and /api/budget is gone | `tests/server/hygiene.test.ts::surface hygiene health exposes only ok/version/public; /api/budget is gone` |

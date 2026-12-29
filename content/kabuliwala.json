@@ -310,7 +310,8 @@
           "kabuliwala-007",
           "kabuliwala-008"
         ],
-        "quote": "“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।” … “আমি চাই নি, সে আপনি দিলে।”"
+        "quote": "“কাবুলিওয়ালার কাছ হইতে আধুলি তুই কেন নিতে গেলি।” … “আমি চাই নি, সে আপনি দিলে।”",
+        "quote_en": "“Why did you go to take a half-rupee coin from the Kabuliwala?” … “I didn’t ask for it; he gave it to me himself.”"
       }
     },
     {
@@ -345,7 +346,8 @@
         "lines": [
           "kabuliwala-020"
         ],
-        "quote": "“হামি সসুরকে মারবে।”"
+        "quote": "“হামি সসুরকে মারবে।”",
+        "quote_en": "“I will beat the father-in-law.”"
       }
     },
     {
@@ -381,7 +383,8 @@
           "kabuliwala-010",
           "kabuliwala-012"
         ],
-        "quote": "“…তোমার ও ঝুলির ভিতর কী।” … “হাঁঁতি।”"
+        "quote": "“…তোমার ও ঝুলির ভিতর কী।” … “হাঁতি।”",
+        "quote_en": "“…what is inside your bag?” … “An elephant.”"
       }
     }
   ]

@@ -301,6 +301,10 @@ select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); b
 .recall-controls { flex-direction: row; flex-wrap: wrap; }
 .recall-preview { display: flex; margin-top: 6px; }
 .recall-card .modal-head h2 { font-size: 1.22rem; line-height: 1.45; } /* Tamil letters reach below the line */
+.recall-story-line { margin: 10px 0 12px; padding: 10px 12px; border-left: 3px solid var(--line-2); background: #f7efdd; border-radius: 0 10px 10px 0; }
+.recall-story-line .eyebrow { margin-bottom: 4px; }
+.story-line-text { font-family: var(--script); font-size: 1rem; line-height: 1.75; margin: 0 0 4px; overflow-wrap: anywhere; }
+.story-line-en { font-size: 0.86rem; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
 .stage-lines .line.dim { min-height: 44px; display: flex; align-items: center; justify-content: center; }
 @media (max-width: 520px) { .stage { height: 620px; } }
 
